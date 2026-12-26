@@ -71,6 +71,17 @@
         body.edit-mode-active .edit-only-block { display: block !important; }
         body.edit-mode-active .edit-only-grid { display: grid !important; }
         .edit-only-block, .edit-only-grid { display: none !important; }
+
+        /* Hidden Products & Sections Visibility Rules */
+        body:not(.edit-mode-active) .admin-hidden-zone,
+        body:not(.edit-mode-active) .product-card.is-hidden-product {
+            display: none !important;
+        }
+        body.edit-mode-active .admin-hidden-zone,
+        body.edit-mode-active .product-card.is-hidden-product {
+            opacity: 0.58;
+            border-style: dashed;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -81,7 +92,7 @@
             <div class="flex items-center gap-2 font-bold">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span id="lblEditBarTitle" class="text-brand-yellow uppercase tracking-wide">এডিট মোড চালু আছে</span>
-                <span id="lblEditBarHint" class="hidden md:inline text-gray-300 font-normal">— যেকোনো অংশের পেন্সিল আইকনে ক্লিক করে সরাসরি পরিবর্তন করুন</span>
+                <span id="lblEditBarHint" class="hidden md:inline text-gray-300 font-normal">— পেন্সিল বা চোখের আইকন দিয়ে সরাসরি পরিবর্তন ও হাইড/আনহাইড করুন</span>
             </div>
             <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                 <button onclick="openProductEditor()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center gap-1 transition">
@@ -282,7 +293,10 @@
                     <!-- Hero Banner + 4 Quick Category Tiles -->
                     <section id="heroBannerSection" class="space-y-4">
                         <div class="editable-zone relative rounded-xl overflow-hidden bg-gradient-to-r from-[#E31837] via-[#e53935] to-[#ff6f00] text-white p-5 sm:p-7 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                            <!-- Inline Edit Icon for Hero Banner -->
+                            <!-- Inline Eye Toggle + Edit Icon for Hero Banner -->
+                            <button onclick="toggleSectionHidden('bannerHidden')" title="ব্যানার লুকান / দেখান" class="edit-only absolute top-3 right-12 z-20 w-8 h-8 rounded-full bg-gray-900/85 text-white items-center justify-center shadow-lg hover:scale-110 transition">
+                                <i id="bannerEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
                             <button onclick="openBannerSettingsModal()" title="ব্যানার এডিট করুন" class="edit-only absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-brand-yellow text-gray-900 items-center justify-center shadow-lg hover:scale-110 transition">
                                 <i data-lucide="pencil" class="w-4 h-4"></i>
                             </button>
@@ -392,7 +406,10 @@
                                         <i data-lucide="zap" class="w-5 h-5"></i>
                                         <span id="dealsTitleText">সাপ্তাহিক ডিল</span>
                                     </h2>
-                                    <!-- Inline Edit Icon for Weekday Deals -->
+                                    <!-- Inline Eye Toggle + Edit Icon for Weekday Deals -->
+                                    <button onclick="toggleSectionHidden('dealsHidden')" title="সাপ্তাহিক ডিল লুকান / দেখান" class="edit-only w-6 h-6 rounded-full bg-gray-900 text-white items-center justify-center hover:scale-110 transition shadow">
+                                        <i id="dealsEyeIcon" data-lucide="eye" class="w-3 h-3"></i>
+                                    </button>
                                     <button onclick="openDealsSettingsModal()" title="সাপ্তাহিক ডিল এডিট করুন" class="edit-only w-6 h-6 rounded-full bg-brand-red text-white items-center justify-center hover:scale-110 transition shadow">
                                         <i data-lucide="pencil" class="w-3 h-3"></i>
                                     </button>
@@ -628,6 +645,10 @@
                         <input id="bnCtaBn" type="text" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm">
                     </div>
                 </div>
+                <label class="flex items-center gap-2 text-xs font-bold text-gray-700 pt-1 cursor-pointer">
+                    <input id="bnHiddenCheck" type="checkbox" class="rounded">
+                    <span>ব্যানার লুকিয়ে রাখুন (কাস্টমারদের কাছে দেখাবে না)</span>
+                </label>
                 <div class="flex gap-2 pt-2">
                     <button type="submit" class="flex-1 py-2.5 rounded-xl accent-bg text-white font-bold text-sm">সংরক্ষণ করুন</button>
                     <button type="button" onclick="closeModal('bannerSettingsModal')" class="px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-semibold text-sm">বাতিল</button>
@@ -660,6 +681,10 @@
                     <label class="block text-xs font-bold text-gray-600 mb-1">কাউন্টডাউন বাকি (ঘণ্টা)</label>
                     <input id="dlHoursLeft" type="number" min="1" max="720" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm">
                 </div>
+                <label class="flex items-center gap-2 text-xs font-bold text-gray-700 pt-1 cursor-pointer">
+                    <input id="dlHiddenCheck" type="checkbox" class="rounded">
+                    <span>সাপ্তাহিক ডিল লুকিয়ে রাখুন</span>
+                </label>
                 <div class="flex gap-2 pt-2">
                     <button type="submit" class="flex-1 py-2.5 rounded-xl accent-bg text-white font-bold text-sm">সংরক্ষণ করুন</button>
                     <button type="button" onclick="closeModal('dealsSettingsModal')" class="px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-semibold text-sm">বাতিল</button>
@@ -767,13 +792,19 @@
                         <input id="peOldPrice" type="number" min="0" placeholder="ঐচ্ছিক" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm">
                     </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">স্টক স্ট্যাটাস</label>
-                    <select id="peStock" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white">
-                        <option value="in">স্টকে আছে (In Stock)</option>
-                        <option value="low">অল্প আছে (Low Stock)</option>
-                        <option value="out">স্টক শেষ (Out of Stock)</option>
-                    </select>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">স্টক স্ট্যাটাস</label>
+                        <select id="peStock" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white">
+                            <option value="in">স্টকে আছে (In Stock)</option>
+                            <option value="low">অল্প আছে (Low Stock)</option>
+                            <option value="out">স্টক শেষ (Out of Stock)</option>
+                        </select>
+                    </div>
+                    <label class="flex items-center gap-2 text-xs font-bold text-gray-700 pt-4 cursor-pointer">
+                        <input id="peHidden" type="checkbox" class="rounded">
+                        <span>ওয়েবসাইটে লুকিয়ে রাখুন (Hidden)</span>
+                    </label>
                 </div>
 
                 <!-- Icon Picker + Direct Camera/Gallery Upload -->
@@ -846,6 +877,8 @@
             locationBn: 'সাভার, ঢাকা',
             locationEn: 'Savar, Dhaka',
             accentColor: '#E31837',
+            bannerHidden: false,
+            dealsHidden: false,
             bannerBadgeBn: 'শীতকালীন অফার',
             bannerBadgeEn: 'Winter Offer',
             bannerBn: 'উইন্টার ম্যানিয়া — ৪৫% পর্যন্ত ছাড়!',
@@ -908,52 +941,52 @@
         ];
 
         const defaultProducts = [
-            { id: 1, category: 'rice', sub: 'polao', section: 'mixed', nameBn: 'পোলাও চাল - খোলা চিনিগুঁড়া', nameEn: 'Loose Chinigura Polao Rice', unitBn: 'প্রতি ১ কেজি', unitEn: 'Per 1kg', price: 135, oldPrice: 145, stock: 'in', icon: 'rice', imageUrl: '', variants: [
+            { id: 1, category: 'rice', sub: 'polao', section: 'mixed', nameBn: 'পোলাও চাল - খোলা চিনিগুঁড়া', nameEn: 'Loose Chinigura Polao Rice', unitBn: 'প্রতি ১ কেজি', unitEn: 'Per 1kg', price: 135, oldPrice: 145, stock: 'in', hidden: false, icon: 'rice', imageUrl: '', variants: [
                 { labelBn: '৫০০ গ্রাম (খোলা)', labelEn: '500gm (Loose)', price: 68, stock: 'in' },
                 { labelBn: '১ কেজি (খোলা)', labelEn: '1 kg (Loose)', price: 135, stock: 'in' },
                 { labelBn: '৫ কেজি বস্তা', labelEn: '5 kg Bag', price: 665, stock: 'low' }
             ]},
-            { id: 2, category: 'rice', sub: 'polao', section: 'deals', nameBn: 'চাষী অ্যারোমেটিক চিনিগুঁড়া চাল ১ কেজি', nameEn: 'Chashi Aromatic Chinigura Rice 1kg', unitBn: '১ কেজি প্যাক', unitEn: '1kg Pack', price: 155, oldPrice: 170, stock: 'in', icon: 'rice', imageUrl: '', variants: [
+            { id: 2, category: 'rice', sub: 'polao', section: 'deals', nameBn: 'চাষী অ্যারোমেটিক চিনিগুঁড়া চাল ১ কেজি', nameEn: 'Chashi Aromatic Chinigura Rice 1kg', unitBn: '১ কেজি প্যাক', unitEn: '1kg Pack', price: 155, oldPrice: 170, stock: 'in', hidden: false, icon: 'rice', imageUrl: '', variants: [
                 { labelBn: 'চাষী ১ কেজি প্যাক', labelEn: 'Chashi 1kg Pack', price: 155, stock: 'in' },
                 { labelBn: 'চাষী ২ কেজি প্যাক', labelEn: 'Chashi 2kg Pack', price: 305, stock: 'in' }
             ]},
-            { id: 3, category: 'rice', sub: 'polao', section: 'deals', nameBn: 'রাঁধুনী চিনিগুঁড়া পোলাও চাল ১ কেজি', nameEn: 'Radhuni Chinigura Polao Rice 1kg', unitBn: '১ কেজি প্যাক', unitEn: '1kg Pack', price: 160, oldPrice: 175, stock: 'in', icon: 'rice', imageUrl: '', variants: [
+            { id: 3, category: 'rice', sub: 'polao', section: 'deals', nameBn: 'রাঁধুনী চিনিগুঁড়া পোলাও চাল ১ কেজি', nameEn: 'Radhuni Chinigura Polao Rice 1kg', unitBn: '১ কেজি প্যাক', unitEn: '1kg Pack', price: 160, oldPrice: 175, stock: 'in', hidden: false, icon: 'rice', imageUrl: '', variants: [
                 { labelBn: 'রাঁধুনী ১ কেজি', labelEn: 'Radhuni 1kg', price: 160, stock: 'in' }
             ]},
-            { id: 6, category: 'rice', sub: 'miniket', section: 'mixed', nameBn: 'মিনিকেট চাল প্রিমিয়াম', nameEn: 'Miniket Rice Premium', unitBn: 'প্রতি ১ কেজি', unitEn: 'Per 1kg', price: 66, oldPrice: 70, stock: 'in', icon: 'rice', imageUrl: '', variants: [
+            { id: 6, category: 'rice', sub: 'miniket', section: 'mixed', nameBn: 'মিনিকেট চাল প্রিমিয়াম', nameEn: 'Miniket Rice Premium', unitBn: 'প্রতি ১ কেজি', unitEn: 'Per 1kg', price: 66, oldPrice: 70, stock: 'in', hidden: false, icon: 'rice', imageUrl: '', variants: [
                 { labelBn: 'খোলা ১ কেজি', labelEn: 'Loose 1kg', price: 66, stock: 'in' },
                 { labelBn: '২৫ কেজি বস্তা', labelEn: '25kg Sack', price: 1620, stock: 'in' }
             ]},
-            { id: 9, category: 'eggs_dairy', sub: 'eggs', section: 'mixed', nameBn: 'ডিম (লাল / সাদা)', nameEn: 'Eggs (Red / White)', unitBn: 'প্রতি পিস / হালি', unitEn: 'Per Piece / Dozen', price: 11, oldPrice: null, stock: 'in', icon: 'egg', imageUrl: '', variants: [
+            { id: 9, category: 'eggs_dairy', sub: 'eggs', section: 'mixed', nameBn: 'ডিম (লাল / সাদা)', nameEn: 'Eggs (Red / White)', unitBn: 'প্রতি পিস / হালি', unitEn: 'Per Piece / Dozen', price: 11, oldPrice: null, stock: 'in', hidden: false, icon: 'egg', imageUrl: '', variants: [
                 { labelBn: 'লাল ডিম (১ পিস)', labelEn: 'Red Egg (1 Pc)', price: 12, stock: 'in' },
                 { labelBn: 'লাল ডিম (১ হালি / ৪ পিস)', labelEn: 'Red Egg (4 Pcs)', price: 46, stock: 'in' },
                 { labelBn: 'সাদা ডিম (১ পিস)', labelEn: 'White Egg (1 Pc)', price: 11, stock: 'in' },
                 { labelBn: 'সাদা ডিম (১ হালি / ৪ পিস)', labelEn: 'White Egg (4 Pcs)', price: 42, stock: 'low' }
             ]},
-            { id: 12, category: 'oil', sub: 'soybean', section: 'mixed', nameBn: 'রূপচাঁদা সয়াবিন তেল', nameEn: 'Rupchanda Soybean Oil', unitBn: '১ / ২ / ৫ লিটার', unitEn: '1 / 2 / 5 Litre', price: 1015, oldPrice: null, stock: 'in', icon: 'oil', imageUrl: '', variants: [
+            { id: 12, category: 'oil', sub: 'soybean', section: 'mixed', nameBn: 'রূপচাঁদা সয়াবিন তেল', nameEn: 'Rupchanda Soybean Oil', unitBn: '১ / ২ / ৫ লিটার', unitEn: '1 / 2 / 5 Litre', price: 1015, oldPrice: null, stock: 'in', hidden: false, icon: 'oil', imageUrl: '', variants: [
                 { labelBn: '১ লিটার বোতল', labelEn: '1 Litre Bottle', price: 205, stock: 'in' },
                 { labelBn: '৫ লিটার বোতল', labelEn: '5 Litre Bottle', price: 1015, stock: 'in' }
             ]},
-            { id: 14, category: 'dal', sub: 'moshur', section: 'mixed', nameBn: 'মসুর ডাল (খোলা)', nameEn: 'Moshur Dal (Loose)', unitBn: 'প্রতি ১ কেজি', unitEn: 'Per 1kg', price: 95, oldPrice: 105, stock: 'in', icon: 'dal', imageUrl: '', variants: [
+            { id: 14, category: 'dal', sub: 'moshur', section: 'mixed', nameBn: 'মসুর ডাল (খোলা)', nameEn: 'Moshur Dal (Loose)', unitBn: 'প্রতি ১ কেজি', unitEn: 'Per 1kg', price: 95, oldPrice: 105, stock: 'in', hidden: false, icon: 'dal', imageUrl: '', variants: [
                 { labelBn: 'দেশি মসুর ১ কেজি', labelEn: 'Deshi Moshur 1kg', price: 135, stock: 'in' },
                 { labelBn: 'মোটাদানা মসুর ১ কেজি', labelEn: 'Standard Moshur 1kg', price: 95, stock: 'in' }
             ]},
-            { id: 17, category: 'atta', sub: 'atta_sub', section: 'deals', nameBn: 'পুষ্টি আটা ২ কেজি', nameEn: 'Pusti Atta 2kg', unitBn: '২ কেজি প্যাক', unitEn: '2kg Pack', price: 105, oldPrice: 130, stock: 'in', icon: 'atta', imageUrl: '', variants: [
+            { id: 17, category: 'atta', sub: 'atta_sub', section: 'deals', nameBn: 'পুষ্টি আটা ২ কেজি', nameEn: 'Pusti Atta 2kg', unitBn: '২ কেজি প্যাক', unitEn: '2kg Pack', price: 105, oldPrice: 130, stock: 'in', hidden: false, icon: 'atta', imageUrl: '', variants: [
                 { labelBn: '১ কেজি প্যাক', labelEn: '1kg Pack', price: 55, stock: 'in' },
                 { labelBn: '২ কেজি প্যাক', labelEn: '2kg Pack', price: 105, stock: 'in' }
             ]},
-            { id: 20, category: 'tea_drinks', sub: 'tea', section: 'deals', nameBn: 'ইস্পাহানি মির্জাপুর বেস্টলিফ', nameEn: 'Ispahani Mirzapore Bestleaf', unitBn: '১০০ / ৪০০ গ্রাম', unitEn: '100 / 400gm', price: 213, oldPrice: 248, stock: 'in', icon: 'tea', imageUrl: '', variants: [
+            { id: 20, category: 'tea_drinks', sub: 'tea', section: 'deals', nameBn: 'ইস্পাহানি মির্জাপুর বেস্টলিফ', nameEn: 'Ispahani Mirzapore Bestleaf', unitBn: '১০০ / ৪০০ গ্রাম', unitEn: '100 / 400gm', price: 213, oldPrice: 248, stock: 'in', hidden: false, icon: 'tea', imageUrl: '', variants: [
                 { labelBn: '১০০ গ্রাম পলি', labelEn: '100gm Poly', price: 59, stock: 'in' },
                 { labelBn: '৪০০ গ্রাম পলি', labelEn: '400gm Poly', price: 213, stock: 'in' }
             ]},
-            { id: 23, category: 'spices', sub: 'salt', section: 'mixed', nameBn: 'এসিআই পিওর লবণ ১ কেজি', nameEn: 'ACI Pure Salt 1kg', unitBn: '১ কেজি প্যাক', unitEn: '1kg Pack', price: 42, oldPrice: null, stock: 'in', icon: 'salt', imageUrl: '', variants: [
+            { id: 23, category: 'spices', sub: 'salt', section: 'mixed', nameBn: 'এসিআই পিওর লবণ ১ কেজি', nameEn: 'ACI Pure Salt 1kg', unitBn: '১ কেজি প্যাক', unitEn: '1kg Pack', price: 42, oldPrice: null, stock: 'in', hidden: false, icon: 'salt', imageUrl: '', variants: [
                 { labelBn: '১ কেজি প্যাক', labelEn: '1kg Pack', price: 42, stock: 'in' }
             ]},
-            { id: 26, category: 'cleaning', sub: 'detergent', section: 'mixed', nameBn: 'সার্ফ এক্সেল ডিটারজেন্ট', nameEn: 'Surf Excel Detergent', unitBn: '৫০০ গ্রাম / ১ কেজি', unitEn: '500gm / 1kg', price: 199, oldPrice: 250, stock: 'in', icon: 'cleaning', imageUrl: '', variants: [
+            { id: 26, category: 'cleaning', sub: 'detergent', section: 'mixed', nameBn: 'সার্ফ এক্সেল ডিটারজেন্ট', nameEn: 'Surf Excel Detergent', unitBn: '৫০০ গ্রাম / ১ কেজি', unitEn: '500gm / 1kg', price: 199, oldPrice: 250, stock: 'in', hidden: false, icon: 'cleaning', imageUrl: '', variants: [
                 { labelBn: '৫০০ গ্রাম প্যাক', labelEn: '500gm Pack', price: 130, stock: 'in' },
                 { labelBn: '১ কেজি প্যাক', labelEn: '1kg Pack', price: 199, stock: 'in' }
             ]},
-            { id: 28, category: 'snacks', sub: 'noodles', section: 'mixed', nameBn: 'ম্যাগি ২-মিনিট নুডুলস (৮ পিস)', nameEn: 'Maggi 2-Minute Noodles 8Pcs', unitBn: '৮ পিস ফ্যামিলি প্যাক', unitEn: '8 Pcs Pack', price: 190, oldPrice: null, stock: 'in', icon: 'noodles', imageUrl: '', variants: [
+            { id: 28, category: 'snacks', sub: 'noodles', section: 'mixed', nameBn: 'ম্যাগি ২-মিনিট নুডুলস (৮ পিস)', nameEn: 'Maggi 2-Minute Noodles 8Pcs', unitBn: '৮ পিস ফ্যামিলি প্যাক', unitEn: '8 Pcs Pack', price: 190, oldPrice: null, stock: 'in', hidden: false, icon: 'noodles', imageUrl: '', variants: [
                 { labelBn: '৮ পিস প্যাক', labelEn: '8 Pcs Pack', price: 190, stock: 'in' }
             ]}
         ];
@@ -1027,6 +1060,10 @@
             document.body.style.setProperty('--accent-dark', hex);
         }
 
+        function getVisibleProducts(list = products) {
+            return isEditMode ? list : list.filter(p => !p.hidden);
+        }
+
         // ==================== LANGUAGE & RENDERING ====================
         function toggleLanguage() {
             currentLang = currentLang === 'bn' ? 'en' : 'bn';
@@ -1067,10 +1104,14 @@
             document.getElementById('bannerSub').textContent = isBn ? storeCfg.bannerSubBn : storeCfg.bannerSubEn;
             document.getElementById('bannerCoupon').textContent = storeCfg.bannerCouponBn;
             document.getElementById('bannerCta').textContent = storeCfg.bannerCtaBn;
+            document.getElementById('heroBannerSection').classList.toggle('admin-hidden-zone', !!storeCfg.bannerHidden);
+            document.getElementById('bannerEyeIcon').setAttribute('data-lucide', storeCfg.bannerHidden ? 'eye-off' : 'eye');
 
             // Weekday Deals
             document.getElementById('dealsTitleText').textContent = isBn ? storeCfg.dealsTitleBn : storeCfg.dealsTitleEn;
             document.getElementById('secDealsSub').textContent = storeCfg.dealsSubBn;
+            document.getElementById('dealsSection').classList.toggle('admin-hidden-zone', !!storeCfg.dealsHidden);
+            document.getElementById('dealsEyeIcon').setAttribute('data-lucide', storeCfg.dealsHidden ? 'eye-off' : 'eye');
 
             renderDesktopMegaMenu();
             renderHomeSections();
@@ -1202,7 +1243,7 @@
             lucide.createIcons();
         }
 
-        // ==================== PRODUCT CARD (With Inline Edit Overlay Controls) ====================
+        // ==================== PRODUCT CARD (With Inline Edit + Eye Hide/Unhide Controls) ====================
         function buildProductCard(p) {
             const isBn = currentLang === 'bn';
             const name = isBn ? p.nameBn : p.nameEn;
@@ -1216,9 +1257,12 @@
                     : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">${isBn ? 'স্টক শেষ' : 'Out of Stock'}</span>`;
 
             return `
-                <article onclick="openVariantModal(${p.id})" class="product-card cursor-pointer bg-white rounded-xl border border-gray-200 p-3 flex flex-col justify-between gap-2 relative overflow-hidden">
+                <article onclick="openVariantModal(${p.id})" class="product-card ${p.hidden ? 'is-hidden-product' : ''} cursor-pointer bg-white rounded-xl border border-gray-200 p-3 flex flex-col justify-between gap-2 relative overflow-hidden">
                     <!-- Inline Edit Mode Overlay Buttons (Hidden in normal view) -->
                     <div class="edit-only absolute top-2 right-2 z-20 gap-1" onclick="event.stopPropagation()">
+                        <button onclick="toggleProductHidden(${p.id})" title="${p.hidden ? 'আনহাইড করুন' : 'হাইড করুন'}" class="w-7 h-7 rounded-full ${p.hidden ? 'bg-amber-500 text-gray-950' : 'bg-gray-900 text-white'} flex items-center justify-center shadow-md transition hover:scale-110">
+                            <i data-lucide="${p.hidden ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
+                        </button>
                         <label title="ছবি তুলুন / আপলোড করুন" class="w-7 h-7 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center cursor-pointer shadow-md transition hover:scale-110">
                             <i data-lucide="camera" class="w-3.5 h-3.5"></i>
                             <input type="file" accept="image/*" capture="environment" onchange="quickCardImageUpload(event, ${p.id})" class="hidden">
@@ -1230,6 +1274,7 @@
 
                     <div class="flex items-start justify-between gap-1 min-h-[22px]">
                         <div class="flex flex-wrap gap-1">
+                            ${p.hidden ? `<span class="px-1.5 py-0.5 rounded bg-gray-900 text-white text-[9px] font-bold">${isBn ? 'লুকানো' : 'Hidden'}</span>` : ''}
                             ${discount > 0 ? `<span class="px-1.5 py-0.5 rounded accent-bg text-white text-[10px] font-extrabold">৳${numFmt(discount)} OFF</span>` : ''}
                             ${p.variants && p.variants.length > 1 ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[9px] font-bold">${numFmt(p.variants.length)} ${isBn ? 'ধরন' : 'types'}</span>` : ''}
                         </div>
@@ -1271,21 +1316,23 @@
         }
 
         function renderHomeSections() {
-            document.getElementById('gridDeals').innerHTML = products.filter(p => p.section === 'deals').map(buildProductCard).join('');
-            document.getElementById('gridMixed').innerHTML = products.filter(p => p.section === 'mixed' || p.section === 'deals').map(buildProductCard).join('');
+            const visible = getVisibleProducts();
+            document.getElementById('gridDeals').innerHTML = visible.filter(p => p.section === 'deals').map(buildProductCard).join('');
+            document.getElementById('gridMixed').innerHTML = visible.filter(p => p.section === 'mixed' || p.section === 'deals').map(buildProductCard).join('');
             lucide.createIcons();
         }
 
         function showFilteredResults(titleText, list) {
+            const visibleList = getVisibleProducts(list);
             document.getElementById('homeSectionsContainer').classList.add('hidden');
             document.getElementById('activeFilterBar').classList.remove('hidden');
             document.getElementById('filteredResultsSection').classList.remove('hidden');
             document.getElementById('activeFilterText').textContent = titleText;
-            document.getElementById('activeFilterCount').textContent = `${numFmt(list.length)} ${currentLang === 'bn' ? 'টি পণ্য' : 'items'}`;
+            document.getElementById('activeFilterCount').textContent = `${numFmt(visibleList.length)} ${currentLang === 'bn' ? 'টি পণ্য' : 'items'}`;
             const grid = document.getElementById('filteredProductGrid');
             const noRes = document.getElementById('noResultsBox');
-            if (list.length === 0) { grid.innerHTML = ''; noRes.classList.remove('hidden'); }
-            else { noRes.classList.add('hidden'); grid.innerHTML = list.map(buildProductCard).join(''); }
+            if (visibleList.length === 0) { grid.innerHTML = ''; noRes.classList.remove('hidden'); }
+            else { noRes.classList.add('hidden'); grid.innerHTML = visibleList.map(buildProductCard).join(''); }
             lucide.createIcons();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -1473,6 +1520,23 @@
             showToast('স্টক আপডেট হয়েছে!');
         }
 
+        function toggleProductHidden(id) {
+            const p = products.find(x => x.id === id);
+            if (!p) return;
+            p.hidden = !p.hidden;
+            saveState();
+            renderHomeSections();
+            if (currentFilterContext) reapplyCurrentFilter();
+            showToast(p.hidden ? 'পণ্য লুকানো হয়েছে!' : 'পণ্য আবার দেখাচ্ছে!');
+        }
+
+        function toggleSectionHidden(key) {
+            storeCfg[key] = !storeCfg[key];
+            saveState();
+            applyLanguage();
+            showToast(storeCfg[key] ? 'সেকশন লুকানো হয়েছে!' : 'সেকশন আবার চালু হয়েছে!');
+        }
+
         function compressImageFile(file, callback) {
             const reader = new FileReader();
             reader.onload = (ev) => {
@@ -1540,6 +1604,7 @@
             document.getElementById('bnSubBn').value = storeCfg.bannerSubBn;
             document.getElementById('bnCouponBn').value = storeCfg.bannerCouponBn;
             document.getElementById('bnCtaBn').value = storeCfg.bannerCtaBn;
+            document.getElementById('bnHiddenCheck').checked = !!storeCfg.bannerHidden;
             document.getElementById('bannerSettingsModal').classList.remove('hidden');
         }
         function saveBannerSettings(e) {
@@ -1551,6 +1616,7 @@
             storeCfg.bannerSubBn = document.getElementById('bnSubBn').value.trim() || storeCfg.bannerSubBn;
             storeCfg.bannerCouponBn = document.getElementById('bnCouponBn').value.trim() || storeCfg.bannerCouponBn;
             storeCfg.bannerCtaBn = document.getElementById('bnCtaBn').value.trim() || storeCfg.bannerCtaBn;
+            storeCfg.bannerHidden = document.getElementById('bnHiddenCheck').checked;
             saveState(); closeModal('bannerSettingsModal'); applyLanguage(); showToast('ব্যানার আপডেট হয়েছে!');
         }
 
@@ -1561,6 +1627,7 @@
             document.getElementById('dlSubBn').value = storeCfg.dealsSubBn;
             const hrs = Math.max(1, Math.round((storeCfg.dealsEndMs - Date.now()) / 3600000));
             document.getElementById('dlHoursLeft').value = hrs;
+            document.getElementById('dlHiddenCheck').checked = !!storeCfg.dealsHidden;
             document.getElementById('dealsSettingsModal').classList.remove('hidden');
         }
         function saveDealsSettings(e) {
@@ -1570,6 +1637,7 @@
             storeCfg.dealsSubBn = document.getElementById('dlSubBn').value.trim() || storeCfg.dealsSubBn;
             const hrs = Number(document.getElementById('dlHoursLeft').value) || 24;
             storeCfg.dealsEndMs = Date.now() + hrs * 3600000;
+            storeCfg.dealsHidden = document.getElementById('dlHiddenCheck').checked;
             saveState(); closeModal('dealsSettingsModal'); applyLanguage(); showToast('সাপ্তাহিক ডিল আপডেট হয়েছে!');
         }
 
@@ -1584,7 +1652,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 items-center">
                         <input type="text" value="${cat.bn}" onchange="categoryTree[${idx}].bn=this.value; saveState();" class="px-2.5 py-1.5 rounded border border-gray-300 bg-white text-xs font-bold">
                         <input type="text" value="${cat.en}" onchange="categoryTree[${idx}].en=this.value; saveState();" class="px-2.5 py-1.5 rounded border border-gray-300 bg-white text-xs">
-                        <select onchange="categoryTree[${idx}].icon=this.value; saveState(); renderAdminCategories();" class="px-2 py-1.5 rounded border border-gray-300 bg-white text-xs">
+                        <select onchange="categoryTree[${idx}].icon=this.value; saveState(); renderAdminCategories();" class="px-2.5 py-1.5 rounded border border-gray-300 bg-white text-xs">
                             ${Object.keys(SVG_ICONS).map(k => `<option value="${k}" ${cat.icon === k ? 'selected' : ''}>SVG: ${k}</option>`).join('')}
                         </select>
                         <div class="flex gap-1.5 justify-end">
@@ -1658,6 +1726,7 @@
             document.getElementById('pePrice').value = p ? p.price : '';
             document.getElementById('peOldPrice').value = p && p.oldPrice ? p.oldPrice : '';
             document.getElementById('peStock').value = p ? p.stock : 'in';
+            document.getElementById('peHidden').checked = p ? !!p.hidden : false;
             document.getElementById('peSection').value = p ? p.section : 'mixed';
             document.getElementById('peImageUrl').value = p ? (p.imageUrl || '') : '';
             selectedEditorIcon = p ? (p.icon || 'package') : 'rice';
@@ -1736,6 +1805,7 @@
                 price: Number(document.getElementById('pePrice').value),
                 oldPrice: oldP > 0 ? oldP : null,
                 stock: document.getElementById('peStock').value,
+                hidden: document.getElementById('peHidden').checked,
                 icon: selectedEditorIcon,
                 imageUrl: document.getElementById('peImageUrl').value.trim(),
                 variants: tempVariantRows.filter(v => v.labelBn || v.labelEn)
@@ -1753,3 +1823,11 @@
     </script>
 </body>
 </html>
+```[cite: 6]
+
+### GitHub-এ আপলোডের শেষ ধাপ
+* এই পুরো কোডটি কপি করে নিজের ফোল্ডারে **`index.html`** নামে সেভ করুন।
+* GitHub রিপোজিটরিতে আগের `index.html` বদলে এটি আপলোড করে **Commit changes** দিন।
+* ১–২ মিনিট পর `github.io` লিংকটি খুলে `Ctrl+F5` দিয়ে রিফ্রেশ করুন।
+
+নতুন কোড লাইভ করার পর **মালিক** বাটনে পিন `73355` দিয়ে ঢুকে চোখের আইকন ঠিকমতো কাজ করছে কি না দেখবেন।
