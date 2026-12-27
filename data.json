@@ -226,7 +226,7 @@
         {
           "id": "sub_1798309373964",
           "bn": "29 চাল",
-          "en": "New Type",
+          "en": "29 ",
           "items": []
         }
       ]
@@ -239,8 +239,8 @@
       "subs": [
         {
           "id": "eggs",
-          "bn": "ডিম",
-          "en": "Eggs",
+          "bn": "সব",
+          "en": "All",
           "items": []
         }
       ]
@@ -253,8 +253,8 @@
       "subs": [
         {
           "id": "soybean",
-          "bn": "সয়াবিন তেল",
-          "en": "Soybean Oil",
+          "bn": "সব",
+          "en": "All",
           "items": []
         }
       ]
@@ -267,8 +267,8 @@
       "subs": [
         {
           "id": "moshur",
-          "bn": "ডাল ও ছোলা",
-          "en": "Lentils & Dal",
+          "bn": "সব",
+          "en": "All",
           "items": []
         }
       ]
@@ -281,8 +281,8 @@
       "subs": [
         {
           "id": "tea",
-          "bn": "চা পাতা",
-          "en": "Tea",
+          "bn": "সব",
+          "en": "All",
           "items": []
         }
       ]
@@ -295,14 +295,137 @@
       "subs": [
         {
           "id": "detergent",
-          "bn": "ডিটারজেন্ট",
-          "en": "Detergent",
+          "bn": "সব",
+          "en": "All",
+          "items": []
+        }
+      ]
+    },
+    {
+      "id": "cat_1798378832794",
+      "bn": "আটা/ময়দা",
+      "en": "Atta / Flour",
+      "icon": "package",
+      "subs": [
+        {
+          "id": "sub_1798378832794",
+          "bn": "সব",
+          "en": "all",
+          "items": []
+        }
+      ]
+    },
+    {
+      "id": "cat_1798379760266",
+      "bn": "চিনি",
+      "en": "Sugar",
+      "icon": "package",
+      "subs": [
+        {
+          "id": "sub_1798379760266",
+          "bn": "সব",
+          "en": "All",
           "items": []
         }
       ]
     }
   ],
   "products": [
+    {
+      "id": 1798380023027,
+      "category": "cat_1798379760266",
+      "sub": "sub_1798379760266",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "খোলা লাল চিনি",
+      "nameEn": "Loose Brown Sugar",
+      "unitBn": "১ কেজি",
+      "unitEn": "1 kg",
+      "price": 130,
+      "oldPrice": 130,
+      "stock": "in",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "https://www.tradeindia.com/products/100-pure-tasty-0-fat-no-carbohydrate-reasonable-prices-7414714.html",
+      "variants": []
+    },
+    {
+      "id": 1798379953163,
+      "category": "cat_1798379760266",
+      "sub": "sub_1798379760266",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "খোলা চিনি",
+      "nameEn": "Loose Sugar",
+      "unitBn": "১ কেজি",
+      "unitEn": "1 kg",
+      "price": 110,
+      "oldPrice": 105,
+      "stock": "in",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "https://waltonbd.com/led-light",
+      "variants": []
+    },
+    {
+      "id": 1798379354820,
+      "category": "cat_1798378832794",
+      "sub": "sub_1798378832794",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "রূপচাঁদা আটা",
+      "nameEn": "Rupchanda Atta",
+      "unitBn": "১ কেজি",
+      "unitEn": "1 kg",
+      "price": 50,
+      "oldPrice": 50,
+      "stock": "out",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "https://www.arogga.com/_next/image?url=https%3A%2F%2Fcdn2.arogga.com%2FeyJidWNrZXQiOiJhcm9nZ2EiLCJrZXkiOiJQcm9kdWN0LXBfaW1hZ2VzXC85NzQzNlwvOTc0MzYtQXJvZ2dhLVByb2R1Y3RzLTM0LTVrZml6ei5qcGVnIiwiZWRpdHMiOnsicmVzaXplIjp7IndpZHRoIjoxMDAwLCJoZWlnaHQiOjEwMDAsImZpdCI6Im91dHNpZGUifSwib3ZlcmxheVdpdGgiOnsiYnVja2V0IjoiYXJvZ2dhIiwia2V5IjoibWlzY1wvd20ucG5nIiwiYWxwaGEiOjkwfX19&w=1280&q=75",
+      "variants": []
+    },
+    {
+      "id": 1798379224845,
+      "category": "cat_1798378832794",
+      "sub": "sub_1798378832794",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "খোলা ময়দা",
+      "nameEn": "Loose Flour",
+      "unitBn": "১ কেজি",
+      "unitEn": "1 kg",
+      "price": 60,
+      "oldPrice": 55,
+      "stock": "in",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "https://samakal.com/media/imgAll/uploads/2017/09/online/photos/Ata-Bag-59c6c72429fbc.jpg",
+      "variants": []
+    },
+    {
+      "id": 1798379088771,
+      "category": "cat_1798378832794",
+      "sub": "sub_1798378832794",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "খোলা আটা",
+      "nameEn": "Loose Atta",
+      "unitBn": "১ কেজি",
+      "unitEn": "1 kg",
+      "price": 48,
+      "oldPrice": 45,
+      "stock": "in",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "https://tiimg.tistatic.com/fp/1/007/631/no-added-preservative-natural-healthy-gluten-free-loose-wheat-fresh-atta--497.jpg",
+      "variants": []
+    },
     {
       "id": 1798378650043,
       "category": "tea_drinks",
