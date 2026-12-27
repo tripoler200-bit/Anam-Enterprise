@@ -74,7 +74,6 @@
             font-weight: 400 !important;
         }
 
-        /* Per-zone Glass Layout (works independently OR with global glass-enabled) */
         .zone-glass,
         body.glass-enabled .glass-surface,
         body.glass-enabled .product-card,
@@ -149,14 +148,12 @@
         .edit-only { display: none !important; }
         body.edit-mode-active .edit-only { display: inline-flex !important; }
         body.edit-mode-active .edit-only-block { display: block !important; }
-        body.edit-mode-active .edit-only-grid { display: grid !important; }
-        .edit-only-block, .edit-only-grid { display: none !important; }
+        .edit-only-block { display: none !important; }
         body:not(.edit-mode-active) .admin-hidden-zone,
         body:not(.edit-mode-active) .product-card.is-hidden-product { display: none !important; }
         body.edit-mode-active .admin-hidden-zone,
         body.edit-mode-active .product-card.is-hidden-product { opacity: 0.58; border-style: dashed; }
 
-        /* Background Video / Media + CLEAR Floating Grocery Layer */
         #bgMediaLayer { position: fixed; inset: 0; z-index: -3; pointer-events: none; overflow: hidden; }
         #bgMediaOverlay { position: fixed; inset: 0; z-index: -2; pointer-events: none; }
         #groceryFloatBg { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
@@ -297,7 +294,7 @@
 
                 <div class="hidden md:flex flex-1 max-w-2xl">
                     <form onsubmit="handleSearchSubmit(event)" class="flex w-full shadow-sm rounded-lg overflow-hidden bg-white">
-                        <input id="desktopSearchInput" type="text" oninput="handleSearchInput(this.value)" placeholder="পণ্য খুঁজুন (যেমন: পোলাও চাল, ডিম, তেল, ডাল)..." class="w-full px-4 py-2.5 text-sm text-gray-800 placeholder-gray-400 outline-none">
+                        <input id="desktopSearchInput" type="text" oninput="handleSearchInput(this.value)" placeholder="পণ্য খুঁজুন (যেমন: পোলাও চাল, ডিম, তেল, ডাল, চা)..." class="w-full px-4 py-2.5 text-sm text-gray-800 placeholder-gray-400 outline-none">
                         <button type="submit" class="bg-brand-yellow hover:bg-brand-yellowhover text-gray-900 px-5 flex items-center justify-center transition font-bold shrink-0">
                             <i data-lucide="search" class="w-5 h-5"></i>
                         </button>
@@ -342,6 +339,7 @@
                     <button onclick="filterBySection('deals')" class="text-xs sm:text-sm font-semibold text-gray-700 hover:text-brand-red transition whitespace-nowrap">দারুণ ডিল</button>
                     <button onclick="filterByCategory('oil')" class="text-xs sm:text-sm font-semibold text-gray-700 hover:text-brand-red transition whitespace-nowrap">ভোজ্যতেল</button>
                     <button onclick="filterByCategory('dal')" class="text-xs sm:text-sm font-semibold text-gray-700 hover:text-brand-red transition whitespace-nowrap">ডাল ও ছোলা</button>
+                    <button onclick="filterByCategory('tea_drinks')" class="text-xs sm:text-sm font-semibold text-gray-700 hover:text-brand-red transition whitespace-nowrap">চা ও দুধ</button>
                 </div>
                 <div id="headerContactsBar" class="flex items-center gap-3 shrink-0 text-xs font-bold">
                     <a id="navHelpLine" href="tel:01700000000" class="flex items-center gap-1 accent-text hover:underline whitespace-nowrap">
@@ -360,7 +358,7 @@
         <div class="bg-white w-80 max-w-[88vw] h-full shadow-2xl flex flex-col" onclick="event.stopPropagation()">
             <div class="accent-bg text-white px-4 py-3.5 flex items-center justify-between">
                 <div class="flex items-center gap-2 font-bold">
-                    <button id="mobileCatBackBtn" onclick="renderMobileMainCategories()" class="hidden p-1 -ml-1 rounded-full hover:bg-white/20">
+                    <button id="mobileCatBackBtn" onclick="handleMobileBack()" class="hidden p-1 -ml-1 rounded-full hover:bg-white/20">
                         <i data-lucide="arrow-left" class="w-5 h-5"></i>
                     </button>
                     <span id="lblMobileCatTitle">সব ক্যাটাগরি</span>
@@ -574,23 +572,13 @@
                 <button onclick="closeModal('designStudioModal')" class="p-1.5 rounded-full hover:bg-gray-100"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
 
-            <!-- Section Tabs -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <button type="button" id="tabBtnColors" onclick="switchStudioTab('colors')" class="px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5">
-                    <i data-lucide="palette" class="w-3.5 h-3.5"></i><span>কালার সেকশন</span>
-                </button>
-                <button type="button" id="tabBtnTypography" onclick="switchStudioTab('typography')" class="px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5">
-                    <i data-lucide="type" class="w-3.5 h-3.5"></i><span>লেখা ও ফন্ট</span>
-                </button>
-                <button type="button" id="tabBtnGlass" onclick="switchStudioTab('glass')" class="px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5">
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>গ্লাস ও থিম</span>
-                </button>
-                <button type="button" id="tabBtnFloat" onclick="switchStudioTab('float')" class="px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5">
-                    <i data-lucide="shopping-basket" class="w-3.5 h-3.5"></i><span>ভাসমান বাজার</span>
-                </button>
+                <button type="button" id="tabBtnColors" onclick="switchStudioTab('colors')" class="px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5"><i data-lucide="palette" class="w-3.5 h-3.5"></i><span>কালার সেকশন</span></button>
+                <button type="button" id="tabBtnTypography" onclick="switchStudioTab('typography')" class="px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5"><i data-lucide="type" class="w-3.5 h-3.5"></i><span>লেখা ও ফন্ট</span></button>
+                <button type="button" id="tabBtnGlass" onclick="switchStudioTab('glass')" class="px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>গ্লাস ও থিম</span></button>
+                <button type="button" id="tabBtnFloat" onclick="switchStudioTab('float')" class="px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5"><i data-lucide="shopping-basket" class="w-3.5 h-3.5"></i><span>ভাসমান বাজার</span></button>
             </div>
 
-            <!-- 1. COLORS SECTION -->
             <div id="studioSectionColors" class="space-y-4">
                 <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 bg-gray-50 p-4 rounded-xl border border-gray-200">
                     <div><label class="block text-[11px] font-bold mb-1">অ্যাকসেন্ট রঙ</label><input id="stAccent" type="color" class="w-full h-9 rounded cursor-pointer" onchange="livePreviewStudio()"></div>
@@ -605,7 +593,6 @@
                 </div>
             </div>
 
-            <!-- 2. TYPOGRAPHY & PROMPT SECTION -->
             <div id="studioSectionTypography" class="hidden space-y-4 text-xs">
                 <div class="bg-indigo-50/70 p-4 rounded-xl border border-indigo-200 space-y-3">
                     <div class="font-extrabold text-indigo-950">ওয়েবসাইটের লেখার প্রম্পট / স্টাইল পরিবর্তন</div>
@@ -639,7 +626,6 @@
                 </div>
             </div>
 
-            <!-- 3. GLASS & THEME SECTION -->
             <div id="studioSectionGlass" class="hidden space-y-4 text-xs">
                 <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
                     <button type="button" onclick="applyThemePreset('classic')" class="p-2.5 rounded-xl border text-left hover:border-red-500"><div class="font-bold text-xs">ক্ল্যাসিক রেড</div></button>
@@ -681,7 +667,6 @@
                 </div>
             </div>
 
-            <!-- 4. FLOATING GROCERY SECTION -->
             <div id="studioSectionFloat" class="hidden bg-emerald-50/80 p-4 rounded-xl border border-emerald-200 space-y-3 text-xs">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <label class="flex items-center gap-2 font-extrabold text-emerald-950 cursor-pointer">
@@ -794,13 +779,10 @@
         </div>
     </div>
 
-    <!-- STORE / BANNER / DEALS / CATEGORY / BACKUP / PRODUCT MODALS (unchanged structure) -->
+    <!-- OTHER MODALS -->
     <div id="storeSettingsModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" onclick="closeModal('storeSettingsModal')">
         <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl my-auto space-y-4" onclick="event.stopPropagation()">
-            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-                <h3 class="text-lg font-extrabold text-gray-900">দোকানের তথ্য ও যোগাযোগ</h3>
-                <button onclick="closeModal('storeSettingsModal')" class="p-1 rounded-full hover:bg-gray-100"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
+            <div class="flex items-center justify-between border-b border-gray-100 pb-3"><h3 class="text-lg font-extrabold text-gray-900">দোকানের তথ্য ও যোগাযোগ</h3><button onclick="closeModal('storeSettingsModal')" class="p-1 rounded-full hover:bg-gray-100"><i data-lucide="x" class="w-5 h-5"></i></button></div>
             <form onsubmit="saveStoreSettings(event)" class="space-y-3">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div><label class="block text-xs font-bold text-gray-600 mb-1">দোকানের নাম (বাংলা)</label><input id="cfgNameBn" type="text" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm"></div>
@@ -858,10 +840,19 @@
     </div>
 
     <div id="categoryManagerModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" onclick="closeModal('categoryManagerModal')">
-        <div class="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl my-auto space-y-4" onclick="event.stopPropagation()">
-            <div class="flex items-center justify-between border-b border-gray-100 pb-3"><h3 class="text-lg font-extrabold text-gray-900">ক্যাটাগরি ও সাব-ক্যাটাগরি সাজান</h3><button onclick="closeModal('categoryManagerModal')" class="p-1 rounded-full hover:bg-gray-100"><i data-lucide="x" class="w-5 h-5"></i></button></div>
-            <div id="adminCategoryList" class="max-h-[55vh] overflow-y-auto space-y-3 pr-1"></div>
-            <div class="flex justify-between items-center pt-2 border-t border-gray-100"><button onclick="addNewCategory()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">+ নতুন ক্যাটাগরি</button><button onclick="closeModal('categoryManagerModal'); applyLanguage();" class="px-5 py-2 rounded-xl accent-bg text-white text-xs font-bold">সম্পন্ন</button></div>
+        <div class="bg-white rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl my-auto space-y-4" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                <div>
+                    <h3 class="text-lg font-extrabold text-gray-900">ক্যাটাগরি, সাব-ক্যাটাগরি ও আইটেম সাজান</h3>
+                    <p class="text-xs text-gray-500">যেমন: ডাল ও ছোলা → মসুর ডাল → নিচে মাষকলাই/মুগ; ভোজ্যতেল → সয়াবিন তেল → নিচে সরিষার তেল</p>
+                </div>
+                <button onclick="closeModal('categoryManagerModal')" class="p-1 rounded-full hover:bg-gray-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="adminCategoryList" class="max-h-[60vh] overflow-y-auto space-y-3 pr-1"></div>
+            <div class="flex justify-between items-center pt-2 border-t border-gray-100">
+                <button type="button" onclick="addNewCategory()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">+ নতুন ক্যাটাগরি</button>
+                <button type="button" onclick="closeModal('categoryManagerModal'); applyLanguage();" class="px-5 py-2 rounded-xl accent-bg text-white text-xs font-bold">সম্পন্ন</button>
+            </div>
         </div>
     </div>
 
@@ -886,9 +877,10 @@
                     <div><label class="block text-xs font-bold text-gray-600 mb-1">পণ্যের নাম (বাংলা) *</label><input id="peNameBn" required type="text" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm"></div>
                     <div><label class="block text-xs font-bold text-gray-600 mb-1">Name (English) *</label><input id="peNameEn" required type="text" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm"></div>
                 </div>
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
                     <div><label class="block text-xs font-bold text-gray-600 mb-1">ক্যাটাগরি</label><select id="peCategory" onchange="populateSubSelect()" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white"></select></div>
-                    <div><label class="block text-xs font-bold text-gray-600 mb-1">সাব-ক্যাটাগরি</label><select id="peSub" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white"></select></div>
+                    <div><label class="block text-xs font-bold text-gray-600 mb-1">সাব-ক্যাটাগরি</label><select id="peSub" onchange="populateLeafSelect()" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white"></select></div>
+                    <div><label class="block text-xs font-bold text-gray-600 mb-1">ধরন / আইটেম</label><select id="peLeaf" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white"></select></div>
                     <div><label class="block text-xs font-bold text-gray-600 mb-1">সেকশন</label><select id="peSection" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white"><option value="mixed">জনপ্রিয় / মিশ্র</option><option value="deals">সাপ্তাহিক ডিল</option><option value="other">শুধু ক্যাটাগরিতে</option></select></div>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -931,19 +923,15 @@
             { label: 'আলু', emoji: '🥔', img: '' },
             { label: 'ড্যানু দুধ', emoji: '🥛', img: '' },
             { label: 'পুষ্টি দুধ', emoji: '🍼', img: '' },
+            { label: 'ডিপ্লোমা দুধ', emoji: '🥛', img: '' },
             { label: 'পুষ্টি চাপাতা', emoji: '🍵', img: '' },
-            { label: 'হারপিক', emoji: '🧴', img: '' },
-            { label: 'টয়লেট টিস্যু', emoji: '🧻', img: '' },
-            { label: 'পোলাও চাল', emoji: '🌾', img: '' },
-            { label: 'মিনিকেট চাল', emoji: '🍚', img: '' },
-            { label: 'ডিম (লাল/সাদা)', emoji: '🥚', img: '' },
-            { label: 'সয়াবিন তেল', emoji: '🫙', img: '' },
+            { label: 'মির্জাপুর চা', emoji: '🍵', img: '' },
+            { label: 'তাজা চা', emoji: '🍵', img: '' },
             { label: 'মসুর ডাল', emoji: '🫘', img: '' },
-            { label: 'ছোলা বুট', emoji: '🥣', img: '' },
-            { label: 'লবণ', emoji: '🧂', img: '' },
-            { label: 'চিনি', emoji: '🍬', img: '' },
-            { label: 'রসুন', emoji: '🧄', img: '' },
-            { label: 'পেঁয়াজ', emoji: '🧅', img: '' }
+            { label: 'মুগ ডাল', emoji: '🫘', img: '' },
+            { label: 'মাষকলাই ডাল', emoji: '🫘', img: '' },
+            { label: 'সয়াবিন তেল', emoji: '🫙', img: '' },
+            { label: 'ডিম (লাল/সাদা)', emoji: '🥚', img: '' }
         ];
 
         const SVG_ICONS = {
@@ -958,10 +946,10 @@
         };
 
         const PRODUCT_TEMPLATES = [
-            { key: 'polao_loose', label: 'পোলাও চাল - খোলা', category: 'rice', sub: 'polao', section: 'mixed', nameBn: 'পোলাও চাল - খোলা চিনিগুঁড়া', nameEn: 'Loose Chinigura Polao Rice', unitBn: 'প্রতি ১ কেজি', unitEn: 'Per 1kg', price: 200, oldPrice: 190, stock: 'in', icon: 'rice', variants: [{ labelBn: '১ কেজি', labelEn: '1 kg', price: 200, stock: 'in' }] },
-            { key: 'chashi_polao', label: 'চাষী চিনিগুঁড়া ১ কেজি', category: 'rice', sub: 'polao', section: 'deals', nameBn: 'চাষী চিনিগুঁড়া চাল ১ কেজি', nameEn: 'Chashi Chinigura Rice 1kg', unitBn: '১ কেজি প্যাক', unitEn: '1kg Pack', price: 230, oldPrice: null, stock: 'in', icon: 'rice', variants: [{ labelBn: '১ কেজি', labelEn: '1kg', price: 230, stock: 'in' }] },
-            { key: 'eggs_pack', label: 'ডিম (লাল/সাদা)', category: 'eggs_dairy', sub: 'eggs', section: 'mixed', nameBn: 'ডিম (লাল / সাদা)', nameEn: 'Eggs (Red / White)', unitBn: 'হালি', unitEn: 'Hali (Set of 4)', price: 45, oldPrice: null, stock: 'in', icon: 'egg', variants: [{ labelBn: 'লাল ডিম 4 পিস', labelEn: 'Red Egg (4 Pc)', price: 45, stock: 'in' }] },
-            { key: 'soybean_oil', label: 'সয়াবিন তেল', category: 'oil', sub: 'soybean', section: 'mixed', nameBn: 'খোলা সয়াবিন তেল', nameEn: 'Loose Soybean Oil', unitBn: 'সর্বোচ্চ ২০ কেজি', unitEn: 'Maximum 20 kg', price: 210, oldPrice: 205, stock: 'in', icon: 'oil', variants: [] }
+            { key: 'polao_loose', label: 'পোলাও চাল - খোলা', category: 'rice', sub: 'polao', leaf: '', section: 'mixed', nameBn: 'পোলাও চাল - খোলা চিনিগুঁড়া', nameEn: 'Loose Chinigura Polao Rice', unitBn: 'প্রতি ১ কেজি', unitEn: 'Per 1kg', price: 200, oldPrice: 190, stock: 'in', icon: 'rice', variants: [{ labelBn: '১ কেজি', labelEn: '1 kg', price: 200, stock: 'in' }] },
+            { key: 'chashi_polao', label: 'চাষী চিনিগুঁড়া ১ কেজি', category: 'rice', sub: 'polao', leaf: '', section: 'deals', nameBn: 'চাষী চিনিগুঁড়া চাল ১ কেজি', nameEn: 'Chashi Chinigura Rice 1kg', unitBn: '১ কেজি প্যাক', unitEn: '1kg Pack', price: 230, oldPrice: null, stock: 'in', icon: 'rice', variants: [{ labelBn: '১ কেজি', labelEn: '1kg', price: 230, stock: 'in' }] },
+            { key: 'eggs_pack', label: 'ডিম (লাল/সাদা)', category: 'eggs_dairy', sub: 'eggs', leaf: '', section: 'mixed', nameBn: 'ডিম (লাল / সাদা)', nameEn: 'Eggs (Red / White)', unitBn: 'হালি', unitEn: 'Hali (Set of 4)', price: 45, oldPrice: null, stock: 'in', icon: 'egg', variants: [{ labelBn: 'লাল ডিম 4 পিস', labelEn: 'Red Egg (4 Pc)', price: 45, stock: 'in' }] },
+            { key: 'soybean_oil', label: 'সয়াবিন তেল', category: 'oil', sub: 'soybean', leaf: '', section: 'mixed', nameBn: 'খোলা সয়াবিন তেল', nameEn: 'Loose Soybean Oil', unitBn: 'সর্বোচ্চ ২০ কেজি', unitEn: 'Maximum 20 kg', price: 210, oldPrice: 205, stock: 'in', icon: 'oil', variants: [] }
         ];
 
         const INITIAL_DATA = {
@@ -1024,15 +1012,115 @@
             }
           },
           "categoryTree": [
-            { "id": "rice", "bn": "চাল ও শস্য", "en": "Rice & Grains", "icon": "rice", "subs": [{ "id": "all", "bn": "সব চাল", "en": "All Rice" }, { "id": "polao", "bn": "পোলাও চাল", "en": "Polao Rice" }, { "id": "miniket", "bn": "মিনিকেট", "en": "Miniket" }] },
-            { "id": "eggs_dairy", "bn": "ডিম ও ডেইরি", "en": "Eggs & Dairy", "icon": "egg", "subs": [{ "id": "eggs", "bn": "ডিম", "en": "Eggs" }] },
-            { "id": "oil", "bn": "ভোজ্যতেল", "en": "Cooking Oil", "icon": "oil", "subs": [{ "id": "soybean", "bn": "সয়াবিন তেল", "en": "Soybean Oil" }] },
-            { "id": "dal", "bn": "ডাল ও ছোলা", "en": "Lentils & Dal", "icon": "dal", "subs": [{ "id": "moshur", "bn": "মসুর ডাল", "en": "Moshur Dal" }] }
+            {
+              "id": "rice",
+              "bn": "চাল ও শস্য",
+              "en": "Rice & Grains",
+              "icon": "rice",
+              "subs": [
+                { "id": "all", "bn": "সব চাল", "en": "All Rice", "items": [] },
+                { "id": "polao", "bn": "পোলাও চাল", "en": "Polao Rice", "items": [] },
+                { "id": "miniket", "bn": "মিনিকেট", "en": "Miniket", "items": [] },
+                { "id": "29_rice", "bn": "২৯ চাল", "en": "29 Rice", "items": [] }
+              ]
+            },
+            {
+              "id": "dal",
+              "bn": "ডাল ও ছোলা",
+              "en": "Lentils & Dal",
+              "icon": "dal",
+              "subs": [
+                {
+                  "id": "moshur",
+                  "bn": "মসুর ডাল",
+                  "en": "Moshur Dal",
+                  "items": [
+                    { "id": "mashkalai_item", "bn": "মাষকলাই ডাল", "en": "Mashkalai Dal" },
+                    { "id": "mug_item", "bn": "মুগ ডাল", "en": "Mung Dal" }
+                  ]
+                },
+                { "id": "chola", "bn": "ছোলা বুট", "en": "Chickpeas", "items": [] }
+              ]
+            },
+            {
+              "id": "oil",
+              "bn": "ভোজ্যতেল",
+              "en": "Cooking Oil",
+              "icon": "oil",
+              "subs": [
+                {
+                  "id": "soybean",
+                  "bn": "সয়াবিন তেল",
+                  "en": "Soybean Oil",
+                  "items": [
+                    { "id": "mustard_item", "bn": "সরিষার তেল", "en": "Mustard Oil" },
+                    { "id": "palm_item", "bn": "পাম অয়েল", "en": "Palm Oil" }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "tea_drinks",
+              "bn": "চা ও দুধ",
+              "en": "Tea & Milk",
+              "icon": "tea",
+              "subs": [
+                {
+                  "id": "tea_brands",
+                  "bn": "চাপাতা",
+                  "en": "Tea Brands",
+                  "items": [
+                    { "id": "pusti_tea", "bn": "পুষ্টি চাপাতা", "en": "Pusti Tea" },
+                    { "id": "mirzapur_tea", "bn": "মির্জাপুর চা", "en": "Mirzapur Tea" },
+                    { "id": "taza_tea", "bn": "তাজা চা", "en": "Taza Tea" }
+                  ]
+                },
+                {
+                  "id": "milk_brands",
+                  "bn": "গুঁড়া দুধ",
+                  "en": "Milk Brands",
+                  "items": [
+                    { "id": "pusti_milk", "bn": "পুষ্টি দুধ", "en": "Pusti Milk" },
+                    { "id": "dano_milk", "bn": "ডানো দুধ", "en": "Dano Milk" },
+                    { "id": "diploma_milk", "bn": "ডিপ্লোমা দুধ", "en": "Diploma Milk" }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "eggs_dairy",
+              "bn": "ডিম ও ডেইরি",
+              "en": "Eggs & Dairy",
+              "icon": "egg",
+              "subs": [
+                { "id": "eggs", "bn": "ডিম (লাল / সাদা)", "en": "Eggs", "items": [] }
+              ]
+            },
+            {
+              "id": "cleaning",
+              "bn": "সাবান ও ক্লিনিং",
+              "en": "Home Cleaning",
+              "icon": "cleaning",
+              "subs": [
+                { "id": "detergent", "bn": "ডিটারজেন্ট", "en": "Detergent", "items": [] },
+                { "id": "soap", "bn": "সাবান", "en": "Soap", "items": [] }
+              ]
+            }
           ],
           "products": [
-            { "id": 1798311831406, "category": "dal", "sub": "moshur", "section": "mixed", "nameBn": "দেশি মসুর ডাল (চিকন)", "nameEn": "Local Masoor Dal", "unitBn": "১ কেজি", "unitEn": "1 kg", "price": 160, "oldPrice": null, "stock": "in", "hidden": false, "glass": false, "icon": "dal", "imageUrl": "https://tiimg.tistatic.com/fp/4/007/815/naturally-processed-indian-originated-unpolished-split-masoor-dal-red-lentils-623.jpg", "variants": [] },
-            { "id": 1798311688372, "category": "dal", "sub": "moshur", "section": "mixed", "nameBn": "মোটা মসুর ডাল", "nameEn": "Coarse Masoor Dal", "unitBn": "প্রতি ১ কেজি", "unitEn": "Per 1kg", "price": 90, "oldPrice": null, "stock": "in", "hidden": false, "glass": false, "icon": "dal", "imageUrl": "https://tiimg.tistatic.com/fp/1/007/586/100-percent-good-quality-and-fresh-malka-masoor-dal-color-red-rich-in-vitamins-weight-1kg-188.jpg", "variants": [{ "labelBn": "১ কেজি", "labelEn": "1kg", "price": 90, "stock": "in" }] },
-            { "id": 2, "category": "rice", "sub": "polao", "section": "deals", "nameBn": "চাষী চিনিগুঁড়া চাল ১ কেজি", "nameEn": "Chashi Chinigura Rice 1kg", "unitBn": "১ কেজি প্যাক", "unitEn": "1kg Pack", "price": 230, "oldPrice": null, "stock": "in", "hidden": false, "glass": false, "icon": "rice", "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94ea115075f231ec5762_Chashi-Chinigura-Rice-1kg_1.webp", "variants": [{ "labelBn": "১ কেজি", "labelEn": "1kg", "price": 155, "stock": "in" }] }
+            { "id": 1798311831406, "category": "dal", "sub": "moshur", "leaf": "", "section": "mixed", "nameBn": "দেশি মসুর ডাল (চিকন)", "nameEn": "Local Masoor Dal", "unitBn": "১ কেজি", "unitEn": "1 kg", "price": 160, "oldPrice": null, "stock": "in", "hidden": false, "glass": false, "icon": "dal", "imageUrl": "https://tiimg.tistatic.com/fp/4/007/815/naturally-processed-indian-originated-unpolished-split-masoor-dal-red-lentils-623.jpg", "variants": [] },
+            { "id": 1798311688372, "category": "dal", "sub": "moshur", "leaf": "", "section": "mixed", "nameBn": "মোটা মসুর ডাল", "nameEn": "Coarse Masoor Dal", "unitBn": "প্রতি ১ কেজি", "unitEn": "Per 1kg", "price": 90, "oldPrice": null, "stock": "in", "hidden": false, "glass": false, "icon": "dal", "imageUrl": "https://tiimg.tistatic.com/fp/1/007/586/100-percent-good-quality-and-fresh-malka-masoor-dal-color-red-rich-in-vitamins-weight-1kg-188.jpg", "variants": [{ "labelBn": "১ কেজি", "labelEn": "1kg", "price": 90, "stock": "in" }] },
+            { "id": 179831190001, "category": "dal", "sub": "moshur", "leaf": "mug_item", "section": "mixed", "nameBn": "সোনা মুগ ডাল", "nameEn": "Golden Mung Dal", "unitBn": "১ কেজি", "unitEn": "1 kg", "price": 175, "oldPrice": null, "stock": "in", "hidden": false, "glass": false, "icon": "dal", "imageUrl": "", "variants": [] },
+            { "id": 179831190002, "category": "dal", "sub": "moshur", "leaf": "mashkalai_item", "section": "mixed", "nameBn": "মাষকলাই ডাল (খোসা ছাড়া)", "nameEn": "Mashkalai Dal", "unitBn": "১ কেজি", "unitEn": "1 kg", "price": 190, "oldPrice": null, "stock": "in", "hidden": false, "glass": false, "icon": "dal", "imageUrl": "", "variants": [] },
+            { "id": 179831190003, "category": "dal", "sub": "chola", "leaf": "", "section": "mixed", "nameBn": "ছোলা বুট", "nameEn": "Chickpeas", "unitBn": "১ কেজি", "unitEn": "1 kg", "price": 115, "oldPrice": null, "stock": "in", "hidden": false, "glass": false, "icon": "dal", "imageUrl": "", "variants": [] },
+            { "id": 2, "category": "rice", "sub": "polao", "leaf": "", "section": "deals", "nameBn": "চাষী চিনিগুঁড়া চাল ১ কেজি", "nameEn": "Chashi Chinigura Rice 1kg", "unitBn": "১ কেজি প্যাক", "unitEn": "1kg Pack", "price": 230, "oldPrice": null, "stock": "in", "hidden": false, "glass": false, "icon": "rice", "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94ea115075f231ec5762_Chashi-Chinigura-Rice-1kg_1.webp", "variants": [{ "labelBn": "১ কেজি", "labelEn": "1kg", "price": 155, "stock": "in" }] },
+            { "id": 179831190004, "category": "rice", "sub": "polao", "leaf": "", "section": "mixed", "nameBn": "পোলাও চাল - খোলা চিনিগুঁড়া", "nameEn": "Loose Polao Rice", "unitBn": "প্রতি ১ কেজি", "unitEn": "Per 1kg", "price": 200, "oldPrice": 210, "stock": "in", "hidden": false, "glass": false, "icon": "rice", "imageUrl": "", "variants": [] },
+            { "id": 179831190005, "category": "tea_drinks", "sub": "tea_brands", "leaf": "pusti_tea", "section": "mixed", "nameBn": "পুষ্টি চাপাতা", "nameEn": "Pusti Tea", "unitBn": "৪০০ গ্রাম প্যাক", "unitEn": "400g Pack", "price": 210, "oldPrice": null, "stock": "in", "hidden": false, "glass": false, "icon": "tea", "imageUrl": "", "variants": [{ "labelBn": "২০০ গ্রাম", "labelEn": "200g", "price": 110, "stock": "in" }, { "labelBn": "৪০০ গ্রাম", "labelEn": "400g", "price": 210, "stock": "in" }] },
+            { "id": 179831190006, "category": "tea_drinks", "sub": "tea_brands", "leaf": "mirzapur_tea", "section": "mixed", "nameBn": "মির্জাপুর বেস্ট লিফ চা", "nameEn": "Mirzapur Tea", "unitBn": "৪০০ গ্রাম প্যাক", "unitEn": "400g Pack", "price": 220, "oldPrice": null, "stock": "in", "hidden": false, "glass": false, "icon": "tea", "imageUrl": "", "variants": [] },
+            { "id": 179831190007, "category": "tea_drinks", "sub": "tea_brands", "leaf": "taza_tea", "section": "mixed", "nameBn": "তাজা প্রিমিয়াম চা", "nameEn": "Taza Tea", "unitBn": "৪০০ গ্রাম প্যাক", "unitEn": "400g Pack", "price": 215, "oldPrice": null, "stock": "in", "hidden": false, "glass": false, "icon": "tea", "imageUrl": "", "variants": [] },
+            { "id": 179831190008, "category": "tea_drinks", "sub": "milk_brands", "leaf": "pusti_milk", "section": "mixed", "nameBn": "পুষ্টি ফুল ক্রিম গুঁড়া দুধ", "nameEn": "Pusti Milk Powder", "unitBn": "৫০০ গ্রাম প্যাক", "unitEn": "500g Pack", "price": 460, "oldPrice": null, "stock": "in", "hidden": false, "glass": false, "icon": "package", "imageUrl": "", "variants": [] },
+            { "id": 179831190009, "category": "tea_drinks", "sub": "milk_brands", "leaf": "dano_milk", "section": "mixed", "nameBn": "ডানো ফুল ক্রিম গুঁড়া দুধ", "nameEn": "Dano Milk Powder", "unitBn": "৫০০ গ্রাম প্যাক", "unitEn": "500g Pack", "price": 490, "oldPrice": null, "stock": "in", "hidden": false, "glass": false, "icon": "package", "imageUrl": "", "variants": [] },
+            { "id": 179831190010, "category": "tea_drinks", "sub": "milk_brands", "leaf": "diploma_milk", "section": "mixed", "nameBn": "ডিপ্লোমা ইনস্ট্যান্ট দুধ", "nameEn": "Diploma Milk Powder", "unitBn": "৫০০ গ্রাম প্যাক", "unitEn": "500g Pack", "price": 475, "oldPrice": null, "stock": "in", "hidden": false, "glass": false, "icon": "package", "imageUrl": "", "variants": [] }
           ]
         };
 
@@ -1043,6 +1131,8 @@
         let cart = [];
         let isEditMode = false;
         let activeHoverCatId = null;
+        let activeHoverSubId = null;
+        let mobileNavState = { level: 'cats', catId: null, subId: null };
         let selectedEditorIcon = 'package';
         let tempVariantRows = [];
         let currentFilterContext = null;
@@ -1058,6 +1148,16 @@
         function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
         function cleanPhone(p) { return (p || '').replace(/[^\d]/g, ''); }
         function isShopOpen() { return storeCfg.shopOpen !== false; }
+
+        function normalizeCategoryTree() {
+            if (!Array.isArray(categoryTree)) categoryTree = [];
+            categoryTree.forEach(cat => {
+                cat.subs = Array.isArray(cat.subs) ? cat.subs : [];
+                cat.subs.forEach(sub => {
+                    sub.items = Array.isArray(sub.items) ? sub.items : [];
+                });
+            });
+        }
 
         function renderShopStatusUI() {
             const open = isShopOpen();
@@ -1131,8 +1231,9 @@
                 const cats = localStorage.getItem(STORAGE_CATS); if (cats) categoryTree = JSON.parse(cats);
                 const prods = localStorage.getItem(STORAGE_PRODUCTS); if (prods) products = JSON.parse(prods);
             } catch {}
+            normalizeCategoryTree();
         }
-        function saveState() { localStorage.setItem(STORAGE_CFG, JSON.stringify(storeCfg)); localStorage.setItem(STORAGE_CATS, JSON.stringify(categoryTree)); localStorage.setItem(STORAGE_PRODUCTS, JSON.stringify(products)); }
+        function saveState() { normalizeCategoryTree(); localStorage.setItem(STORAGE_CFG, JSON.stringify(storeCfg)); localStorage.setItem(STORAGE_CATS, JSON.stringify(categoryTree)); localStorage.setItem(STORAGE_PRODUCTS, JSON.stringify(products)); }
         async function loadRemoteDataJson() {
             try {
                 const res = await fetch(`${GH_PATH}?t=${Date.now()}`, { cache: 'no-store' });
@@ -1141,7 +1242,7 @@
                 if (d.storeCfg) storeCfg = { ...INITIAL_DATA.storeCfg, ...d.storeCfg, studio: { ...INITIAL_DATA.storeCfg.studio, ...(d.storeCfg.studio || {}) } };
                 if (Array.isArray(d.categoryTree)) categoryTree = d.categoryTree;
                 if (Array.isArray(d.products)) products = d.products;
-                saveState(); applyLanguage();
+                normalizeCategoryTree(); saveState(); applyLanguage();
             } catch {}
         }
         async function pushToGitHub() {
@@ -1251,25 +1352,15 @@
             livePreviewStudio();
             showToast(isBold ? 'লেখা বোল্ড করা হয়েছে!' : 'লেখা আনবোল্ড করা হয়েছে!');
         }
-
         function applyTextPromptToSite() {
-            const promptText = stTextPrompt.value.trim();
-            if (!promptText) { showToast('লেখার প্রম্পট লিখুন!'); return; }
-            storeCfg.bannerBn = promptText;
-            storeCfg.dealsTitleBn = promptText;
-            saveState();
-            applyLanguage();
-            showToast('লেখার প্রম্পট প্রয়োগ হয়েছে!');
+            const promptText = stTextPrompt.value.trim(); if (!promptText) { showToast('লেখার প্রম্পট লিখুন!'); return; }
+            storeCfg.bannerBn = promptText; storeCfg.dealsTitleBn = promptText;
+            saveState(); applyLanguage(); showToast('লেখার প্রম্পট প্রয়োগ হয়েছে!');
         }
         function resetTextPrompt() {
-            stTextPrompt.value = '';
-            storeCfg.bannerBn = INITIAL_DATA.storeCfg.bannerBn;
-            storeCfg.dealsTitleBn = INITIAL_DATA.storeCfg.dealsTitleBn;
-            saveState();
-            applyLanguage();
-            showToast('ডিফল্ট লেখায় ফিরে গেছে!');
+            stTextPrompt.value = ''; storeCfg.bannerBn = INITIAL_DATA.storeCfg.bannerBn; storeCfg.dealsTitleBn = INITIAL_DATA.storeCfg.dealsTitleBn;
+            saveState(); applyLanguage(); showToast('ডিফল্ট লেখায় ফিরে গেছে!');
         }
-
         function livePreviewStudio() {
             applyStudioStyles({
                 ...(storeCfg.studio || {}),
@@ -1284,46 +1375,23 @@
                 floatOpacity: Number(stFloatOpacity.value), floatScale: Number(stFloatScale.value)
             });
         }
-
         function renderFloatItemsManager() {
             const list = (storeCfg.studio?.floatItems) || DEFAULT_FLOAT_ITEMS;
-            document.getElementById('floatItemsList').innerHTML = list.map((it, idx) => `
-                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-emerald-200 text-[11px] font-bold">
-                    ${it.img ? `<img src="${it.img}" class="w-4 h-4 rounded object-cover">` : `<span>${it.emoji || '🛒'}</span>`}
-                    <span>${it.label}</span>
-                    <button type="button" onclick="removeFloatItem(${idx})" class="text-rose-600 ml-0.5">×</button>
-                </span>
-            `).join('');
+            document.getElementById('floatItemsList').innerHTML = list.map((it, idx) => `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-emerald-200 text-[11px] font-bold">${it.img ? `<img src="${it.img}" class="w-4 h-4 rounded object-cover">` : `<span>${it.emoji || '🛒'}</span>`}<span>${it.label}</span><button type="button" onclick="removeFloatItem(${idx})" class="text-rose-600 ml-0.5">×</button></span>`).join('');
         }
         function handleFloatIconUpload(e) { const f = e.target.files[0]; if (!f) return; compressImageFile(f, url => { floatNewImgUrl.value = url; showToast('ভাসমান আইকন লোড হয়েছে!'); }); }
-        function addFloatingGroceryItem() {
-            const label = floatNewLabel.value.trim(); if (!label) { showToast('নাম লিখুন!'); return; }
-            storeCfg.studio.floatItems = storeCfg.studio.floatItems || [...DEFAULT_FLOAT_ITEMS];
-            storeCfg.studio.floatItems.unshift({ label, emoji: floatNewEmoji.value.trim() || '🛒', img: floatNewImgUrl.value.trim() });
-            floatNewLabel.value = ''; floatNewEmoji.value = ''; floatNewImgUrl.value = '';
-            saveState(); renderFloatItemsManager(); livePreviewStudio(); showToast('ভাসমান লিস্টে যোগ হয়েছে!');
-        }
+        function addFloatingGroceryItem() { const label = floatNewLabel.value.trim(); if (!label) { showToast('নাম লিখুন!'); return; } storeCfg.studio.floatItems = storeCfg.studio.floatItems || [...DEFAULT_FLOAT_ITEMS]; storeCfg.studio.floatItems.unshift({ label, emoji: floatNewEmoji.value.trim() || '🛒', img: floatNewImgUrl.value.trim() }); floatNewLabel.value = ''; floatNewEmoji.value = ''; floatNewImgUrl.value = ''; saveState(); renderFloatItemsManager(); livePreviewStudio(); showToast('ভাসমান লিস্টে যোগ হয়েছে!'); }
         function removeFloatItem(idx) { storeCfg.studio.floatItems.splice(idx, 1); saveState(); renderFloatItemsManager(); livePreviewStudio(); }
-
         function openDesignStudioModal(defaultTab = 'colors') {
             const st = storeCfg.studio || INITIAL_DATA.storeCfg.studio;
-            stAccent.value = st.accentColor; stPageBg.value = st.pageBg; stSurfaceBg.value = st.surfaceBg;
-            stTextColor.value = st.textColor; stBorderColor.value = st.borderColor;
-            stFontFamily.value = st.fontFamily || "'Hind Siliguri', 'Inter', sans-serif";
-            stGlassEnabled.checked = !!st.glassEnabled; stGlassBlur.value = st.glassBlur ?? 14; lblBlur.textContent = stGlassBlur.value;
-            stGlassAlpha.value = st.glassAlpha ?? 0.55; lblAlpha.textContent = Number(stGlassAlpha.value).toFixed(2);
-            stBoldText.checked = !!st.boldText; stFontWeight.value = st.fontWeight ?? 700; lblWeight.textContent = stFontWeight.value;
-            stFontScale.value = st.fontScale ?? 1; lblScale.textContent = Number(stFontScale.value).toFixed(2);
-            stDarkTheme.checked = !!st.darkMode; stOpacity.value = st.opacity ?? 1; lblOpacity.textContent = Number(stOpacity.value).toFixed(2);
-            stRadius.value = st.cardRadius ?? 16; lblRadius.textContent = stRadius.value;
-            stFloatEnabled.checked = st.floatEnabled !== false; stFloatCount.value = st.floatCount ?? 34; lblFloatCount.textContent = stFloatCount.value;
-            stFloatOpacity.value = st.floatOpacity ?? 0.96; lblFloatOpacity.textContent = Number(stFloatOpacity.value).toFixed(2);
-            stFloatScale.value = st.floatScale ?? 1; lblFloatScale.textContent = Number(stFloatScale.value).toFixed(2);
-            stBgType.value = st.bgType || 'none'; stBgUrl.value = st.bgUrl || '';
-            stOverlayColor.value = st.overlayColor || '#000000'; stOverlayAlpha.value = st.overlayAlpha ?? 0.45; lblOverlay.textContent = Number(stOverlayAlpha.value).toFixed(2);
-            renderFloatItemsManager();
-            switchStudioTab(defaultTab);
-            document.getElementById('designStudioModal').classList.remove('hidden'); lucide.createIcons();
+            stAccent.value = st.accentColor; stPageBg.value = st.pageBg; stSurfaceBg.value = st.surfaceBg; stTextColor.value = st.textColor; stBorderColor.value = st.borderColor;
+            stFontFamily.value = st.fontFamily || "'Hind Siliguri', 'Inter', sans-serif"; stGlassEnabled.checked = !!st.glassEnabled; stGlassBlur.value = st.glassBlur ?? 14; lblBlur.textContent = stGlassBlur.value;
+            stGlassAlpha.value = st.glassAlpha ?? 0.55; lblAlpha.textContent = Number(stGlassAlpha.value).toFixed(2); stBoldText.checked = !!st.boldText; stFontWeight.value = st.fontWeight ?? 700; lblWeight.textContent = stFontWeight.value;
+            stFontScale.value = st.fontScale ?? 1; lblScale.textContent = Number(stFontScale.value).toFixed(2); stDarkTheme.checked = !!st.darkMode; stOpacity.value = st.opacity ?? 1; lblOpacity.textContent = Number(stOpacity.value).toFixed(2);
+            stRadius.value = st.cardRadius ?? 16; lblRadius.textContent = stRadius.value; stFloatEnabled.checked = st.floatEnabled !== false; stFloatCount.value = st.floatCount ?? 34; lblFloatCount.textContent = stFloatCount.value;
+            stFloatOpacity.value = st.floatOpacity ?? 0.96; lblFloatOpacity.textContent = Number(stFloatOpacity.value).toFixed(2); stFloatScale.value = st.floatScale ?? 1; lblFloatScale.textContent = Number(stFloatScale.value).toFixed(2);
+            stBgType.value = st.bgType || 'none'; stBgUrl.value = st.bgUrl || ''; stOverlayColor.value = st.overlayColor || '#000000'; stOverlayAlpha.value = st.overlayAlpha ?? 0.45; lblOverlay.textContent = Number(stOverlayAlpha.value).toFixed(2);
+            renderFloatItemsManager(); switchStudioTab(defaultTab); document.getElementById('designStudioModal').classList.remove('hidden'); lucide.createIcons();
         }
         function applyThemePreset(preset) {
             const presets = {
@@ -1333,99 +1401,32 @@
                 emerald: { darkMode: false, glassEnabled: false, accentColor: '#059669', pageBg: '#ECFDF5', surfaceBg: '#FFFFFF', textColor: '#064E3B', borderColor: '#A7F3D0' },
                 royal: { darkMode: false, glassEnabled: true, glassBlur: 16, glassAlpha: 0.5, accentColor: '#7C3AED', pageBg: '#F5F3FF', surfaceBg: '#FFFFFF', textColor: '#1E1B4B', borderColor: '#DDD6FE' }
             };
-            storeCfg.studio = { ...(storeCfg.studio || {}), ...(presets[preset] || {}) };
-            storeCfg.accentColor = storeCfg.studio.accentColor;
+            storeCfg.studio = { ...(storeCfg.studio || {}), ...(presets[preset] || {}) }; storeCfg.accentColor = storeCfg.studio.accentColor;
             openDesignStudioModal('glass'); applyStudioStyles(); showToast('থিম প্রিসেট প্রয়োগ হয়েছে!');
         }
         function applyStudioFromForm(closeAfter = false) {
-            storeCfg.studio = {
-                ...(storeCfg.studio || {}),
-                darkMode: stDarkTheme.checked, accentColor: stAccent.value, pageBg: stPageBg.value, surfaceBg: stSurfaceBg.value,
-                textColor: stTextColor.value, borderColor: stBorderColor.value, fontFamily: stFontFamily.value,
-                glassEnabled: stGlassEnabled.checked, glassBlur: Number(stGlassBlur.value), glassAlpha: Number(stGlassAlpha.value),
-                boldText: stBoldText.checked, unboldText: !stBoldText.checked && storeCfg.studio?.unboldText,
-                fontWeight: Number(stFontWeight.value), fontScale: Number(stFontScale.value), opacity: Number(stOpacity.value),
-                cardRadius: Number(stRadius.value), bgType: stBgType.value, bgUrl: stBgUrl.value.trim(),
-                overlayColor: stOverlayColor.value, overlayAlpha: Number(stOverlayAlpha.value),
-                floatEnabled: stFloatEnabled.checked, floatCount: Number(stFloatCount.value),
-                floatOpacity: Number(stFloatOpacity.value), floatScale: Number(stFloatScale.value),
-                floatItems: storeCfg.studio?.floatItems || DEFAULT_FLOAT_ITEMS
-            };
-            storeCfg.accentColor = stAccent.value;
-            saveState(); applyStudioStyles();
-            if (closeAfter) closeModal('designStudioModal');
-            showToast('ডিজাইন সেভ হয়েছে!');
+            storeCfg.studio = { ...(storeCfg.studio || {}), darkMode: stDarkTheme.checked, accentColor: stAccent.value, pageBg: stPageBg.value, surfaceBg: stSurfaceBg.value, textColor: stTextColor.value, borderColor: stBorderColor.value, fontFamily: stFontFamily.value, glassEnabled: stGlassEnabled.checked, glassBlur: Number(stGlassBlur.value), glassAlpha: Number(stGlassAlpha.value), boldText: stBoldText.checked, unboldText: !stBoldText.checked && storeCfg.studio?.unboldText, fontWeight: Number(stFontWeight.value), fontScale: Number(stFontScale.value), opacity: Number(stOpacity.value), cardRadius: Number(stRadius.value), bgType: stBgType.value, bgUrl: stBgUrl.value.trim(), overlayColor: stOverlayColor.value, overlayAlpha: Number(stOverlayAlpha.value), floatEnabled: stFloatEnabled.checked, floatCount: Number(stFloatCount.value), floatOpacity: Number(stFloatOpacity.value), floatScale: Number(stFloatScale.value), floatItems: storeCfg.studio?.floatItems || DEFAULT_FLOAT_ITEMS };
+            storeCfg.accentColor = stAccent.value; saveState(); applyStudioStyles(); if (closeAfter) closeModal('designStudioModal'); showToast('ডিজাইন সেভ হয়েছে!');
         }
-        function handleBgMediaUpload(e) {
-            const f = e.target.files[0]; if (!f) return;
-            if (f.type.startsWith('video/')) {
-                const r = new FileReader(); r.onload = () => { stBgType.value = 'video'; stBgUrl.value = r.result; livePreviewStudio(); }; r.readAsDataURL(f);
-            } else compressImageFile(f, url => { stBgType.value = 'image'; stBgUrl.value = url; livePreviewStudio(); });
-        }
+        function handleBgMediaUpload(e) { const f = e.target.files[0]; if (!f) return; if (f.type.startsWith('video/')) { const r = new FileReader(); r.onload = () => { stBgType.value = 'video'; stBgUrl.value = r.result; livePreviewStudio(); }; r.readAsDataURL(f); } else compressImageFile(f, url => { stBgType.value = 'image'; stBgUrl.value = url; livePreviewStudio(); }); }
         function clearBgMedia() { stBgType.value = 'none'; stBgUrl.value = ''; applyStudioFromForm(false); }
 
-        function addCustomBlock() {
-            const title = prompt('নতুন ব্যানার/ব্লকের শিরোনাম লিখুন:', 'বিশেষ ফ্ল্যাশ অফার'); if (!title) return;
-            const sub = prompt('ছোট বিবরণ লিখুন:', 'আজকের মধ্যেই অর্ডার করুন');
-            storeCfg.customBlocks = storeCfg.customBlocks || [];
-            storeCfg.customBlocks.push({ id: Date.now(), title, sub: sub || '', glass: false });
-            saveState(); renderCustomBlocks();
-        }
+        function addCustomBlock() { const title = prompt('নতুন ব্যানার/ব্লকের শিরোনাম লিখুন:', 'বিশেষ ফ্ল্যাশ অফার'); if (!title) return; const sub = prompt('ছোট বিবরণ লিখুন:', 'আজকের মধ্যেই অর্ডার করুন'); storeCfg.customBlocks = storeCfg.customBlocks || []; storeCfg.customBlocks.push({ id: Date.now(), title, sub: sub || '', glass: false }); saveState(); renderCustomBlocks(); }
         function removeCustomBlock(id) { storeCfg.customBlocks = (storeCfg.customBlocks || []).filter(b => b.id !== id); saveState(); renderCustomBlocks(); }
-        function renderCustomBlocks() {
-            document.getElementById('customBlocksContainer').innerHTML = (storeCfg.customBlocks || []).map(b => `
-                <div class="glass-surface ${b.glass ? 'zone-glass' : ''} relative rounded-xl border border-amber-300 bg-amber-50/90 px-4 py-3 flex items-center justify-between gap-3 shadow-sm">
-                    <div><div class="font-extrabold text-sm">${b.title}</div>${b.sub ? `<div class="text-xs opacity-75">${b.sub}</div>` : ''}</div>
-                    <div class="edit-only items-center gap-1.5">
-                        <button onclick="toggleZoneGlass('block', ${b.id})" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs font-bold">গ্লাস</button>
-                        <button onclick="removeCustomBlock(${b.id})" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">মুছুন</button>
-                    </div>
-                </div>
-            `).join('');
-        }
+        function renderCustomBlocks() { document.getElementById('customBlocksContainer').innerHTML = (storeCfg.customBlocks || []).map(b => `<div class="glass-surface ${b.glass ? 'zone-glass' : ''} relative rounded-xl border border-amber-300 bg-amber-50/90 px-4 py-3 flex items-center justify-between gap-3 shadow-sm"><div><div class="font-extrabold text-sm">${b.title}</div>${b.sub ? `<div class="text-xs opacity-75">${b.sub}</div>` : ''}</div><div class="edit-only items-center gap-1.5"><button onclick="toggleZoneGlass('block', ${b.id})" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs font-bold">গ্লাস</button><button onclick="removeCustomBlock(${b.id})" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">মুছুন</button></div></div>`).join(''); }
 
-        function renderContacts() {
-            const phone = storeCfg.phone || '01700000000', wa = cleanPhone(storeCfg.whatsapp), imo = cleanPhone(storeCfg.imo);
-            document.getElementById('footerPhoneLink').textContent = `সিম/কল: ${phone}`;
-            document.getElementById('navHelpLine').href = `tel:${cleanPhone(phone) || '01700000000'}`;
-            const waEl = document.getElementById('navWhatsapp'), imoEl = document.getElementById('navImo');
-            if (wa) { waEl.href = `https://wa.me/${wa.startsWith('880') ? wa : '880' + wa.replace(/^0/, '')}`; waEl.classList.remove('hidden'); } else waEl.classList.add('hidden');
-            if (imo) { imoEl.href = `tel:${imo}`; imoEl.classList.remove('hidden'); } else imoEl.classList.add('hidden');
-            const chips = [];
-            if (wa) chips.push(`<a href="${waEl.href}" target="_blank" class="px-2.5 py-1 rounded-full bg-emerald-700 text-white font-bold">WhatsApp: ${storeCfg.whatsapp}</a>`);
-            if (imo) chips.push(`<span class="px-2.5 py-1 rounded-full bg-sky-700 text-white font-bold">IMO: ${storeCfg.imo}</span>`);
-            document.getElementById('footerContactChips').innerHTML = chips.join('');
-        }
+        function renderContacts() { const phone = storeCfg.phone || '01700000000', wa = cleanPhone(storeCfg.whatsapp), imo = cleanPhone(storeCfg.imo); document.getElementById('footerPhoneLink').textContent = `সিম/কল: ${phone}`; document.getElementById('navHelpLine').href = `tel:${cleanPhone(phone) || '01700000000'}`; const waEl = document.getElementById('navWhatsapp'), imoEl = document.getElementById('navImo'); if (wa) { waEl.href = `https://wa.me/${wa.startsWith('880') ? wa : '880' + wa.replace(/^0/, '')}`; waEl.classList.remove('hidden'); } else waEl.classList.add('hidden'); if (imo) { imoEl.href = `tel:${imo}`; imoEl.classList.remove('hidden'); } else imoEl.classList.add('hidden'); const chips = []; if (wa) chips.push(`<a href="${waEl.href}" target="_blank" class="px-2.5 py-1 rounded-full bg-emerald-700 text-white font-bold">WhatsApp: ${storeCfg.whatsapp}</a>`); if (imo) chips.push(`<span class="px-2.5 py-1 rounded-full bg-sky-700 text-white font-bold">IMO: ${storeCfg.imo}</span>`); document.getElementById('footerContactChips').innerHTML = chips.join(''); }
         function toggleLanguage() { currentLang = currentLang === 'bn' ? 'en' : 'bn'; localStorage.setItem(STORAGE_LANG, currentLang); applyLanguage(); }
         function applyLanguage() {
-            const isBn = currentLang === 'bn';
-            document.documentElement.lang = currentLang;
-            applyStudioStyles(); renderContacts(); renderShopStatusUI();
+            const isBn = currentLang === 'bn'; document.documentElement.lang = currentLang; applyStudioStyles(); renderContacts(); renderShopStatusUI();
             document.getElementById('headerLogoSvg').innerHTML = renderVisual('cart', '', 'w-6 h-6');
             document.getElementById('bannerVisualBox').innerHTML = storeCfg.bannerImageUrl ? `<img src="${storeCfg.bannerImageUrl}" alt="Banner" class="w-full h-full object-cover">` : renderVisual('cart', '', 'w-12 h-12');
-            document.getElementById('quickIcon1').innerHTML = renderVisual('rice', '', 'w-5 h-5');
-            document.getElementById('quickIcon2').innerHTML = renderVisual('egg', '', 'w-5 h-5');
-            document.getElementById('quickIcon3').innerHTML = renderVisual('oil', '', 'w-5 h-5');
-            document.getElementById('quickIcon4').innerHTML = renderVisual('dal', '', 'w-5 h-5');
-            document.getElementById('headerBrandName').textContent = isBn ? storeCfg.nameBn : storeCfg.nameEn;
-            document.getElementById('headerBrandTag').textContent = isBn ? storeCfg.taglineBn : storeCfg.taglineEn;
-            document.getElementById('footerBrand').textContent = isBn ? storeCfg.nameBn : storeCfg.nameEn;
-            document.getElementById('headerLocation').textContent = isBn ? storeCfg.locationBn : storeCfg.locationEn;
-            document.getElementById('lblAdminBtn').textContent = isEditMode ? 'এডিট চালু' : 'মালিক';
-            document.getElementById('bannerBadge').textContent = isBn ? storeCfg.bannerBadgeBn : storeCfg.bannerBadgeEn;
-            document.getElementById('bannerTitle').textContent = isBn ? storeCfg.bannerBn : storeCfg.bannerEn;
-            document.getElementById('bannerSub').textContent = storeCfg.bannerSubBn;
-            document.getElementById('bannerCoupon').textContent = storeCfg.bannerCouponBn;
-            document.getElementById('bannerCta').textContent = storeCfg.bannerCtaBn;
-            document.getElementById('heroBannerSection').classList.toggle('admin-hidden-zone', !!storeCfg.bannerHidden);
-            document.getElementById('bannerEyeIcon').setAttribute('data-lucide', storeCfg.bannerHidden ? 'eye-off' : 'eye');
-            document.getElementById('dealsTitleText').textContent = isBn ? storeCfg.dealsTitleBn : storeCfg.dealsTitleEn;
-            document.getElementById('secDealsSub').textContent = storeCfg.dealsSubBn;
-            document.getElementById('dealsSection').classList.toggle('admin-hidden-zone', !!storeCfg.dealsHidden);
-            document.getElementById('dealsEyeIcon').setAttribute('data-lucide', storeCfg.dealsHidden ? 'eye-off' : 'eye');
-            renderDesktopMegaMenu(); renderHomeSections();
-            if (currentFilterContext) reapplyCurrentFilter();
-            updateCartUI(); lucide.createIcons();
+            document.getElementById('quickIcon1').innerHTML = renderVisual('rice', '', 'w-5 h-5'); document.getElementById('quickIcon2').innerHTML = renderVisual('egg', '', 'w-5 h-5'); document.getElementById('quickIcon3').innerHTML = renderVisual('oil', '', 'w-5 h-5'); document.getElementById('quickIcon4').innerHTML = renderVisual('dal', '', 'w-5 h-5');
+            document.getElementById('headerBrandName').textContent = isBn ? storeCfg.nameBn : storeCfg.nameEn; document.getElementById('headerBrandTag').textContent = isBn ? storeCfg.taglineBn : storeCfg.taglineEn; document.getElementById('footerBrand').textContent = isBn ? storeCfg.nameBn : storeCfg.nameEn; document.getElementById('headerLocation').textContent = isBn ? storeCfg.locationBn : storeCfg.locationEn;
+            document.getElementById('lblAdminBtn').textContent = isEditMode ? 'এডিট চালু' : 'মালিক'; document.getElementById('bannerBadge').textContent = isBn ? storeCfg.bannerBadgeBn : storeCfg.bannerBadgeEn; document.getElementById('bannerTitle').textContent = isBn ? storeCfg.bannerBn : storeCfg.bannerEn; document.getElementById('bannerSub').textContent = storeCfg.bannerSubBn; document.getElementById('bannerCoupon').textContent = storeCfg.bannerCouponBn; document.getElementById('bannerCta').textContent = storeCfg.bannerCtaBn;
+            document.getElementById('heroBannerSection').classList.toggle('admin-hidden-zone', !!storeCfg.bannerHidden); document.getElementById('bannerEyeIcon').setAttribute('data-lucide', storeCfg.bannerHidden ? 'eye-off' : 'eye');
+            document.getElementById('dealsTitleText').textContent = isBn ? storeCfg.dealsTitleBn : storeCfg.dealsTitleEn; document.getElementById('secDealsSub').textContent = storeCfg.dealsSubBn; document.getElementById('dealsSection').classList.toggle('admin-hidden-zone', !!storeCfg.dealsHidden); document.getElementById('dealsEyeIcon').setAttribute('data-lucide', storeCfg.dealsHidden ? 'eye-off' : 'eye');
+            renderDesktopMegaMenu(); renderHomeSections(); if (currentFilterContext) reapplyCurrentFilter(); updateCartUI(); lucide.createIcons();
         }
 
         function setEditMode(active) { isEditMode = !!active; sessionStorage.setItem(STORAGE_EDIT_MODE, isEditMode ? '1' : '0'); document.body.classList.toggle('edit-mode-active', isEditMode); applyLanguage(); }
@@ -1436,19 +1437,60 @@
 
         function renderDesktopMegaMenu() {
             const isBn = currentLang === 'bn';
-            document.getElementById('desktopCategoryList').innerHTML = categoryTree.map(cat => `
-                <div onmouseenter="openDesktopFlyout('${cat.id}')" onclick="openDesktopFlyout('${cat.id}')" class="px-3 py-2.5 flex items-center justify-between cursor-pointer text-sm font-semibold transition ${activeHoverCatId === cat.id ? 'bg-red-50 accent-text' : 'hover:bg-red-50'}">
-                    <span class="flex items-center gap-2 truncate min-w-0"><span class="w-6 h-6 rounded-md bg-gray-100 text-gray-700 flex items-center justify-center shrink-0">${renderVisual(cat.icon, cat.imageUrl, 'w-4 h-4')}</span><span class="truncate">${isBn ? cat.bn : cat.en}</span></span>
-                    <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
-                </div>
-            `).join('');
+            document.getElementById('desktopCategoryList').innerHTML = categoryTree.map(cat => `<div onmouseenter="openDesktopFlyout('${cat.id}')" onclick="openDesktopFlyout('${cat.id}')" class="px-3 py-2.5 flex items-center justify-between cursor-pointer text-sm font-semibold transition ${activeHoverCatId === cat.id ? 'bg-red-50 accent-text' : 'hover:bg-red-50'}"><span class="flex items-center gap-2 truncate min-w-0"><span class="w-6 h-6 rounded-md bg-gray-100 text-gray-700 flex items-center justify-center shrink-0">${renderVisual(cat.icon, cat.imageUrl, 'w-4 h-4')}</span><span class="truncate">${isBn ? cat.bn : cat.en}</span></span><i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i></div>`).join('');
             lucide.createIcons();
         }
-        function openDesktopFlyout(catId) { activeHoverCatId = catId; const cat = categoryTree.find(c => c.id === catId); if (!cat) return; document.getElementById('flyoutHeaderTitle').innerHTML = `<span>${currentLang === 'bn' ? cat.bn : cat.en}</span>`; document.getElementById('flyoutSubcategoryList').innerHTML = (cat.subs || []).map(sub => `<button onclick="filterBySubcategory('${cat.id}', '${sub.id}'); closeDesktopFlyout();" class="w-full px-4 py-2.5 flex items-center justify-between text-left text-sm font-medium hover:bg-red-50"><span>${currentLang === 'bn' ? sub.bn : sub.en}</span><i data-lucide="chevron-right" class="w-3.5 h-3.5 text-gray-400"></i></button>`).join(''); document.getElementById('desktopFlyoutPanel').classList.remove('hidden'); renderDesktopMegaMenu(); }
-        function closeDesktopFlyout() { activeHoverCatId = null; document.getElementById('desktopFlyoutPanel').classList.add('hidden'); renderDesktopMegaMenu(); }
-        function toggleMobileCategoryMenu() { const d = document.getElementById('mobileCategoryDrawer'); d.classList.toggle('hidden'); if (!d.classList.contains('hidden')) renderMobileMainCategories(); }
-        function renderMobileMainCategories() { document.getElementById('mobileCatBackBtn').classList.add('hidden'); document.getElementById('mobileCategoryList').innerHTML = categoryTree.map(cat => `<button onclick="renderMobileSubcategories('${cat.id}')" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-red-50 text-sm font-semibold"><span class="flex items-center gap-3">${renderVisual(cat.icon, cat.imageUrl, 'w-5 h-5')}<span>${cat.bn}</span></span><i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i></button>`).join(''); lucide.createIcons(); }
-        function renderMobileSubcategories(catId) { const cat = categoryTree.find(c => c.id === catId); if (!cat) return; document.getElementById('mobileCatBackBtn').classList.remove('hidden'); document.getElementById('mobileCategoryList').innerHTML = (cat.subs || []).map(sub => `<button onclick="filterBySubcategory('${cat.id}', '${sub.id}'); toggleMobileCategoryMenu();" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-red-50 text-sm font-medium"><span>${sub.bn}</span></button>`).join(''); }
+        function openDesktopFlyout(catId) {
+            activeHoverCatId = catId;
+            activeHoverSubId = null;
+            const cat = categoryTree.find(c => c.id === catId);
+            if (!cat) return;
+            const isBn = currentLang === 'bn';
+            document.getElementById('flyoutHeaderTitle').innerHTML = `<span>${isBn ? cat.bn : cat.en}</span>`;
+            document.getElementById('flyoutSubcategoryList').innerHTML = (cat.subs || []).map(sub => {
+                const items = sub.items || [];
+                const itemsHtml = items.length ? `<div class="bg-gray-50/90 border-t border-gray-100 divide-y divide-gray-100">${items.map(it => `<button type="button" onclick="filterByLeafItem('${cat.id}', '${sub.id}', '${it.id}'); closeDesktopFlyout();" class="w-full pl-8 pr-4 py-2 flex items-center justify-between text-left text-xs font-semibold text-gray-700 hover:bg-red-50 hover:text-brand-red"><span>↳ ${isBn ? it.bn : it.en}</span><i data-lucide="chevron-right" class="w-3 h-3 text-gray-300"></i></button>`).join('')}</div>` : '';
+                return `<div><button type="button" onclick="filterBySubcategory('${cat.id}', '${sub.id}'); closeDesktopFlyout();" class="w-full px-4 py-2.5 flex items-center justify-between text-left text-sm font-semibold hover:bg-red-50"><span>${isBn ? sub.bn : sub.en}</span><i data-lucide="chevron-right" class="w-3.5 h-3.5 text-gray-400"></i></button>${itemsHtml}</div>`;
+            }).join('');
+            document.getElementById('desktopFlyoutPanel').classList.remove('hidden');
+            renderDesktopMegaMenu();
+            lucide.createIcons();
+        }
+        function closeDesktopFlyout() { activeHoverCatId = null; activeHoverSubId = null; document.getElementById('desktopFlyoutPanel').classList.add('hidden'); renderDesktopMegaMenu(); }
+
+        function toggleMobileCategoryMenu() { const d = document.getElementById('mobileCategoryDrawer'); d.classList.toggle('hidden'); if (!d.classList.contains('hidden')) { mobileNavState = { level: 'cats', catId: null, subId: null }; renderMobileMainCategories(); } }
+        function handleMobileBack() {
+            if (mobileNavState.level === 'items') renderMobileSubcategories(mobileNavState.catId);
+            else renderMobileMainCategories();
+        }
+        function renderMobileMainCategories() {
+            mobileNavState = { level: 'cats', catId: null, subId: null };
+            document.getElementById('lblMobileCatTitle').textContent = 'সব ক্যাটাগরি';
+            document.getElementById('mobileCatBackBtn').classList.add('hidden');
+            document.getElementById('mobileCategoryList').innerHTML = categoryTree.map(cat => `<button onclick="renderMobileSubcategories('${cat.id}')" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-red-50 text-sm font-semibold"><span class="flex items-center gap-3">${renderVisual(cat.icon, cat.imageUrl, 'w-5 h-5')}<span>${cat.bn}</span></span><i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i></button>`).join('');
+            lucide.createIcons();
+        }
+        function renderMobileSubcategories(catId) {
+            const cat = categoryTree.find(c => c.id === catId); if (!cat) return;
+            mobileNavState = { level: 'subs', catId, subId: null };
+            document.getElementById('lblMobileCatTitle').textContent = cat.bn;
+            document.getElementById('mobileCatBackBtn').classList.remove('hidden');
+            document.getElementById('mobileCategoryList').innerHTML = (cat.subs || []).map(sub => {
+                const hasItems = (sub.items || []).length > 0;
+                return `<div class="flex items-center justify-between px-4 py-3 hover:bg-red-50"><button onclick="filterBySubcategory('${cat.id}', '${sub.id}'); toggleMobileCategoryMenu();" class="flex-1 text-left text-sm font-semibold"><span>${sub.bn}</span></button>${hasItems ? `<button onclick="renderMobileLeafItems('${cat.id}', '${sub.id}')" class="px-2 py-1 text-xs font-bold accent-text flex items-center gap-0.5"><span>ধরন</span><i data-lucide="chevron-right" class="w-4 h-4"></i></button>` : ''}</div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+        function renderMobileLeafItems(catId, subId) {
+            const cat = categoryTree.find(c => c.id === catId);
+            const sub = (cat?.subs || []).find(s => s.id === subId);
+            if (!cat || !sub) return;
+            mobileNavState = { level: 'items', catId, subId };
+            document.getElementById('lblMobileCatTitle').textContent = `${cat.bn} → ${sub.bn}`;
+            document.getElementById('mobileCatBackBtn').classList.remove('hidden');
+            document.getElementById('mobileCategoryList').innerHTML = (sub.items || []).map(it => `<button onclick="filterByLeafItem('${cat.id}', '${sub.id}', '${it.id}'); toggleMobileCategoryMenu();" class="w-full px-5 py-3 flex items-center justify-between text-left hover:bg-red-50 text-sm font-medium"><span>${it.bn}</span><i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i></button>`).join('');
+            lucide.createIcons();
+        }
 
         function handleDragStart(e, id) { draggedProductId = id; e.currentTarget.classList.add('dragging'); }
         function handleDragEnd(e) { e.currentTarget.classList.remove('dragging'); draggedProductId = null; }
@@ -1462,16 +1504,16 @@
             const shopOpen = isShopOpen(), canAdd = shopOpen && p.stock !== 'out';
             return `
                 <article draggable="${isEditMode}" ondragstart="handleDragStart(event, ${p.id})" ondragend="handleDragEnd(event)" ondragover="handleDragOver(event)" ondrop="handleDropOnProduct(event, ${p.id})" onclick="openVariantModal(${p.id})" class="product-card glass-surface ${p.glass ? 'zone-glass' : ''} ${p.hidden ? 'is-hidden-product' : ''} cursor-pointer bg-white rounded-xl border border-gray-200 p-3 flex flex-col justify-between gap-2 relative overflow-hidden">
-                    <div class="edit-only absolute top-2 right-2 z-20 gap-1" onclick="event.stopPropagation()">
+                    <div class="edit-only flex-wrap justify-end gap-1 pb-1 border-b border-gray-200/70" onclick="event.stopPropagation()">
                         <button onclick="moveProduct(${p.id}, -1)" class="w-6 h-6 rounded-full bg-slate-800 text-white text-[10px] font-bold flex items-center justify-center">↑</button>
                         <button onclick="moveProduct(${p.id}, 1)" class="w-6 h-6 rounded-full bg-slate-800 text-white text-[10px] font-bold flex items-center justify-center">↓</button>
-                        <button onclick="toggleZoneGlass('product', ${p.id})" class="px-1.5 h-7 rounded-full ${p.glass ? 'bg-sky-400 text-slate-950' : 'bg-sky-600 text-white'} text-[10px] font-extrabold flex items-center justify-center shadow-md">গ্লাস</button>
-                        <button onclick="toggleProductHidden(${p.id})" class="w-7 h-7 rounded-full ${p.hidden ? 'bg-amber-500 text-gray-950' : 'bg-gray-900 text-white'} flex items-center justify-center shadow-md"><i data-lucide="${p.hidden ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i></button>
-                        <label class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center cursor-pointer shadow-md"><i data-lucide="camera" class="w-3.5 h-3.5"></i><input type="file" accept="image/*" capture="environment" onchange="quickCardImageUpload(event, ${p.id})" class="hidden"></label>
-                        <button onclick="openProductEditor(${p.id})" class="w-7 h-7 rounded-full bg-brand-red text-white flex items-center justify-center shadow-md"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                        <button onclick="toggleZoneGlass('product', ${p.id})" class="px-1.5 h-6 rounded-full ${p.glass ? 'bg-sky-400 text-slate-950' : 'bg-sky-600 text-white'} text-[10px] font-extrabold flex items-center justify-center">গ্লাস</button>
+                        <button onclick="toggleProductHidden(${p.id})" class="w-6 h-6 rounded-full ${p.hidden ? 'bg-amber-500 text-gray-950' : 'bg-gray-900 text-white'} flex items-center justify-center"><i data-lucide="${p.hidden ? 'eye-off' : 'eye'}" class="w-3 h-3"></i></button>
+                        <label class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center cursor-pointer"><i data-lucide="camera" class="w-3 h-3"></i><input type="file" accept="image/*" capture="environment" onchange="quickCardImageUpload(event, ${p.id})" class="hidden"></label>
+                        <button onclick="openProductEditor(${p.id})" class="w-6 h-6 rounded-full bg-brand-red text-white flex items-center justify-center"><i data-lucide="pencil" class="w-3 h-3"></i></button>
                     </div>
                     <div class="flex items-start justify-between gap-1 min-h-[22px]"><div>${discount > 0 ? `<span class="px-1.5 py-0.5 rounded accent-bg text-white text-[10px] font-extrabold">৳${numFmt(discount)} OFF</span>` : ''}</div><div class="shrink-0">${stockBadge}</div></div>
-                    <div class="h-28 sm:h-32 rounded-lg bg-[#F8FAFC] border border-slate-100 text-slate-400 flex items-center justify-center my-1 overflow-hidden">${renderVisual(p.icon || 'package', p.imageUrl, 'w-11 h-11')}</div>
+                    <div class="h-28 sm:h-32 rounded-lg bg-[#F8FAFC] border border-slate-100 text-slate-600 flex items-center justify-center my-1 overflow-hidden">${renderVisual(p.icon || 'package', p.imageUrl, 'w-12 h-12')}</div>
                     <div class="space-y-1 flex-1"><h3 class="font-bold text-xs sm:text-sm leading-snug line-clamp-2 min-h-[2.4em]">${isBn ? p.nameBn : p.nameEn}</h3><p class="text-[11px] opacity-70">${isBn ? p.unitBn : p.unitEn}</p></div>
                     <div class="pt-1 space-y-2"><div class="flex items-baseline gap-2"><span class="text-base sm:text-lg font-extrabold accent-text">৳${numFmt(p.price)}</span>${p.oldPrice ? `<span class="text-xs opacity-50 line-through">৳${numFmt(p.oldPrice)}</span>` : ''}</div><button onclick="event.stopPropagation(); addToCart(${p.id})" ${!canAdd ? 'disabled' : ''} class="w-full py-2 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-1.5 ${!canAdd ? 'bg-gray-200 text-gray-500' : 'bg-white border-2 accent-border accent-text'}"><i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i><span>${!shopOpen ? 'দোকান বন্ধ' : (p.stock === 'out' ? 'স্টক শেষ' : 'ব্যাগে যোগ করুন')}</span></button></div>
                 </article>
@@ -1481,9 +1523,10 @@
         function getVisibleProducts(list = products) { return isEditMode ? list : list.filter(p => !p.hidden); }
         function renderHomeSections() { const visible = getVisibleProducts(); document.getElementById('gridDeals').innerHTML = visible.filter(p => p.section === 'deals').map(buildProductCard).join(''); document.getElementById('gridMixed').innerHTML = visible.filter(p => p.section === 'mixed' || p.section === 'deals').map(buildProductCard).join(''); lucide.createIcons(); }
         function showFilteredResults(titleText, list) { const visibleList = getVisibleProducts(list); document.getElementById('homeSectionsContainer').classList.add('hidden'); document.getElementById('activeFilterBar').classList.remove('hidden'); document.getElementById('filteredResultsSection').classList.remove('hidden'); document.getElementById('activeFilterText').textContent = titleText; document.getElementById('activeFilterCount').textContent = `${numFmt(visibleList.length)} টি পণ্য`; const grid = document.getElementById('filteredProductGrid'), noRes = document.getElementById('noResultsBox'); if (visibleList.length === 0) { grid.innerHTML = ''; noRes.classList.remove('hidden'); } else { noRes.classList.add('hidden'); grid.innerHTML = visibleList.map(buildProductCard).join(''); } lucide.createIcons(); }
-        function reapplyCurrentFilter() { if (!currentFilterContext) return; if (currentFilterContext.type === 'cat') filterByCategory(currentFilterContext.catId); if (currentFilterContext.type === 'sub') filterBySubcategory(currentFilterContext.catId, currentFilterContext.subId); if (currentFilterContext.type === 'sec') filterBySection(currentFilterContext.sec); }
-        function filterByCategory(catId) { currentFilterContext = { type: 'cat', catId }; showFilteredResults(catId, products.filter(p => p.category === catId)); }
-        function filterBySubcategory(catId, subId) { currentFilterContext = { type: 'sub', catId, subId }; showFilteredResults(`${catId} → ${subId}`, subId === 'all' ? products.filter(p => p.category === catId) : products.filter(p => p.category === catId && p.sub === subId)); }
+        function reapplyCurrentFilter() { if (!currentFilterContext) return; if (currentFilterContext.type === 'cat') filterByCategory(currentFilterContext.catId); if (currentFilterContext.type === 'sub') filterBySubcategory(currentFilterContext.catId, currentFilterContext.subId); if (currentFilterContext.type === 'leaf') filterByLeafItem(currentFilterContext.catId, currentFilterContext.subId, currentFilterContext.leafId); if (currentFilterContext.type === 'sec') filterBySection(currentFilterContext.sec); }
+        function filterByCategory(catId) { currentFilterContext = { type: 'cat', catId }; const cat = categoryTree.find(c => c.id === catId); showFilteredResults(cat ? cat.bn : catId, products.filter(p => p.category === catId)); }
+        function filterBySubcategory(catId, subId) { currentFilterContext = { type: 'sub', catId, subId }; const cat = categoryTree.find(c => c.id === catId); const sub = (cat?.subs || []).find(s => s.id === subId); showFilteredResults(`${cat ? cat.bn : catId} → ${sub ? sub.bn : subId}`, subId === 'all' ? products.filter(p => p.category === catId) : products.filter(p => p.category === catId && p.sub === subId)); }
+        function filterByLeafItem(catId, subId, leafId) { currentFilterContext = { type: 'leaf', catId, subId, leafId }; const cat = categoryTree.find(c => c.id === catId); const sub = (cat?.subs || []).find(s => s.id === subId); const leaf = (sub?.items || []).find(i => i.id === leafId); showFilteredResults(`${cat ? cat.bn : catId} → ${sub ? sub.bn : subId} → ${leaf ? leaf.bn : leafId}`, products.filter(p => p.category === catId && p.sub === subId && p.leaf === leafId)); }
         function filterBySection(sec) { currentFilterContext = { type: 'sec', sec }; showFilteredResults(storeCfg.dealsTitleBn, products.filter(p => p.section === sec)); }
         function handleSearchInput(val) { document.getElementById('desktopSearchInput').value = val; document.getElementById('mobileSearchInput').value = val; const q = val.trim().toLowerCase(); if (!q) { resetToHome(); return; } currentFilterContext = null; showFilteredResults(`সার্চ: "${val}"`, products.filter(p => p.nameBn.toLowerCase().includes(q) || p.nameEn.toLowerCase().includes(q))); }
         function handleSearchSubmit(e) { e.preventDefault(); handleSearchInput(document.getElementById('desktopSearchInput').value || document.getElementById('mobileSearchInput').value); }
@@ -1513,28 +1556,112 @@
         function openDealsSettingsModal() { dlTitleBn.value = storeCfg.dealsTitleBn; dlTitleEn.value = storeCfg.dealsTitleEn; dlSubBn.value = storeCfg.dealsSubBn; dlHoursLeft.value = Math.max(1, Math.round((storeCfg.dealsEndMs - Date.now()) / 3600000)); dlHiddenCheck.checked = !!storeCfg.dealsHidden; document.getElementById('dealsSettingsModal').classList.remove('hidden'); }
         function saveDealsSettings(e) { e.preventDefault(); storeCfg.dealsTitleBn = dlTitleBn.value.trim() || storeCfg.dealsTitleBn; storeCfg.dealsTitleEn = dlTitleEn.value.trim() || storeCfg.dealsTitleEn; storeCfg.dealsSubBn = dlSubBn.value.trim() || storeCfg.dealsSubBn; storeCfg.dealsEndMs = Date.now() + (Number(dlHoursLeft.value) || 24) * 3600000; storeCfg.dealsHidden = dlHiddenCheck.checked; saveState(); closeModal('dealsSettingsModal'); applyLanguage(); }
 
-        function openCategoryManagerModal() { renderAdminCategories(); document.getElementById('categoryManagerModal').classList.remove('hidden'); }
-        function renderAdminCategories() { document.getElementById('adminCategoryList').innerHTML = categoryTree.map((cat, idx) => `<div class="border border-gray-200 rounded-xl p-3 space-y-2 bg-gray-50"><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><input type="text" value="${cat.bn}" onchange="categoryTree[${idx}].bn=this.value; saveState();" class="px-2.5 py-1.5 rounded border bg-white text-xs font-bold"><input type="text" value="${cat.en}" onchange="categoryTree[${idx}].en=this.value; saveState();" class="px-2.5 py-1.5 rounded border bg-white text-xs"><div class="flex gap-1.5 justify-end"><button onclick="addSubcategory(${idx})" class="px-2.5 py-1.5 rounded bg-emerald-600 text-white text-xs font-bold">+ সাব</button><button onclick="categoryTree.splice(${idx},1); saveState(); renderAdminCategories();" class="px-2.5 py-1.5 rounded bg-rose-100 text-rose-700 text-xs font-bold">মুছুন</button></div></div></div>`).join(''); }
-        function addNewCategory() { categoryTree.push({ id: `cat_${Date.now()}`, bn: 'নতুন ক্যাটাগরি', en: 'New Category', icon: 'package', subs: [{ id: 'all', bn: 'সব পণ্য', en: 'All' }] }); saveState(); renderAdminCategories(); }
-        function addSubcategory(idx) { categoryTree[idx].subs.push({ id: `sub_${Date.now()}`, bn: 'নতুন ধরন', en: 'New Type' }); saveState(); renderAdminCategories(); }
+        /* 3-LEVEL CATEGORY MANAGER */
+        function openCategoryManagerModal() { normalizeCategoryTree(); renderAdminCategories(); document.getElementById('categoryManagerModal').classList.remove('hidden'); }
+        function renderAdminCategories() {
+            normalizeCategoryTree();
+            document.getElementById('adminCategoryList').innerHTML = categoryTree.map((cat, idx) => {
+                const subsHtml = (cat.subs || []).map((sub, sIdx) => {
+                    const itemsHtml = (sub.items || []).map((it, iIdx) => `
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5 items-center bg-amber-50/70 px-2.5 py-1.5 rounded-lg border border-amber-200">
+                            <span class="sm:col-span-1 text-[11px] font-bold text-amber-800">↳</span>
+                            <input type="text" value="${it.bn || ''}" placeholder="নিচের নাম (যেমন: মাষকলাই / সরিষার তেল)" onchange="categoryTree[${idx}].subs[${sIdx}].items[${iIdx}].bn = this.value; saveState(); applyLanguage();" class="sm:col-span-5 px-2 py-1 rounded border bg-white text-xs font-semibold">
+                            <input type="text" value="${it.en || ''}" placeholder="EN name" onchange="categoryTree[${idx}].subs[${sIdx}].items[${iIdx}].en = this.value; saveState(); applyLanguage();" class="sm:col-span-4 px-2 py-1 rounded border bg-white text-xs">
+                            <button type="button" onclick="removeLeafItem(${idx}, ${sIdx}, ${iIdx})" class="sm:col-span-2 px-2 py-1 rounded bg-rose-100 text-rose-700 text-xs font-bold hover:bg-rose-200">মুছুন</button>
+                        </div>
+                    `).join('');
+                    return `
+                        <div class="bg-white rounded-xl border border-gray-200 p-2.5 space-y-2">
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5 items-center">
+                                <input type="text" value="${sub.bn || ''}" placeholder="সাব-ক্যাটাগরি (যেমন: মসুর ডাল / সয়াবিন তেল)" onchange="categoryTree[${idx}].subs[${sIdx}].bn = this.value; saveState(); applyLanguage();" class="sm:col-span-5 px-2.5 py-1.5 rounded border text-xs font-bold">
+                                <input type="text" value="${sub.en || ''}" placeholder="Subcategory (EN)" onchange="categoryTree[${idx}].subs[${sIdx}].en = this.value; saveState(); applyLanguage();" class="sm:col-span-3 px-2.5 py-1.5 rounded border text-xs">
+                                <div class="sm:col-span-4 flex gap-1 justify-end">
+                                    <button type="button" onclick="addLeafItem(${idx}, ${sIdx})" class="px-2 py-1 rounded bg-amber-500 hover:bg-amber-600 text-gray-950 text-[11px] font-extrabold">+ নিচে আইটেম</button>
+                                    <button type="button" onclick="removeSubcategory(${idx}, ${sIdx})" class="px-2 py-1 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">মুছুন</button>
+                                </div>
+                            </div>
+                            <div class="pl-2 sm:pl-4 space-y-1.5">${itemsHtml}</div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="border border-gray-200 rounded-xl p-3 space-y-2.5 bg-gray-50">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                            <input type="text" value="${cat.bn || ''}" onchange="categoryTree[${idx}].bn = this.value; saveState(); applyLanguage();" class="sm:col-span-4 px-2.5 py-1.5 rounded border bg-white text-xs font-bold">
+                            <input type="text" value="${cat.en || ''}" onchange="categoryTree[${idx}].en = this.value; saveState(); applyLanguage();" class="sm:col-span-4 px-2.5 py-1.5 rounded border bg-white text-xs">
+                            <div class="sm:col-span-4 flex gap-1.5 justify-end">
+                                <button type="button" onclick="addSubcategory(${idx})" class="px-2.5 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ সাব</button>
+                                <button type="button" onclick="removeCategory(${idx})" class="px-2.5 py-1.5 rounded bg-rose-100 text-rose-700 text-xs font-bold hover:bg-rose-200">মুছুন</button>
+                            </div>
+                        </div>
+                        <div class="pl-2 sm:pl-3 border-l-2 border-emerald-400 space-y-2">${subsHtml || '<div class="text-xs text-gray-400">কোনো সাব-ক্যাটাগরি নেই</div>'}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+        function addNewCategory() { categoryTree.push({ id: `cat_${Date.now()}`, bn: 'নতুন ক্যাটাগরি', en: 'New Category', icon: 'package', subs: [{ id: `sub_${Date.now()}`, bn: 'সব পণ্য', en: 'All', items: [] }] }); saveState(); renderAdminCategories(); applyLanguage(); }
+        function removeCategory(idx) { categoryTree.splice(idx, 1); saveState(); renderAdminCategories(); applyLanguage(); }
+        function addSubcategory(idx) { categoryTree[idx].subs = categoryTree[idx].subs || []; categoryTree[idx].subs.push({ id: `sub_${Date.now()}`, bn: 'নতুন সাব-ক্যাটাগরি', en: 'New Sub', items: [] }); saveState(); renderAdminCategories(); applyLanguage(); }
+        function removeSubcategory(catIdx, subIdx) { categoryTree[catIdx].subs.splice(subIdx, 1); saveState(); renderAdminCategories(); applyLanguage(); }
+        function addLeafItem(catIdx, subIdx) {
+            const sub = categoryTree[catIdx].subs[subIdx];
+            sub.items = sub.items || [];
+            sub.items.push({ id: `item_${Date.now()}`, bn: 'নতুন আইটেম', en: 'New Item' });
+            saveState(); renderAdminCategories(); applyLanguage();
+            showToast('নিচে নতুন আইটেম যোগ হয়েছে — নাম বদলে নিন।');
+        }
+        function removeLeafItem(catIdx, subIdx, itemIdx) { categoryTree[catIdx].subs[subIdx].items.splice(itemIdx, 1); saveState(); renderAdminCategories(); applyLanguage(); }
 
         function openBackupModal() { document.getElementById('backupModal').classList.remove('hidden'); }
         function exportBackupJson() { const b = new Blob([JSON.stringify({ storeCfg, categoryTree, products }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'data.json'; a.click(); }
-        function importBackupJson(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const d = JSON.parse(r.result); if (d.storeCfg) storeCfg = { ...INITIAL_DATA.storeCfg, ...d.storeCfg }; if (d.categoryTree) categoryTree = d.categoryTree; if (d.products) products = d.products; saveState(); applyLanguage(); closeModal('backupModal'); }; r.readAsText(f); }
+        function importBackupJson(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const d = JSON.parse(r.result); if (d.storeCfg) storeCfg = { ...INITIAL_DATA.storeCfg, ...d.storeCfg }; if (d.categoryTree) categoryTree = d.categoryTree; if (d.products) products = d.products; normalizeCategoryTree(); saveState(); applyLanguage(); closeModal('backupModal'); }; r.readAsText(f); }
         function resetAllDefaults() { localStorage.removeItem(STORAGE_CFG); localStorage.removeItem(STORAGE_CATS); localStorage.removeItem(STORAGE_PRODUCTS); storeCfg = JSON.parse(JSON.stringify(INITIAL_DATA.storeCfg)); categoryTree = JSON.parse(JSON.stringify(INITIAL_DATA.categoryTree)); products = JSON.parse(JSON.stringify(INITIAL_DATA.products)); applyLanguage(); closeModal('backupModal'); }
 
         function renderTemplateList() { document.getElementById('peTemplateList').innerHTML = PRODUCT_TEMPLATES.map(t => `<button type="button" onclick="applyProductTemplate('${t.key}')" class="p-2 rounded-lg bg-white border border-amber-200 hover:border-brand-red text-left flex items-center gap-2 transition"><span class="w-7 h-7 rounded-md bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">${renderVisual(t.icon, '', 'w-4 h-4')}</span><span class="text-[11px] font-bold leading-tight line-clamp-2">${t.label}</span></button>`).join(''); }
-        function applyProductTemplate(key) { const t = PRODUCT_TEMPLATES.find(x => x.key === key); if (!t) return; peNameBn.value = t.nameBn; peNameEn.value = t.nameEn; peUnitBn.value = t.unitBn; peUnitEn.value = t.unitEn; pePrice.value = t.price; peOldPrice.value = t.oldPrice || ''; peStock.value = t.stock; peSection.value = t.section; peCategory.value = t.category; populateSubSelect(t.sub); selectedEditorIcon = t.icon; renderIconPicker(); tempVariantRows = JSON.parse(JSON.stringify(t.variants || [])); renderVariantRows(); }
+        function applyProductTemplate(key) { const t = PRODUCT_TEMPLATES.find(x => x.key === key); if (!t) return; peNameBn.value = t.nameBn; peNameEn.value = t.nameEn; peUnitBn.value = t.unitBn; peUnitEn.value = t.unitEn; pePrice.value = t.price; peOldPrice.value = t.oldPrice || ''; peStock.value = t.stock; peSection.value = t.section; peCategory.value = t.category; populateSubSelect(t.sub, t.leaf || ''); selectedEditorIcon = t.icon; renderIconPicker(); tempVariantRows = JSON.parse(JSON.stringify(t.variants || [])); renderVariantRows(); }
         function clearFormToBlank() { peNameBn.value = ''; peNameEn.value = ''; peUnitBn.value = '১ কেজি'; peUnitEn.value = '1 kg'; pePrice.value = ''; peOldPrice.value = ''; peImageUrl.value = ''; peGlass.checked = false; tempVariantRows = []; renderVariantRows(); }
-        function openProductEditor(id = null, defaultSection = 'mixed') { const p = id ? products.find(x => x.id === id) : null; peModalTitle.textContent = p ? 'পণ্য ও ভেরিয়েন্ট এডিট করুন' : (defaultSection === 'deals' ? 'সাপ্তাহিক ডিলে পণ্য যোগ করুন' : 'নতুন পণ্য যোগ করুন'); peTemplateBox.classList.toggle('hidden', !!p); if (!p) renderTemplateList(); peId.value = p ? p.id : ''; peDeleteBtn.classList.toggle('hidden', !p); peNameBn.value = p ? p.nameBn : ''; peNameEn.value = p ? p.nameEn : ''; peUnitBn.value = p ? p.unitBn : '১ কেজি'; peUnitEn.value = p ? p.unitEn : '1 kg'; pePrice.value = p ? p.price : ''; peOldPrice.value = p && p.oldPrice ? p.oldPrice : ''; peStock.value = p ? p.stock : 'in'; peHidden.checked = p ? !!p.hidden : false; peGlass.checked = p ? !!p.glass : false; peSection.value = p ? p.section : defaultSection; peImageUrl.value = p ? (p.imageUrl || '') : ''; selectedEditorIcon = p ? (p.icon || 'package') : 'rice'; peCategory.innerHTML = categoryTree.map(c => `<option value="${c.id}">${c.bn} / ${c.en}</option>`).join(''); peCategory.value = p ? p.category : (categoryTree[0]?.id || 'rice'); populateSubSelect(p ? p.sub : null); renderIconPicker(); tempVariantRows = p && p.variants ? JSON.parse(JSON.stringify(p.variants)) : []; renderVariantRows(); document.getElementById('productEditorModal').classList.remove('hidden'); lucide.createIcons(); }
+        function openProductEditor(id = null, defaultSection = 'mixed') {
+            const p = id ? products.find(x => x.id === id) : null;
+            peModalTitle.textContent = p ? 'পণ্য ও ভেরিয়েন্ট এডিট করুন' : (defaultSection === 'deals' ? 'সাপ্তাহিক ডিলে পণ্য যোগ করুন' : 'নতুন পণ্য যোগ করুন');
+            peTemplateBox.classList.toggle('hidden', !!p); if (!p) renderTemplateList();
+            peId.value = p ? p.id : ''; peDeleteBtn.classList.toggle('hidden', !p);
+            peNameBn.value = p ? p.nameBn : ''; peNameEn.value = p ? p.nameEn : '';
+            peUnitBn.value = p ? p.unitBn : '১ কেজি'; peUnitEn.value = p ? p.unitEn : '1 kg';
+            pePrice.value = p ? p.price : ''; peOldPrice.value = p && p.oldPrice ? p.oldPrice : '';
+            peStock.value = p ? p.stock : 'in'; peHidden.checked = p ? !!p.hidden : false; peGlass.checked = p ? !!p.glass : false;
+            peSection.value = p ? p.section : defaultSection; peImageUrl.value = p ? (p.imageUrl || '') : '';
+            selectedEditorIcon = p ? (p.icon || 'package') : 'rice';
+            peCategory.innerHTML = categoryTree.map(c => `<option value="${c.id}">${c.bn} / ${c.en}</option>`).join('');
+            peCategory.value = p ? p.category : (categoryTree[0]?.id || 'rice');
+            populateSubSelect(p ? p.sub : null, p ? (p.leaf || '') : '');
+            renderIconPicker();
+            tempVariantRows = p && p.variants ? JSON.parse(JSON.stringify(p.variants)) : [];
+            renderVariantRows();
+            document.getElementById('productEditorModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
         function closeProductEditor() { document.getElementById('productEditorModal').classList.add('hidden'); }
         function deleteFromEditor() { const idVal = Number(peId.value); if (!idVal) return; products = products.filter(x => x.id !== idVal); saveState(); closeProductEditor(); applyLanguage(); }
-        function populateSubSelect(selectedSub = null) { const cat = categoryTree.find(c => c.id === peCategory.value); const subs = (cat && cat.subs) ? cat.subs : [{ id: 'all', bn: 'সব', en: 'All' }]; peSub.innerHTML = subs.map(s => `<option value="${s.id}">${s.bn} / ${s.en}</option>`).join(''); if (selectedSub) peSub.value = selectedSub; }
+        function populateSubSelect(selectedSub = null, selectedLeaf = '') {
+            const cat = categoryTree.find(c => c.id === peCategory.value);
+            const subs = (cat && cat.subs) ? cat.subs : [{ id: 'all', bn: 'সব', en: 'All', items: [] }];
+            peSub.innerHTML = subs.map(s => `<option value="${s.id}">${s.bn} / ${s.en}</option>`).join('');
+            if (selectedSub) peSub.value = selectedSub;
+            populateLeafSelect(selectedLeaf);
+        }
+        function populateLeafSelect(selectedLeaf = '') {
+            const cat = categoryTree.find(c => c.id === peCategory.value);
+            const sub = (cat?.subs || []).find(s => s.id === peSub.value);
+            const items = sub?.items || [];
+            peLeaf.innerHTML = `<option value="">-- সাধারণ --</option>` + items.map(it => `<option value="${it.id}">${it.bn} / ${it.en}</option>`).join('');
+            if (selectedLeaf) peLeaf.value = selectedLeaf;
+        }
         function renderIconPicker() { peIconPicker.innerHTML = Object.keys(SVG_ICONS).map(key => `<button type="button" onclick="selectedEditorIcon='${key}'; renderIconPicker();" class="h-9 rounded-lg border flex items-center justify-center ${selectedEditorIcon === key ? 'border-brand-red bg-red-50 text-brand-red' : 'border-gray-200 bg-white text-gray-700'}">${renderVisual(key, '', 'w-4 h-4')}</button>`).join(''); }
         function handleProductImageUpload(e) { const f = e.target.files[0]; if (!f) return; compressImageFile(f, url => { peImageUrl.value = url; }); }
         function addVariantRow() { tempVariantRows.push({ labelBn: '', labelEn: '', price: 0, stock: 'in' }); renderVariantRows(); }
         function renderVariantRows() { peVariantsContainer.innerHTML = tempVariantRows.map((v, i) => `<div class="grid grid-cols-12 gap-1.5 items-center"><input type="text" placeholder="বাংলা ধরন" value="${v.labelBn}" onchange="tempVariantRows[${i}].labelBn=this.value" class="col-span-4 px-2 py-1.5 rounded border bg-white text-xs"><input type="text" placeholder="EN variant" value="${v.labelEn}" onchange="tempVariantRows[${i}].labelEn=this.value" class="col-span-3 px-2 py-1.5 rounded border bg-white text-xs"><input type="number" placeholder="দাম" value="${v.price}" onchange="tempVariantRows[${i}].price=Number(this.value)" class="col-span-2 px-2 py-1.5 rounded border bg-white text-xs"><select onchange="tempVariantRows[${i}].stock=this.value" class="col-span-2 px-1 py-1.5 rounded border bg-white text-xs"><option value="in" ${v.stock === 'in' ? 'selected' : ''}>স্টকে</option><option value="low" ${v.stock === 'low' ? 'selected' : ''}>অল্প</option><option value="out" ${v.stock === 'out' ? 'selected' : ''}>শেষ</option></select><button type="button" onclick="tempVariantRows.splice(${i},1); renderVariantRows();" class="col-span-1 text-rose-600 font-bold text-center">×</button></div>`).join(''); }
-        function saveEditedProduct(e) { e.preventDefault(); const idVal = peId.value, oldP = Number(peOldPrice.value); const payload = { id: idVal ? Number(idVal) : Date.now(), category: peCategory.value, sub: peSub.value, section: peSection.value, nameBn: peNameBn.value.trim(), nameEn: peNameEn.value.trim(), unitBn: peUnitBn.value.trim(), unitEn: peUnitEn.value.trim(), price: Number(pePrice.value), oldPrice: oldP > 0 ? oldP : null, stock: peStock.value, hidden: peHidden.checked, glass: peGlass.checked, icon: selectedEditorIcon, imageUrl: peImageUrl.value.trim(), variants: tempVariantRows.filter(v => v.labelBn || v.labelEn) }; if (idVal) products = products.map(x => x.id === Number(idVal) ? payload : x); else products.unshift(payload); saveState(); closeProductEditor(); applyLanguage(); }
+        function saveEditedProduct(e) { e.preventDefault(); const idVal = peId.value, oldP = Number(peOldPrice.value); const payload = { id: idVal ? Number(idVal) : Date.now(), category: peCategory.value, sub: peSub.value, leaf: peLeaf.value || '', section: peSection.value, nameBn: peNameBn.value.trim(), nameEn: peNameEn.value.trim(), unitBn: peUnitBn.value.trim(), unitEn: peUnitEn.value.trim(), price: Number(pePrice.value), oldPrice: oldP > 0 ? oldP : null, stock: peStock.value, hidden: peHidden.checked, glass: peGlass.checked, icon: selectedEditorIcon, imageUrl: peImageUrl.value.trim(), variants: tempVariantRows.filter(v => v.labelBn || v.labelEn) }; if (idVal) products = products.map(x => x.id === Number(idVal) ? payload : x); else products.unshift(payload); saveState(); closeProductEditor(); applyLanguage(); }
 
         window.addEventListener('DOMContentLoaded', () => {
             loadLocalState();
