@@ -208,22 +208,26 @@
         {
           "id": "all",
           "bn": "সব চাল",
-          "en": "All Rice"
+          "en": "All Rice",
+          "items": []
         },
         {
           "id": "polao",
           "bn": "পোলাও চাল",
-          "en": "Polao Rice"
+          "en": "Polao Rice",
+          "items": []
         },
         {
           "id": "miniket",
           "bn": "মিনিকেট",
-          "en": "Miniket"
+          "en": "Miniket",
+          "items": []
         },
         {
           "id": "sub_1798309373964",
           "bn": "29 চাল",
-          "en": "New Type"
+          "en": "New Type",
+          "items": []
         }
       ]
     },
@@ -236,7 +240,8 @@
         {
           "id": "eggs",
           "bn": "ডিম",
-          "en": "Eggs"
+          "en": "Eggs",
+          "items": []
         }
       ]
     },
@@ -249,7 +254,8 @@
         {
           "id": "soybean",
           "bn": "সয়াবিন তেল",
-          "en": "Soybean Oil"
+          "en": "Soybean Oil",
+          "items": []
         }
       ]
     },
@@ -261,8 +267,9 @@
       "subs": [
         {
           "id": "moshur",
-          "bn": "মসুর ডাল",
-          "en": "Moshur Dal"
+          "bn": "ডাল ও ছোলা",
+          "en": "Lentils & Dal",
+          "items": []
         }
       ]
     },
@@ -275,7 +282,8 @@
         {
           "id": "tea",
           "bn": "চা পাতা",
-          "en": "Tea"
+          "en": "Tea",
+          "items": []
         }
       ]
     },
@@ -288,12 +296,184 @@
         {
           "id": "detergent",
           "bn": "ডিটারজেন্ট",
-          "en": "Detergent"
+          "en": "Detergent",
+          "items": []
         }
       ]
     }
   ],
   "products": [
+    {
+      "id": 1798378650043,
+      "category": "tea_drinks",
+      "sub": "tea",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "ইস্পাহানি চাপাতা",
+      "nameEn": "Ispahani Tea",
+      "unitBn": "500 g",
+      "unitEn": "500 g",
+      "price": 260,
+      "oldPrice": 260,
+      "stock": "in",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/6ace02db1473eaaf0eb60841_Ispahani-Mirzapur-Best-Quality-BOP-500gm_1.webp",
+      "variants": []
+    },
+    {
+      "id": 1798378509218,
+      "category": "tea_drinks",
+      "sub": "tea",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "তাজা চাপাতা",
+      "nameEn": "Taza Chapata",
+      "unitBn": "200 g",
+      "unitEn": "200 g",
+      "price": 130,
+      "oldPrice": 130,
+      "stock": "in",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94cf115075f231ec4f19_Brooke-Bond-Taaza-Tea-75gm_1.webp",
+      "variants": []
+    },
+    {
+      "id": 1798378211716,
+      "category": "cleaning",
+      "sub": "detergent",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "হোয়াইট ওয়াশ",
+      "nameEn": "White Wash",
+      "unitBn": "2 কেজি",
+      "unitEn": "2 kg",
+      "price": 380,
+      "oldPrice": 400,
+      "stock": "in",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "https://www.shop.gradebd.com/_next/image?url=https%3A%2F%2Fapi.shop.gradebd.com%2Ffiles%2Fwhite%20wash%20detergent%20powder%202%20kg-5c10b475afa19c019851a657aaea5a63a1707086750624.png&w=640&q=75",
+      "variants": []
+    },
+    {
+      "id": 1798378089364,
+      "category": "cleaning",
+      "sub": "detergent",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "রিন",
+      "nameEn": "Rin",
+      "unitBn": "১ কেজি",
+      "unitEn": "1 kg",
+      "price": 100,
+      "oldPrice": 105,
+      "stock": "in",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "https://www.arogga.com/_next/image?url=https%3A%2F%2Fcdn2.arogga.com%2FeyJidWNrZXQiOiJhcm9nZ2EiLCJrZXkiOiJQcm9kdWN0LXBfaW1hZ2VzXC84MDQwN1wvODA0MDctMzMwTUwtNzQtcWg5aGZ6LmpwZWciLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjEwMDAsImhlaWdodCI6MTAwMCwiZml0Ijoib3V0c2lkZSJ9LCJvdmVybGF5V2l0aCI6eyJidWNrZXQiOiJhcm9nZ2EiLCJrZXkiOiJtaXNjXC93bS5wbmciLCJhbHBoYSI6OTB9fX0%3D&w=1280&q=75",
+      "variants": []
+    },
+    {
+      "id": 1798377974683,
+      "category": "cleaning",
+      "sub": "detergent",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "তিব্বত",
+      "nameEn": "Tibet",
+      "unitBn": "১ কেজি",
+      "unitEn": "1 kg",
+      "price": 90,
+      "oldPrice": 90,
+      "stock": "in",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa9556115075f231ecaed6_Tibet-Detergent-Powder-500gm_1.webp",
+      "variants": []
+    },
+    {
+      "id": 1798377839506,
+      "category": "cleaning",
+      "sub": "detergent",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "ফাস্ট ওয়াশ",
+      "nameEn": "Fast Wash",
+      "unitBn": "১ কেজি",
+      "unitEn": "1 kg",
+      "price": 100,
+      "oldPrice": 100,
+      "stock": "in",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "https://sukhibazar.com/wp-content/uploads/2024/11/Fast-wash.jpg",
+      "variants": []
+    },
+    {
+      "id": 1798377617458,
+      "category": "dal",
+      "sub": "moshur",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "মুগ ডাল",
+      "nameEn": "Mung Dal",
+      "unitBn": "১ কেজি",
+      "unitEn": "1 kg",
+      "price": 160,
+      "oldPrice": 150,
+      "stock": "in",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "https://cpimg.tistatic.com/03307169/b/4/Moong-Dal.jpg",
+      "variants": []
+    },
+    {
+      "id": 1798377518770,
+      "category": "dal",
+      "sub": "moshur",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "অ্যাংকর ডাল",
+      "nameEn": "Anchor Dal",
+      "unitBn": "১ কেজি",
+      "unitEn": "1 kg",
+      "price": 65,
+      "oldPrice": 65,
+      "stock": "in",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "https://moslawala.com/wp-content/uploads/2021/04/Anchor-Dal.jpg",
+      "variants": []
+    },
+    {
+      "id": 1798377235187,
+      "category": "dal",
+      "sub": "moshur",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "মাষকলাই ডাল",
+      "nameEn": "lack Gram Dal / Urad Dal",
+      "unitBn": "১ কেজি",
+      "unitEn": "1 kg",
+      "price": 200,
+      "oldPrice": 190,
+      "stock": "in",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "https://akm-img-a-in.tosshub.com/lingo/atbn/images/photo_gallery/202112/whatsapp_image_2021-12-19_at_10.04.34_pm_0.jpeg",
+      "variants": []
+    },
     {
       "id": 1798311831406,
       "category": "dal",
