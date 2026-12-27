@@ -7,9 +7,10 @@
     "phone": "01700000000",
     "locationBn": "সাভার, ঢাকা",
     "locationEn": "Savar, Dhaka",
-    "accentColor": "#E31837",
+    "accentColor": "#0284c7",
     "bannerHidden": false,
     "dealsHidden": false,
+    "bannerImageUrl": "",
     "bannerBadgeBn": "অফার",
     "bannerBadgeEn": "Offer",
     "bannerBn": "চাষী পোলাও চালে ৩০ টাকা ছাড়",
@@ -20,7 +21,29 @@
     "dealsTitleBn": "সাপ্তাহিক ডিল",
     "dealsTitleEn": "Weekday Deals",
     "dealsSubBn": "সীমিত সময়ের জন্য সেরা দামে নিত্যপণ্য!",
-    "dealsEndMs": 1798543279144
+    "dealsEndMs": 1798543279144,
+    "customBlocks": [],
+    "studio": {
+      "theme": "classic",
+      "darkMode": false,
+      "accentColor": "#0284c7",
+      "pageBg": "#e0f2fe",
+      "surfaceBg": "#ffffff",
+      "textColor": "#0f172a",
+      "borderColor": "#bae6fd",
+      "glassEnabled": true,
+      "glassBlur": 22,
+      "glassAlpha": 0.28,
+      "boldText": false,
+      "fontWeight": 700,
+      "fontScale": 1,
+      "opacity": 1,
+      "cardRadius": 16,
+      "bgType": "none",
+      "bgUrl": "",
+      "overlayColor": "#000000",
+      "overlayAlpha": 0.45
+    }
   },
   "categoryTree": [
     {
