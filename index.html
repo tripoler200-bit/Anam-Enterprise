@@ -1,212 +1,265 @@
 <!DOCTYPE html>
-<html lang="bn" data-theme="light">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>এনাম এন্টারপ্রাইজ — তাজা বাজার ও লাইভ স্টক</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --accent: #059669;
-      --page-bg: #f3f4f6;
-      --surface-bg: #ffffff;
+      --page-bg: #059669;
+      --surface-bg: #5ccae6;
       --text-color: #064e3b;
-      --muted-text: #4b5563;
       --border-color: #a7f3d0;
       --radius: 16px;
-      --banner-bg: #ecfdf5;
+      --font-weight: 700;
+      --font-scale: 1;
+      --opacity: 1;
     }
 
-    html[data-theme="dark"] {
-      --page-bg: #0b1120;
-      --surface-bg: #111827;
-      --text-color: #ecfdf5;
-      --muted-text: #9ca3af;
-      --banner-bg: #064e3b;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif;
-      background: var(--page-bg);
+      font-family: 'Hind Siliguri', sans-serif;
+      background-color: var(--page-bg);
       color: var(--text-color);
-      border: 3px solid var(--border-color);
+      font-weight: var(--font-weight);
+      font-size: calc(16px * var(--font-scale));
       min-height: 100vh;
-      transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Background Video / Layer */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .bg-layer video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.25;
+    }
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(180deg, rgba(5,150,105,0.88) 0%, rgba(6,78,59,0.95) 100%);
+      pointer-events: none;
     }
 
     .container {
-      max-width: 1040px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 20px;
+      padding: 20px 16px 64px;
+      opacity: var(--opacity);
     }
 
-    header,
-    .toolbar,
-    .banner,
-    .deals,
-    .custom-block {
+    /* Header */
+    header {
       background: var(--surface-bg);
       border: 2px solid var(--border-color);
       border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 16px;
-      transition: background 0.25s ease, border-color 0.25s ease;
-    }
-
-    header {
+      padding: 18px 22px;
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      gap: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.18);
     }
-
     .brand h1 {
-      margin: 0;
-      font-size: 1.6rem;
-    }
-
-    .brand p {
-      margin: 4px 0 0;
-      color: var(--muted-text);
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    button {
-      cursor: pointer;
-      border: 1.5px solid var(--border-color);
-      background: var(--accent);
-      color: #ffffff;
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-weight: 600;
-    }
-
-    button.secondary {
-      background: transparent;
+      font-size: 1.75rem;
+      line-height: 1.2;
       color: var(--text-color);
     }
+    .brand p {
+      font-size: 0.98rem;
+      opacity: 0.9;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-light { background: #ffffff; color: var(--text-color); border: 1.5px solid var(--border-color); }
 
-    .toolbar {
+    /* Offer Banner */
+    .banner {
+      margin-top: 20px;
+      background: #ffffff;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 24px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 14px;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.14);
     }
-
-    .color-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      border: 1.5px solid var(--border-color);
-      padding: 6px 10px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-    }
-
-    .color-item input[type="color"] {
-      width: 32px;
-      height: 28px;
-      border: 1px solid var(--border-color);
-      background: transparent;
-      cursor: pointer;
-      padding: 0;
-    }
-
     .badge {
       display: inline-block;
       background: var(--accent);
       color: #fff;
-      padding: 4px 10px;
+      padding: 4px 12px;
       border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
     }
-
-    .banner {
-      background: var(--banner-bg);
+    .banner h2 { font-size: 1.6rem; color: var(--text-color); margin-bottom: 6px; }
+    .banner p { font-size: 1.05rem; color: #065f46; }
+    .coupon-box {
+      background: #ecfdf5;
+      border: 2px dashed var(--accent);
+      border-radius: 14px;
+      padding: 14px 20px;
+      text-align: center;
+      min-width: 170px;
     }
+    .coupon-box span { display: block; font-size: 0.85rem; color: #047857; }
+    .coupon-box strong { font-size: 1.8rem; color: var(--accent); }
 
-    .cta {
-      display: inline-block;
-      margin-top: 10px;
-      color: var(--accent);
-      font-weight: 700;
-      text-decoration: none;
-      border: 1.5px solid var(--border-color);
+    /* Deals Section */
+    .section {
+      margin-top: 26px;
+      background: var(--surface-bg);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.14);
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .section-head h2 { font-size: 1.5rem; }
+    .countdown {
+      background: #064e3b;
+      color: #ecfdf5;
       padding: 8px 14px;
       border-radius: 10px;
+      font-size: 0.95rem;
     }
 
-    .meta {
-      margin-top: 10px;
-      font-size: 0.92rem;
-      color: var(--muted-text);
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
     }
+    .card {
+      background: #ffffff;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card h3 { font-size: 1.15rem; color: var(--text-color); }
+    .price { font-size: 1.35rem; color: var(--accent); }
+    .old-price { text-decoration: line-through; color: #6b7280; font-size: 0.95rem; margin-left: 6px; }
+
+    /* JSON Uploader / Controls */
+    .controls {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: rgba(255,255,255,0.92);
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border-color);
+    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
+  <div class="bg-layer">
+    <video id="bgVideo" autoplay muted loop playsinline></video>
+  </div>
+  <div class="bg-overlay"></div>
+
   <div class="container">
     <header>
       <div class="brand">
-        <h1 id="storeName"></h1>
-        <p id="storeTagline"></p>
+        <h1 id="storeName">এনাম এন্টারপ্রাইজ</h1>
+        <p id="storeMeta">তাজা বাজার ও লাইভ স্টক • সাভার, ঢাকা</p>
       </div>
-      <div class="controls">
-        <button id="themeToggleBtn" type="button">🌙 ডার্ক থিম</button>
+      <div class="header-actions">
+        <a id="callBtn" class="btn btn-primary" href="tel:01700000000">📞 কল করুন</a>
+        <button id="langToggle" class="btn btn-light" type="button">English</button>
       </div>
     </header>
 
-    <section class="toolbar" aria-label="রঙ ও বর্ডার কাস্টমাইজার">
-      <strong>রঙ ও বর্ডার কন্ট্রোল:</strong>
-      <label class="color-item">
-        বর্ডার রঙ
-        <input id="borderColorPicker" type="color" />
-      </label>
-      <label class="color-item">
-        অ্যাকসেন্ট রঙ
-        <input id="accentColorPicker" type="color" />
-      </label>
-      <label class="color-item">
-        সারফেস রঙ
-        <input id="surfaceColorPicker" type="color" />
-      </label>
-      <label class="color-item">
-        টেক্সট রঙ
-        <input id="textColorPicker" type="color" />
-      </label>
-      <button id="resetColorsBtn" class="secondary" type="button">রিসেট</button>
-    </section>
-
     <section id="bannerSection" class="banner">
-      <span id="bannerBadge" class="badge"></span>
-      <h2 id="bannerTitle"></h2>
-      <p id="bannerSub"></p>
-      <a id="bannerCta" class="cta" href="#dealsSection"></a>
+      <div>
+        <span id="bannerBadge" class="badge">অফার</span>
+        <h2 id="bannerTitle">চাষী পোলাও চালে ৩০ টাকা ছাড়</h2>
+        <p id="bannerSub">২৩০ টাকার চাষী পোলাও চালে ৩০ টাকা ছাড় — ২০০ টাকায় পেয়ে যাচ্ছেন চাষী পোলাও চাল</p>
+        <div style="margin-top: 14px;">
+          <a href="#dealsGrid" id="bannerCta" class="btn btn-primary">পোলাও চাল দেখুন →</a>
+        </div>
+      </div>
+      <div class="coupon-box">
+        <span>অফার মূল্য</span>
+        <strong id="bannerCoupon">৳200</strong>
+      </div>
     </section>
 
-    <section id="dealsSection" class="deals">
-      <h2 id="dealsTitle"></h2>
-      <p id="dealsSub"></p>
-      <div id="dealsCountdown" class="meta"></div>
-      <div id="storeMeta" class="meta"></div>
+    <section id="dealsSection" class="section">
+      <div class="section-head">
+        <div>
+          <h2 id="dealsTitle">সাপ্তাহিক ডিল</h2>
+          <p id="dealsSub">সীমিত সময়ের জন্য সেরা দামে নিত্যপণ্য!</p>
+        </div>
+        <div id="countdown" class="countdown">সময় বাকি: লোড হচ্ছে...</div>
+      </div>
+      <div id="dealsGrid" class="grid"></div>
+      <div id="customBlocks" class="grid" style="margin-top: 16px;"></div>
     </section>
 
-    <div id="customBlocks"></div>
+    <div class="controls">
+      <label class="btn btn-light" style="cursor:pointer;">
+        📂 নতুন JSON লোড করুন
+        <input id="jsonInput" type="file" accept=".json,application/json" style="display:none;" />
+      </label>
+      <button id="downloadJsonBtn" class="btn btn-primary" type="button">💾 JSON ডাউনলোড</button>
+      <span id="statusText" style="font-size: 0.9rem; color: #064e3b;">ডিফল্ট data.json লোড করা আছে</span>
+    </div>
   </div>
 
   <script>
-    const STORE_DATA = {
+    const DEFAULT_DATA = {
       storeCfg: {
         nameBn: "এনাম এন্টারপ্রাইজ",
         nameEn: "Anam Enterprise",
@@ -241,113 +294,165 @@
           surfaceBg: "#5ccae6",
           textColor: "#064e3b",
           borderColor: "#a7f3d0",
-          cardRadius: 16
+          glassEnabled: false,
+          glassBlur: 22,
+          glassAlpha: 0.28,
+          boldText: true,
+          fontWeight: 700,
+          fontScale: 1,
+          opacity: 1,
+          cardRadius: 16,
+          bgType: "video",
+          bgUrl: "" // চাইলে আপনার data.json-এর data:video/mp4;base64,... স্ট্রিং এখানে দিন
         }
-      }
+      },
+      products: [
+        { nameBn: "চাষী পোলাও চাল (১ কেজি)", nameEn: "Chashi Polao Rice (1kg)", price: 200, oldPrice: 230 },
+        { nameBn: "দেশি মুরগি (লাইভ স্টক)", nameEn: "Deshi Chicken (Live)", price: 580, oldPrice: 620 },
+        { nameBn: "খাঁটি সরিষার তেল (১ লিটার)", nameEn: "Mustard Oil (1L)", price: 240, oldPrice: 265 }
+      ]
     };
 
-    const STORAGE_KEY = "anam_enterprise_ui_prefs_v1";
-    const cfg = STORE_DATA.storeCfg;
-    const studio = cfg.studio || {};
+    let currentData = structuredClone(DEFAULT_DATA);
+    let lang = "bn";
+    let timerId = null;
 
-    const defaults = {
-      theme: studio.darkMode ? "dark" : "light",
-      borderColor: studio.borderColor || "#a7f3d0",
-      accentColor: cfg.accentColor || studio.accentColor || "#059669",
-      surfaceColor: "#ffffff",
-      textColor: studio.textColor || "#064e3b"
-    };
+    function applyStudio(cfg) {
+      const st = cfg.studio || {};
+      const root = document.documentElement;
+      root.style.setProperty("--accent", cfg.accentColor || st.accentColor || "#059669");
+      root.style.setProperty("--page-bg", st.darkMode ? "#0b1f1a" : (st.pageBg || "#059669"));
+      root.style.setProperty("--surface-bg", st.darkMode ? "#13362d" : (st.surfaceBg || "#5ccae6"));
+      root.style.setProperty("--text-color", st.darkMode ? "#ecfdf5" : (st.textColor || "#064e3b"));
+      root.style.setProperty("--border-color", st.borderColor || "#a7f3d0");
+      root.style.setProperty("--radius", (st.cardRadius ?? 16) + "px");
+      root.style.setProperty("--font-weight", st.fontWeight || (st.boldText ? 700 : 400));
+      root.style.setProperty("--font-scale", st.fontScale || 1);
+      root.style.setProperty("--opacity", st.opacity ?? 1);
 
-    function loadPrefs() {
-      try {
-        return { ...defaults, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") };
-      } catch {
-        return { ...defaults };
-      }
-    }
-
-    function savePrefs(prefs) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
-    }
-
-    function applyPrefs(prefs) {
-      document.documentElement.setAttribute("data-theme", prefs.theme);
-      document.documentElement.style.setProperty("--border-color", prefs.borderColor);
-      document.documentElement.style.setProperty("--accent", prefs.accentColor);
-      document.documentElement.style.setProperty("--text-color", prefs.textColor);
-      document.documentElement.style.setProperty("--radius", (studio.cardRadius || 16) + "px");
-
-      if (prefs.theme === "dark") {
-        document.documentElement.style.setProperty("--surface-bg", "#111827");
-        document.documentElement.style.setProperty("--page-bg", "#0b1120");
+      const video = document.getElementById("bgVideo");
+      if (st.bgType === "video" && st.bgUrl) {
+        video.src = st.bgUrl;
+        video.classList.remove("hidden");
       } else {
-        document.documentElement.style.setProperty("--surface-bg", prefs.surfaceColor);
-        document.documentElement.style.setProperty("--page-bg", "#f3f4f6");
+        video.classList.add("hidden");
       }
-
-      document.getElementById("themeToggleBtn").textContent =
-        prefs.theme === "dark" ? "☀️ হোয়াইট থিম" : "🌙 ডার্ক থিম";
-
-      document.getElementById("borderColorPicker").value = prefs.borderColor;
-      document.getElementById("accentColorPicker").value = prefs.accentColor;
-      document.getElementById("surfaceColorPicker").value = prefs.surfaceColor;
-      document.getElementById("textColorPicker").value = prefs.textColor;
     }
 
-    function renderStore() {
-      document.getElementById("storeName").textContent = cfg.nameBn;
-      document.getElementById("storeTagline").textContent = `${cfg.taglineBn} • ${cfg.locationBn}`;
-
-      const bannerEl = document.getElementById("bannerSection");
-      bannerEl.hidden = Boolean(cfg.bannerHidden);
-      document.getElementById("bannerBadge").textContent = cfg.bannerBadgeBn;
-      document.getElementById("bannerTitle").textContent = cfg.bannerBn;
-      document.getElementById("bannerSub").textContent = cfg.bannerSubBn;
-      document.getElementById("bannerCta").textContent = cfg.bannerCtaBn;
-
-      const dealsEl = document.getElementById("dealsSection");
-      dealsEl.hidden = Boolean(cfg.dealsHidden);
-      document.getElementById("dealsTitle").textContent = cfg.dealsTitleBn;
-      document.getElementById("dealsSub").textContent = cfg.dealsSubBn;
-
-      const endDate = new Date(cfg.dealsEndMs);
-      document.getElementById("dealsCountdown").textContent =
-        `অফার শেষের সময়: ${endDate.toLocaleString("bn-BD")}`;
-      document.getElementById("storeMeta").textContent =
-        `ফোন: ${cfg.phone} | কুপন: ${cfg.bannerCouponBn}`;
+    function startCountdown(endMs) {
+      clearInterval(timerId);
+      const el = document.getElementById("countdown");
+      const update = () => {
+        const diff = Number(endMs) - Date.now();
+        if (!endMs || diff <= 0) {
+          el.textContent = lang === "bn" ? "ডিল শেষ হয়েছে" : "Deal ended";
+          return;
+        }
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        el.textContent = lang === "bn"
+          ? `বাকি: ${d}দিন ${h}ঘ ${m}মি ${s}সে`
+          : `Left: ${d}d ${h}h ${m}m ${s}s`;
+      };
+      update();
+      timerId = setInterval(update, 1000);
     }
 
-    let prefs = loadPrefs();
-    renderStore();
-    applyPrefs(prefs);
+    function render() {
+      const cfg = currentData.storeCfg || {};
+      applyStudio(cfg);
 
-    document.getElementById("themeToggleBtn").addEventListener("click", () => {
-      prefs.theme = prefs.theme === "dark" ? "light" : "dark";
-      savePrefs(prefs);
-      applyPrefs(prefs);
+      document.getElementById("storeName").textContent = lang === "bn" ? cfg.nameBn : (cfg.nameEn || cfg.nameBn);
+      const tag = lang === "bn" ? cfg.taglineBn : (cfg.taglineEn || cfg.taglineBn);
+      const loc = lang === "bn" ? cfg.locationBn : (cfg.locationEn || cfg.locationBn);
+      document.getElementById("storeMeta").textContent = `${tag} • ${loc}`;
+
+      const callBtn = document.getElementById("callBtn");
+      callBtn.href = `tel:${cfg.phone || ""}`;
+      callBtn.textContent = lang === "bn" ? `📞 ${cfg.phone || "কল করুন"}` : `📞 ${cfg.phone || "Call"}`;
+
+      const bannerSec = document.getElementById("bannerSection");
+      bannerSec.classList.toggle("hidden", Boolean(cfg.bannerHidden));
+      document.getElementById("bannerBadge").textContent = lang === "bn" ? cfg.bannerBadgeBn : (cfg.bannerBadgeEn || cfg.bannerBadgeBn);
+      document.getElementById("bannerTitle").textContent = lang === "bn" ? cfg.bannerBn : (cfg.bannerEn || cfg.bannerBn);
+      document.getElementById("bannerSub").textContent = cfg.bannerSubBn || "";
+      document.getElementById("bannerCta").textContent = cfg.bannerCtaBn || "দেখুন →";
+      document.getElementById("bannerCoupon").textContent = cfg.bannerCouponBn ? `৳${cfg.bannerCouponBn}` : "অফার";
+
+      const dealsSec = document.getElementById("dealsSection");
+      dealsSec.classList.toggle("hidden", Boolean(cfg.dealsHidden));
+      document.getElementById("dealsTitle").textContent = lang === "bn" ? cfg.dealsTitleBn : (cfg.dealsTitleEn || cfg.dealsTitleBn);
+      document.getElementById("dealsSub").textContent = cfg.dealsSubBn || "";
+      startCountdown(cfg.dealsEndMs);
+
+      const grid = document.getElementById("dealsGrid");
+      const products = Array.isArray(currentData.products) ? currentData.products : DEFAULT_DATA.products;
+      grid.innerHTML = products.map(p => `
+        <article class="card">
+          <div>
+            <h3>${lang === "bn" ? p.nameBn : (p.nameEn || p.nameBn)}</h3>
+          </div>
+          <div>
+            <span class="price">৳${p.price}</span>
+            ${p.oldPrice ? `<span class="old-price">৳${p.oldPrice}</span>` : ""}
+          </div>
+        </article>
+      `).join("");
+
+      const blocks = document.getElementById("customBlocks");
+      const custom = Array.isArray(cfg.customBlocks) ? cfg.customBlocks : [];
+      blocks.innerHTML = custom.map(b => `
+        <article class="card">
+          <h3>${b.title || "কাস্টম ব্লক"}</h3>
+          <p>${b.content || ""}</p>
+        </article>
+      `).join("");
+
+      document.getElementById("langToggle").textContent = lang === "bn" ? "English" : "বাংলা";
+    }
+
+    document.getElementById("langToggle").addEventListener("click", () => {
+      lang = lang === "bn" ? "en" : "bn";
+      render();
     });
 
-    const pickerMap = [
-      ["borderColorPicker", "borderColor"],
-      ["accentColorPicker", "accentColor"],
-      ["surfaceColorPicker", "surfaceColor"],
-      ["textColorPicker", "textColor"]
-    ];
-
-    for (const [id, key] of pickerMap) {
-      document.getElementById(id).addEventListener("input", (e) => {
-        prefs[key] = e.target.value;
-        if (key === "surfaceColor") prefs.theme = "light";
-        savePrefs(prefs);
-        applyPrefs(prefs);
-      });
-    }
-
-    document.getElementById("resetColorsBtn").addEventListener("click", () => {
-      prefs = { ...defaults };
-      savePrefs(prefs);
-      applyPrefs(prefs);
+    document.getElementById("jsonInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        currentData = parsed.storeCfg ? parsed : { ...currentData, storeCfg: parsed };
+        render();
+        document.getElementById("statusText").textContent = `লোড হয়েছে: ${file.name}`;
+      } catch {
+        alert("সঠিক JSON ফাইল নির্বাচন করুন।");
+      }
     });
+
+    document.getElementById("downloadJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(currentData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "data.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // একই ফোল্ডারে data.json থাকলে অটো লোড করার চেষ্টা
+    fetch("./data.json")
+      .then(r => r.ok ? r.json() : null)
+      .then(json => {
+        if (json && json.storeCfg) {
+          currentData = json;
+          document.getElementById("statusText").textContent = "লোকাল data.json লোড হয়েছে";
+        }
+      })
+      .catch(() => {})
+      .finally(render);
   </script>
 </body>
 </html>
