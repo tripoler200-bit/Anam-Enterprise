@@ -65,9 +65,17 @@
             <div class="flex items-center gap-2 font-bold">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span class="text-brand-yellow uppercase tracking-wide">এডিট মোড চালু আছে</span>
-                <span class="hidden md:inline text-gray-300 font-normal">— পেন্সিল, ক্যামেরা বা চোখের আইকন দিয়ে সরাসরি পরিবর্তন করুন</span>
+                <span class="hidden md:inline text-gray-300 font-normal">— পরিবর্তন শেষে GitHub-এ সেভ চাপুন</span>
             </div>
             <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <button onclick="pushToGitHub()" id="githubSaveBtn" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center gap-1 transition">
+                    <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+                    <span>GitHub-এ সেভ</span>
+                </button>
+                <button onclick="clearSavedToken()" title="সেভ করা টোকেন মুছুন" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold flex items-center gap-1 transition">
+                    <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">টোকেন রিসেট</span>
+                </button>
                 <button onclick="openProductEditor()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center gap-1 transition">
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                     <span>নতুন পণ্য</span>
@@ -615,7 +623,11 @@
         const STORAGE_CATS = 'anam_json_v1_cats';
         const STORAGE_CFG = 'anam_json_v1_cfg';
         const STORAGE_LANG = 'anam_json_v1_lang';
+        const STORAGE_GH_TOKEN = 'anam_gh_token';
         const ADMIN_PIN = '73355';
+        const GH_OWNER = 'tripoler200-bit';
+        const GH_REPO = 'Anam-Enterprise';
+        const GH_PATH = 'data.json';
 
         const SVG_ICONS = {
             cart: `<svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.5L22 7H6.2"/></svg>`,
@@ -721,11 +733,11 @@
         function showToast(msg) {
             const el = document.getElementById('toast');
             el.textContent = msg; el.classList.remove('hidden');
-            setTimeout(() => el.classList.add('hidden'), 2200);
+            setTimeout(() => el.classList.add('hidden'), 2600);
         }
         function showLocationToast() { showToast(`ডেলিভারি এলাকা: ${storeCfg.locationBn}`); }
         function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-        function loadState() {
+        function loadLocalState() {
             try {
                 const c = localStorage.getItem(STORAGE_CFG); if (c) storeCfg = { ...INITIAL_DATA.storeCfg, ...JSON.parse(c) };
                 const cats = localStorage.getItem(STORAGE_CATS); if (cats) categoryTree = JSON.parse(cats);
@@ -736,6 +748,69 @@
             localStorage.setItem(STORAGE_CFG, JSON.stringify(storeCfg));
             localStorage.setItem(STORAGE_CATS, JSON.stringify(categoryTree));
             localStorage.setItem(STORAGE_PRODUCTS, JSON.stringify(products));
+        }
+        async function loadRemoteDataJson() {
+            try {
+                const res = await fetch(`${GH_PATH}?t=${Date.now()}`, { cache: 'no-store' });
+                if (!res.ok) return;
+                const d = await res.json();
+                if (d.storeCfg) storeCfg = { ...INITIAL_DATA.storeCfg, ...d.storeCfg };
+                if (Array.isArray(d.categoryTree)) categoryTree = d.categoryTree;
+                if (Array.isArray(d.products)) products = d.products;
+                saveState();
+                applyLanguage();
+            } catch {}
+        }
+        function clearSavedToken() {
+            localStorage.removeItem(STORAGE_GH_TOKEN);
+            showToast('সেভ করা GitHub টোকেন মুছে ফেলা হয়েছে।');
+        }
+        async function pushToGitHub() {
+            const btn = document.getElementById('githubSaveBtn');
+            let token = localStorage.getItem(STORAGE_GH_TOKEN);
+            if (!token) {
+                token = prompt('আপনার নতুন GitHub Token দিন (শুধু এই ব্রাউজারে সেভ হবে):');
+                if (!token) return;
+                token = token.trim();
+                localStorage.setItem(STORAGE_GH_TOKEN, token);
+            }
+            const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_PATH}`;
+            const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' };
+            if (btn) btn.disabled = true;
+            try {
+                let sha = null;
+                const getRes = await fetch(apiUrl, { headers });
+                if (getRes.ok) {
+                    const getData = await getRes.json();
+                    sha = getData.sha || null;
+                } else if (getRes.status === 401 || getRes.status === 403) {
+                    localStorage.removeItem(STORAGE_GH_TOKEN);
+                    showToast('টোকেন ভুল বা মেয়াদোত্তীর্ণ! নতুন টোকেন দিন।');
+                    return;
+                }
+                const payloadObj = { storeCfg, categoryTree, products };
+                const jsonStr = JSON.stringify(payloadObj, null, 2);
+                const bytes = new TextEncoder().encode(jsonStr);
+                let bin = '';
+                bytes.forEach(b => { bin += String.fromCharCode(b); });
+                const body = { message: 'Update data.json from store editor', content: btoa(bin) };
+                if (sha) body.sha = sha;
+                const putRes = await fetch(apiUrl, {
+                    method: 'PUT',
+                    headers: { ...headers, 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                if (putRes.ok) {
+                    saveState();
+                    showToast('GitHub-এ সেভ হয়েছে! ১–২ মিনিটে সবার কাছে লাইভ হবে।');
+                } else {
+                    showToast('GitHub-এ সেভ করা যায়নি। টোকেনের repo অনুমতি যাচাই করুন।');
+                }
+            } catch {
+                showToast('নেটওয়ার্ক সমস্যা হয়েছে, আবার চেষ্টা করুন।');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
         }
         function applyAccentColor() {
             document.body.style.setProperty('--accent-color', storeCfg.accentColor || '#E31837');
@@ -1081,7 +1156,7 @@
         function openBackupModal() { document.getElementById('backupModal').classList.remove('hidden'); }
         function exportBackupJson() {
             const b = new Blob([JSON.stringify({ storeCfg, categoryTree, products }, null, 2)], { type: 'application/json' });
-            const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'anam-backup.json'; a.click();
+            const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'data.json'; a.click();
         }
         function importBackupJson(e) {
             const f = e.target.files[0]; if (!f) return;
@@ -1200,7 +1275,12 @@
             saveState(); closeProductEditor(); applyLanguage(); showToast('পণ্য সংরক্ষিত হয়েছে!');
         }
 
-        window.addEventListener('DOMContentLoaded', () => { loadState(); applyLanguage(); startCountdown(); });
+        window.addEventListener('DOMContentLoaded', () => {
+            loadLocalState();
+            applyLanguage();
+            startCountdown();
+            loadRemoteDataJson();
+        });
     </script>
 </body>
 </html>
