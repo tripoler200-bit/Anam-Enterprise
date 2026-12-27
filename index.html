@@ -54,8 +54,8 @@
         }
         body.lang-en { font-family: 'Inter', 'Hind Siliguri', sans-serif; }
 
-        /* Universal Liquid Glass Mode */
-        body.glass-enabled { background-color: transparent !important; }
+        /* Per-zone Glass Layout (works independently OR with global glass-enabled) */
+        .zone-glass,
         body.glass-enabled .glass-surface,
         body.glass-enabled .product-card,
         body.glass-enabled header nav,
@@ -77,6 +77,9 @@
             -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%) !important;
             border-color: rgba(255, 255, 255, var(--glass-border-alpha)) !important;
         }
+        body.glass-enabled { background-color: transparent !important; }
+
+        #heroBannerSection .editable-zone.zone-glass,
         body.glass-enabled #heroBannerSection .editable-zone {
             background-image: linear-gradient(135deg, rgba(227, 24, 55, calc(var(--glass-alpha) * 0.72)), rgba(255, 111, 0, calc(var(--glass-alpha) * 0.58))) !important;
             background-color: rgba(var(--glass-tint), calc(var(--glass-alpha) * 0.35)) !important;
@@ -84,6 +87,8 @@
             -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(185%) !important;
             border: 1px solid rgba(255, 255, 255, var(--glass-border-alpha)) !important;
         }
+        .zone-glass .bg-\[\#F8FAFC\],
+        .zone-glass button.bg-white,
         body.glass-enabled .product-card .bg-\[\#F8FAFC\],
         body.glass-enabled .product-card button.bg-white,
         body.glass-enabled #dealsSection .bg-white {
@@ -184,9 +189,13 @@
             <div class="flex items-center gap-2 font-bold">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span class="text-brand-yellow uppercase tracking-wide">এডিট মোড চালু</span>
-                <span class="hidden md:inline text-gray-300 font-normal">— ড্র্যাগ করে সাজান, স্টুডিও কন্ট্রোল ব্যবহার করুন</span>
+                <span class="hidden md:inline text-gray-300 font-normal">— ড্র্যাগ করে সাজান, দোকান খোলা/বন্ধ ও গ্লাস লেআউট নিয়ন্ত্রণ করুন</span>
             </div>
             <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <button onclick="toggleShopOpenStatus()" id="shopStatusToggleBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center gap-1 transition">
+                    <i data-lucide="store" class="w-3.5 h-3.5"></i>
+                    <span id="lblShopToggle">দোকান খোলা</span>
+                </button>
                 <button onclick="openDesignStudioModal()" class="px-2.5 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-bold flex items-center gap-1 transition">
                     <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
                     <span>ডিজাইন স্টুডিও</span>
@@ -231,8 +240,12 @@
                     <button onclick="resetToHome()" class="flex items-center gap-2 text-left group">
                         <div id="headerLogoSvg" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/15 border border-white/25 text-brand-yellow flex items-center justify-center shrink-0 group-hover:bg-white/25 transition"></div>
                         <div class="leading-tight">
-                            <div class="flex items-center gap-1.5">
+                            <div class="flex items-center gap-1.5 flex-wrap">
                                 <h1 id="headerBrandName" class="text-base sm:text-xl font-bold tracking-tight whitespace-nowrap">এনাম এন্টারপ্রাইজ</h1>
+                                <span id="shopStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-white shadow-sm">
+                                    <span id="shopStatusDot" class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                                    <span id="shopStatusText">দোকান খোলা</span>
+                                </span>
                                 <span onclick="event.stopPropagation(); openStoreSettingsModal();" title="দোকানের তথ্য এডিট করুন" class="edit-only w-6 h-6 rounded-full bg-brand-yellow text-gray-900 items-center justify-center cursor-pointer hover:scale-110 transition shadow">
                                     <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                 </span>
@@ -259,7 +272,12 @@
                     </form>
                 </div>
 
-                <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <!-- Dark / Light Theme Toggle Button -->
+                    <button onclick="toggleDarkLightTheme()" id="themeToggleBtn" title="ডার্ক / লাইট থিম বদলান" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-white/40 bg-white/15 hover:bg-white/25 text-xs sm:text-sm font-bold transition active:scale-95">
+                        <i id="themeToggleIcon" data-lucide="moon" class="w-4 h-4 text-brand-yellow"></i>
+                        <span id="lblThemeToggle" class="hidden sm:inline">ডার্ক</span>
+                    </button>
                     <button onclick="toggleLanguage()" class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg border border-white/40 bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-bold transition active:scale-95">
                         <span id="langBnBtn" class="text-brand-yellow">বাংলা</span>
                         <span class="text-white/50">|</span>
@@ -326,6 +344,15 @@
 
     <!-- MAIN STOREFRONT -->
     <main id="storefrontView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6">
+        <!-- Closed Shop Notice Banner -->
+        <div id="shopClosedNotice" class="hidden mb-4 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold shadow-sm">
+            <div class="flex items-center gap-2">
+                <i data-lucide="store-off" class="w-4 h-4 text-rose-600 shrink-0"></i>
+                <span>দোকান বর্তমানে বন্ধ আছে। আপনি পণ্য দেখতে পারবেন, তবে নতুন অর্ডার সাময়িকভাবে বন্ধ।</span>
+            </div>
+            <button onclick="toggleShopOpenStatus()" class="edit-only px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">এখনই খুলুন</button>
+        </div>
+
         <div class="flex flex-col lg:flex-row gap-4 items-start">
 
             <!-- LEFT MEGA MENU -->
@@ -384,9 +411,13 @@
 
                     <!-- Hero Banner -->
                     <section id="heroBannerSection" class="space-y-4">
-                        <div class="editable-zone glass-surface relative rounded-xl overflow-hidden bg-gradient-to-r from-[#E31837] via-[#e53935] to-[#ff6f00] text-white p-5 sm:p-7 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                            <button onclick="toggleSectionHidden('bannerHidden')" title="ব্যানার লুকান / দেখান" class="edit-only absolute top-3 right-12 z-20 w-8 h-8 rounded-full bg-gray-900/85 text-white items-center justify-center shadow-lg hover:scale-110 transition">
+                        <div id="heroBannerZone" class="editable-zone glass-surface relative rounded-xl overflow-hidden bg-gradient-to-r from-[#E31837] via-[#e53935] to-[#ff6f00] text-white p-5 sm:p-7 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                            <button onclick="toggleSectionHidden('bannerHidden')" title="ব্যানার লুকান / দেখান" class="edit-only absolute top-3 right-28 z-20 w-8 h-8 rounded-full bg-gray-900/85 text-white items-center justify-center shadow-lg hover:scale-110 transition">
                                 <i id="bannerEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="toggleZoneGlass('banner')" id="bannerGlassBtn" title="ব্যানারে গ্লাস লেআউট চালু/বন্ধ" class="edit-only absolute top-3 right-12 z-20 px-2.5 h-8 rounded-full bg-sky-600 text-white text-[11px] font-extrabold items-center justify-center gap-1 shadow-lg hover:scale-105 transition">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                <span>গ্লাস</span>
                             </button>
                             <button onclick="openBannerSettingsModal()" title="ব্যানার ও ছবি এডিট করুন" class="edit-only absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-brand-yellow text-gray-900 items-center justify-center shadow-lg hover:scale-110 transition">
                                 <i data-lucide="pencil" class="w-4 h-4"></i>
@@ -460,6 +491,10 @@
                                     <button onclick="toggleSectionHidden('dealsHidden')" title="সাপ্তাহিক ডিল লুকান / দেখান" class="edit-only w-6 h-6 rounded-full bg-gray-900 text-white items-center justify-center hover:scale-110 transition shadow">
                                         <i id="dealsEyeIcon" data-lucide="eye" class="w-3 h-3"></i>
                                     </button>
+                                    <button onclick="toggleZoneGlass('deals')" id="dealsGlassBtn" title="সাপ্তাহিক ডিলে গ্লাস লেআউট চালু/বন্ধ" class="edit-only px-2 h-6 rounded-full bg-sky-600 text-white text-[10px] font-extrabold items-center justify-center gap-1 hover:scale-105 transition shadow">
+                                        <i data-lucide="sparkles" class="w-3 h-3"></i>
+                                        <span>গ্লাস</span>
+                                    </button>
                                     <button onclick="openDealsSettingsModal()" title="সাপ্তাহিক ডিল এডিট করুন" class="edit-only w-6 h-6 rounded-full bg-brand-red text-white items-center justify-center hover:scale-110 transition shadow">
                                         <i data-lucide="pencil" class="w-3 h-3"></i>
                                     </button>
@@ -502,7 +537,7 @@
         </div>
     </main>
 
-    <!-- DESIGN STUDIO MODAL (A-Z CONTROLS + FLOATING GROCERY MANAGER) -->
+    <!-- DESIGN STUDIO MODAL -->
     <div id="designStudioModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" onclick="closeModal('designStudioModal')">
         <div class="bg-white text-gray-900 rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl my-auto space-y-5" onclick="event.stopPropagation()">
             <div class="flex items-center justify-between border-b border-gray-200 pb-3">
@@ -688,7 +723,7 @@
         </div>
     </div>
 
-    <!-- STORE SETTINGS MODAL (WITH WHATSAPP, IMO & SIM NUMBER) -->
+    <!-- STORE SETTINGS MODAL -->
     <div id="storeSettingsModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" onclick="closeModal('storeSettingsModal')">
         <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl my-auto space-y-4" onclick="event.stopPropagation()">
             <div class="flex items-center justify-between border-b border-gray-100 pb-3">
@@ -708,6 +743,9 @@
                     <div><label class="block text-xs font-bold text-gray-600 mb-1">IMO নম্বর</label><input id="cfgImo" type="text" placeholder="017XXXXXXXX" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm"></div>
                     <div><label class="block text-xs font-bold text-gray-600 mb-1">প্রধান রঙ</label><input id="cfgAccentColor" type="color" class="w-full h-9 rounded-lg border border-gray-300 cursor-pointer"></div>
                 </div>
+                <label class="flex items-center gap-2 text-xs font-bold text-gray-700 pt-1 cursor-pointer">
+                    <input id="cfgShopOpen" type="checkbox" class="rounded"><span>দোকান খোলা রাখুন (অর্ডার গ্রহণ চালু)</span>
+                </label>
                 <div class="flex gap-2 pt-2">
                     <button type="submit" class="flex-1 py-2.5 rounded-xl accent-bg text-white font-bold text-sm">সংরক্ষণ করুন</button>
                     <button type="button" onclick="closeModal('storeSettingsModal')" class="px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-semibold text-sm">বাতিল</button>
@@ -838,9 +876,10 @@
                     <div><label class="block text-xs font-bold text-gray-600 mb-1">দাম (৳) *</label><input id="pePrice" required type="number" min="1" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm"></div>
                     <div><label class="block text-xs font-bold text-gray-600 mb-1">পুরাতন দাম (৳)</label><input id="peOldPrice" type="number" min="0" placeholder="ঐচ্ছিক" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm"></div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
                     <div><label class="block text-xs font-bold text-gray-600 mb-1">স্টক স্ট্যাটাস</label><select id="peStock" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white"><option value="in">স্টকে আছে</option><option value="low">অল্প আছে</option><option value="out">স্টক শেষ</option></select></div>
-                    <label class="flex items-center gap-2 text-xs font-bold text-gray-700 pt-4 cursor-pointer"><input id="peHidden" type="checkbox" class="rounded"><span>ওয়েবসাইটে লুকিয়ে রাখুন</span></label>
+                    <label class="flex items-center gap-2 text-xs font-bold text-gray-700 pt-4 cursor-pointer"><input id="peHidden" type="checkbox" class="rounded"><span>লুকিয়ে রাখুন</span></label>
+                    <label class="flex items-center gap-2 text-xs font-bold text-sky-700 pt-4 cursor-pointer"><input id="peGlass" type="checkbox" class="rounded"><span>গ্লাস লেআউট</span></label>
                 </div>
                 <div class="bg-gray-50 rounded-xl p-3 border border-gray-200 space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -938,6 +977,7 @@
             "nameEn": "Anam Enterprise",
             "taglineBn": "তাজা বাজার ও লাইভ স্টক",
             "taglineEn": "Fresh Grocery & Live Stock",
+            "shopOpen": true,
             "phone": "01700000000",
             "whatsapp": "",
             "imo": "",
@@ -946,6 +986,8 @@
             "accentColor": "#E31837",
             "bannerHidden": true,
             "dealsHidden": true,
+            "bannerGlass": false,
+            "dealsGlass": false,
             "bannerImageUrl": "",
             "bannerBadgeBn": "শীতকালীন অফার",
             "bannerBadgeEn": "Winter Offer",
@@ -993,9 +1035,9 @@
             { "id": "cleaning", "bn": "সাবান ও ক্লিনিং", "en": "Home Cleaning", "icon": "cleaning", "subs": [{ "id": "detergent", "bn": "ডিটারজেন্ট", "en": "Detergent" }] }
           ],
           "products": [
-            { "id": 1798311831406, "category": "dal", "sub": "moshur", "section": "mixed", "nameBn": "দেশি মসুর ডাল (চিকন)", "nameEn": "Local Masoor Dal", "unitBn": "১ কেজি", "unitEn": "1 kg", "price": 160, "oldPrice": null, "stock": "in", "hidden": false, "icon": "dal", "imageUrl": "https://tiimg.tistatic.com/fp/4/007/815/naturally-processed-indian-originated-unpolished-split-masoor-dal-red-lentils-623.jpg", "variants": [] },
-            { "id": 1798311688372, "category": "dal", "sub": "moshur", "section": "mixed", "nameBn": "মোটা মসুর ডাল", "nameEn": "Coarse Masoor Dal", "unitBn": "প্রতি ১ কেজি", "unitEn": "Per 1kg", "price": 90, "oldPrice": null, "stock": "in", "hidden": false, "icon": "dal", "imageUrl": "https://tiimg.tistatic.com/fp/1/007/586/100-percent-good-quality-and-fresh-malka-masoor-dal-color-red-rich-in-vitamins-weight-1kg-188.jpg", "variants": [{ "labelBn": "১ কেজি", "labelEn": "1kg", "price": 90, "stock": "in" }] },
-            { "id": 2, "category": "rice", "sub": "polao", "section": "deals", "nameBn": "চাষী চিনিগুঁড়া চাল ১ কেজি", "nameEn": "Chashi Chinigura Rice 1kg", "unitBn": "১ কেজি প্যাক", "unitEn": "1kg Pack", "price": 230, "oldPrice": null, "stock": "in", "hidden": false, "icon": "rice", "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94ea115075f231ec5762_Chashi-Chinigura-Rice-1kg_1.webp", "variants": [{ "labelBn": "১ কেজি", "labelEn": "1kg", "price": 155, "stock": "in" }] }
+            { "id": 1798311831406, "category": "dal", "sub": "moshur", "section": "mixed", "nameBn": "দেশি মসুর ডাল (চিকন)", "nameEn": "Local Masoor Dal", "unitBn": "১ কেজি", "unitEn": "1 kg", "price": 160, "oldPrice": null, "stock": "in", "hidden": false, "glass": false, "icon": "dal", "imageUrl": "https://tiimg.tistatic.com/fp/4/007/815/naturally-processed-indian-originated-unpolished-split-masoor-dal-red-lentils-623.jpg", "variants": [] },
+            { "id": 1798311688372, "category": "dal", "sub": "moshur", "section": "mixed", "nameBn": "মোটা মসুর ডাল", "nameEn": "Coarse Masoor Dal", "unitBn": "প্রতি ১ কেজি", "unitEn": "Per 1kg", "price": 90, "oldPrice": null, "stock": "in", "hidden": false, "glass": false, "icon": "dal", "imageUrl": "https://tiimg.tistatic.com/fp/1/007/586/100-percent-good-quality-and-fresh-malka-masoor-dal-color-red-rich-in-vitamins-weight-1kg-188.jpg", "variants": [{ "labelBn": "১ কেজি", "labelEn": "1kg", "price": 90, "stock": "in" }] },
+            { "id": 2, "category": "rice", "sub": "polao", "section": "deals", "nameBn": "চাষী চিনিগুঁড়া চাল ১ কেজি", "nameEn": "Chashi Chinigura Rice 1kg", "unitBn": "১ কেজি প্যাক", "unitEn": "1kg Pack", "price": 230, "oldPrice": null, "stock": "in", "hidden": false, "glass": false, "icon": "rice", "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94ea115075f231ec5762_Chashi-Chinigura-Rice-1kg_1.webp", "variants": [{ "labelBn": "১ কেজি", "labelEn": "1kg", "price": 155, "stock": "in" }] }
           ]
         };
 
@@ -1020,6 +1062,105 @@
         function showLocationToast() { showToast(`ডেলিভারি এলাকা: ${storeCfg.locationBn}`); }
         function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
         function cleanPhone(p) { return (p || '').replace(/[^\d]/g, ''); }
+
+        function isShopOpen() { return storeCfg.shopOpen !== false; }
+
+        function renderShopStatusUI() {
+            const open = isShopOpen();
+            const badge = document.getElementById('shopStatusBadge');
+            const text = document.getElementById('shopStatusText');
+            const notice = document.getElementById('shopClosedNotice');
+            const toggleBtn = document.getElementById('shopStatusToggleBtn');
+            const toggleLbl = document.getElementById('lblShopToggle');
+            if (badge && text) {
+                badge.className = open
+                    ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-white shadow-sm'
+                    : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-gray-900 text-rose-300 border border-rose-400/50 shadow-sm';
+                text.textContent = open ? 'দোকান খোলা' : 'দোকান বন্ধ';
+            }
+            if (notice) notice.classList.toggle('hidden', open);
+            if (toggleBtn && toggleLbl) {
+                toggleBtn.className = open
+                    ? 'px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center gap-1 transition'
+                    : 'px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold flex items-center gap-1 transition';
+                toggleLbl.textContent = open ? 'দোকান খোলা' : 'দোকান বন্ধ';
+            }
+            const orderBtn = document.getElementById('placeOrderBtn');
+            if (orderBtn) {
+                orderBtn.textContent = open ? 'অর্ডার নিশ্চিত করুন' : 'দোকান বন্ধ — অর্ডার নেওয়া হচ্ছে না';
+            }
+        }
+
+        function toggleShopOpenStatus() {
+            storeCfg.shopOpen = !isShopOpen();
+            saveState();
+            renderShopStatusUI();
+            updateCartUI();
+            showToast(storeCfg.shopOpen ? 'দোকান খোলা হয়েছে!' : 'দোকান বন্ধ করা হয়েছে!');
+        }
+
+        function toggleDarkLightTheme() {
+            storeCfg.studio = storeCfg.studio || {};
+            storeCfg.studio.darkMode = !storeCfg.studio.darkMode;
+            if (storeCfg.studio.darkMode) {
+                storeCfg.studio.pageBg = '#0B1020';
+                storeCfg.studio.surfaceBg = '#121A2F';
+                storeCfg.studio.textColor = '#F3F4F6';
+                storeCfg.studio.borderColor = '#24304F';
+            } else {
+                storeCfg.studio.pageBg = '#F4F5F7';
+                storeCfg.studio.surfaceBg = '#FFFFFF';
+                storeCfg.studio.textColor = '#1F2937';
+                storeCfg.studio.borderColor = '#E5E7EB';
+            }
+            saveState();
+            applyStudioStyles();
+            renderThemeToggleButton();
+            showToast(storeCfg.studio.darkMode ? 'ডার্ক থিম চালু হয়েছে!' : 'লাইট থিম চালু হয়েছে!');
+        }
+
+        function renderThemeToggleButton() {
+            const isDark = !!storeCfg.studio?.darkMode;
+            const icon = document.getElementById('themeToggleIcon');
+            const lbl = document.getElementById('lblThemeToggle');
+            if (icon) icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            if (lbl) lbl.textContent = isDark ? 'লাইট' : 'ডার্ক';
+            lucide.createIcons();
+        }
+
+        function applyZoneGlassClasses() {
+            const bannerZone = document.getElementById('heroBannerZone');
+            const dealsZone = document.getElementById('dealsSection');
+            if (bannerZone) bannerZone.classList.toggle('zone-glass', !!storeCfg.bannerGlass);
+            if (dealsZone) dealsZone.classList.toggle('zone-glass', !!storeCfg.dealsGlass);
+        }
+
+        function toggleZoneGlass(zoneKey, productId = null) {
+            if (zoneKey === 'banner') {
+                storeCfg.bannerGlass = !storeCfg.bannerGlass;
+                saveState();
+                applyZoneGlassClasses();
+                showToast(storeCfg.bannerGlass ? 'ব্যানারে গ্লাস লেআউট চালু হয়েছে!' : 'ব্যানারের গ্লাস লেআউট বন্ধ হয়েছে।');
+            } else if (zoneKey === 'deals') {
+                storeCfg.dealsGlass = !storeCfg.dealsGlass;
+                saveState();
+                applyZoneGlassClasses();
+                showToast(storeCfg.dealsGlass ? 'সাপ্তাহিক ডিলে গ্লাস লেআউট চালু হয়েছে!' : 'সাপ্তাহিক ডিলের গ্লাস লেআউট বন্ধ হয়েছে।');
+            } else if (zoneKey === 'block' && productId != null) {
+                storeCfg.customBlocks = (storeCfg.customBlocks || []).map(b => b.id === productId ? { ...b, glass: !b.glass } : b);
+                saveState();
+                renderCustomBlocks();
+                showToast('ব্লকের গ্লাস লেআউট আপডেট হয়েছে!');
+            } else if (zoneKey === 'product' && productId != null) {
+                const p = products.find(x => x.id === productId);
+                if (!p) return;
+                p.glass = !p.glass;
+                saveState();
+                renderHomeSections();
+                if (currentFilterContext) reapplyCurrentFilter();
+                showToast(p.glass ? 'কার্ডে গ্লাস লেআউট চালু হয়েছে!' : 'কার্ডের গ্লাস লেআউট বন্ধ হয়েছে।');
+            }
+        }
 
         function loadLocalState() {
             try {
@@ -1131,6 +1272,8 @@
             }
             renderFloatingGrocery(st);
             renderCustomBlocks();
+            applyZoneGlassClasses();
+            renderThemeToggleButton();
         }
 
         function livePreviewStudio() {
@@ -1230,16 +1373,19 @@
             const title = prompt('নতুন ব্যানার/ব্লকের শিরোনাম লিখুন:', 'বিশেষ ফ্ল্যাশ অফার'); if (!title) return;
             const sub = prompt('ছোট বিবরণ লিখুন:', 'আজকের মধ্যেই অর্ডার করুন');
             storeCfg.customBlocks = storeCfg.customBlocks || [];
-            storeCfg.customBlocks.push({ id: Date.now(), title, sub: sub || '' });
+            storeCfg.customBlocks.push({ id: Date.now(), title, sub: sub || '', glass: false });
             saveState(); renderCustomBlocks(); showToast('নতুন ব্লক যোগ হয়েছে!');
         }
         function removeCustomBlock(id) { storeCfg.customBlocks = (storeCfg.customBlocks || []).filter(b => b.id !== id); saveState(); renderCustomBlocks(); showToast('ব্লক মুছে ফেলা হয়েছে।'); }
         function renderCustomBlocks() {
             const box = document.getElementById('customBlocksContainer');
             box.innerHTML = (storeCfg.customBlocks || []).map(b => `
-                <div class="glass-surface relative rounded-xl border border-amber-300 bg-amber-50/90 px-4 py-3 flex items-center justify-between gap-3 shadow-sm">
+                <div class="glass-surface ${b.glass ? 'zone-glass' : ''} relative rounded-xl border border-amber-300 bg-amber-50/90 px-4 py-3 flex items-center justify-between gap-3 shadow-sm">
                     <div><div class="font-extrabold text-sm">${b.title}</div>${b.sub ? `<div class="text-xs opacity-75">${b.sub}</div>` : ''}</div>
-                    <button onclick="removeCustomBlock(${b.id})" class="edit-only px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">মুছুন</button>
+                    <div class="edit-only items-center gap-1.5">
+                        <button onclick="toggleZoneGlass('block', ${b.id})" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs font-bold">গ্লাস</button>
+                        <button onclick="removeCustomBlock(${b.id})" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">মুছুন</button>
+                    </div>
                 </div>
             `).join('');
         }
@@ -1265,7 +1411,7 @@
             const isBn = currentLang === 'bn';
             document.documentElement.lang = currentLang;
             document.body.classList.toggle('lang-en', !isBn);
-            applyStudioStyles(); renderContacts();
+            applyStudioStyles(); renderContacts(); renderShopStatusUI();
             document.getElementById('headerLogoSvg').innerHTML = renderVisual('cart', '', 'w-6 h-6');
             document.getElementById('bannerVisualBox').innerHTML = storeCfg.bannerImageUrl ? `<img src="${storeCfg.bannerImageUrl}" alt="Banner" class="w-full h-full object-cover" onerror="this.style.display='none'">` : renderVisual('cart', '', 'w-12 h-12');
             document.getElementById('quickIcon1').innerHTML = renderVisual('rice', '', 'w-5 h-5');
@@ -1330,11 +1476,14 @@
             const stockBadge = p.stock === 'in' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">স্টকে আছে</span>`
                 : p.stock === 'low' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">অল্প আছে</span>`
                 : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">স্টক শেষ</span>`;
+            const shopOpen = isShopOpen();
+            const canAdd = shopOpen && p.stock !== 'out';
             return `
-                <article draggable="${isEditMode}" ondragstart="handleDragStart(event, ${p.id})" ondragend="handleDragEnd(event)" ondragover="handleDragOver(event)" ondrop="handleDropOnProduct(event, ${p.id})" onclick="openVariantModal(${p.id})" class="product-card glass-surface ${p.hidden ? 'is-hidden-product' : ''} cursor-pointer bg-white rounded-xl border border-gray-200 p-3 flex flex-col justify-between gap-2 relative overflow-hidden">
+                <article draggable="${isEditMode}" ondragstart="handleDragStart(event, ${p.id})" ondragend="handleDragEnd(event)" ondragover="handleDragOver(event)" ondrop="handleDropOnProduct(event, ${p.id})" onclick="openVariantModal(${p.id})" class="product-card glass-surface ${p.glass ? 'zone-glass' : ''} ${p.hidden ? 'is-hidden-product' : ''} cursor-pointer bg-white rounded-xl border border-gray-200 p-3 flex flex-col justify-between gap-2 relative overflow-hidden">
                     <div class="edit-only absolute top-2 right-2 z-20 gap-1" onclick="event.stopPropagation()">
                         <button onclick="moveProduct(${p.id}, -1)" class="w-6 h-6 rounded-full bg-slate-800 text-white text-[10px] font-bold flex items-center justify-center">↑</button>
                         <button onclick="moveProduct(${p.id}, 1)" class="w-6 h-6 rounded-full bg-slate-800 text-white text-[10px] font-bold flex items-center justify-center">↓</button>
+                        <button onclick="toggleZoneGlass('product', ${p.id})" title="কার্ডে গ্লাস লেআউট চালু/বন্ধ" class="px-1.5 h-7 rounded-full ${p.glass ? 'bg-sky-400 text-slate-950' : 'bg-sky-600 text-white'} text-[10px] font-extrabold flex items-center justify-center shadow-md">গ্লাস</button>
                         <button onclick="toggleProductHidden(${p.id})" class="w-7 h-7 rounded-full ${p.hidden ? 'bg-amber-500 text-gray-950' : 'bg-gray-900 text-white'} flex items-center justify-center shadow-md"><i data-lucide="${p.hidden ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i></button>
                         <label class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center cursor-pointer shadow-md"><i data-lucide="camera" class="w-3.5 h-3.5"></i><input type="file" accept="image/*" capture="environment" onchange="quickCardImageUpload(event, ${p.id})" class="hidden"></label>
                         <button onclick="openProductEditor(${p.id})" class="w-7 h-7 rounded-full bg-brand-red text-white flex items-center justify-center shadow-md"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
@@ -1353,8 +1502,8 @@
                             <span class="text-base sm:text-lg font-extrabold accent-text">৳${numFmt(p.price)}</span>
                             ${p.oldPrice ? `<span class="text-xs opacity-50 line-through">৳${numFmt(p.oldPrice)}</span>` : ''}
                         </div>
-                        <button onclick="event.stopPropagation(); addToCart(${p.id})" ${p.stock === 'out' ? 'disabled' : ''} class="w-full py-2 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-1.5 ${p.stock === 'out' ? 'bg-gray-200 text-gray-400' : 'bg-white border-2 accent-border accent-text'}">
-                            <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i><span>${p.stock === 'out' ? 'স্টক শেষ' : 'ব্যাগে যোগ করুন'}</span>
+                        <button onclick="event.stopPropagation(); addToCart(${p.id})" ${!canAdd ? 'disabled' : ''} class="w-full py-2 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-1.5 ${!canAdd ? 'bg-gray-200 text-gray-500' : 'bg-white border-2 accent-border accent-text'}">
+                            <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i><span>${!shopOpen ? 'দোকান বন্ধ' : (p.stock === 'out' ? 'স্টক শেষ' : 'ব্যাগে যোগ করুন')}</span>
                         </button>
                     </div>
                 </article>
@@ -1387,14 +1536,23 @@
         function handleSearchSubmit(e) { e.preventDefault(); handleSearchInput(document.getElementById('desktopSearchInput').value || document.getElementById('mobileSearchInput').value); }
         function resetToHome() { currentFilterContext = null; document.getElementById('activeFilterBar').classList.add('hidden'); document.getElementById('filteredResultsSection').classList.add('hidden'); document.getElementById('homeSectionsContainer').classList.remove('hidden'); }
 
-        function openVariantModal(productId) { const p = products.find(x => x.id === productId); if (!p) return; document.getElementById('vmVisual').innerHTML = renderVisual(p.icon || 'package', p.imageUrl, 'w-7 h-7'); document.getElementById('vmTitle').textContent = p.nameBn; document.getElementById('vmSub').textContent = 'আপনার পছন্দের ধরন বেছে নিন'; const variants = (p.variants && p.variants.length) ? p.variants : [{ labelBn: p.unitBn, price: p.price, stock: p.stock }]; document.getElementById('vmVariantsList').innerHTML = variants.map((v, idx) => `<div class="bg-white rounded-xl border border-gray-200 p-3.5 flex items-center justify-between gap-3"><div><div class="font-bold text-sm">${v.labelBn}</div><div class="text-base font-extrabold accent-text mt-0.5">৳${numFmt(v.price)}</div></div><button onclick="addVariantToCart(${p.id}, ${idx})" class="px-3.5 py-2 rounded-lg text-xs font-extrabold accent-bg text-white">যোগ করুন</button></div>`).join(''); document.getElementById('variantModal').classList.remove('hidden'); }
+        function openVariantModal(productId) {
+            const p = products.find(x => x.id === productId); if (!p) return;
+            const shopOpen = isShopOpen();
+            document.getElementById('vmVisual').innerHTML = renderVisual(p.icon || 'package', p.imageUrl, 'w-7 h-7');
+            document.getElementById('vmTitle').textContent = p.nameBn;
+            document.getElementById('vmSub').textContent = shopOpen ? 'আপনার পছন্দের ধরন বেছে নিন' : 'দোকান বর্তমানে বন্ধ আছে';
+            const variants = (p.variants && p.variants.length) ? p.variants : [{ labelBn: p.unitBn, price: p.price, stock: p.stock }];
+            document.getElementById('vmVariantsList').innerHTML = variants.map((v, idx) => `<div class="bg-white rounded-xl border border-gray-200 p-3.5 flex items-center justify-between gap-3"><div><div class="font-bold text-sm">${v.labelBn}</div><div class="text-base font-extrabold accent-text mt-0.5">৳${numFmt(v.price)}</div></div><button onclick="addVariantToCart(${p.id}, ${idx})" ${!shopOpen ? 'disabled' : ''} class="px-3.5 py-2 rounded-lg text-xs font-extrabold ${shopOpen ? 'accent-bg text-white' : 'bg-gray-200 text-gray-500'}">${shopOpen ? 'যোগ করুন' : 'বন্ধ'}</button></div>`).join('');
+            document.getElementById('variantModal').classList.remove('hidden');
+        }
         function closeVariantModal() { document.getElementById('variantModal').classList.add('hidden'); }
-        function addToCart(productId) { const p = products.find(item => item.id === productId); if (!p || p.stock === 'out') return; const key = `${p.id}_base`, ex = cart.find(c => c.key === key); if (ex) ex.qty += 1; else cart.push({ key, nameBn: p.nameBn, price: p.price, icon: p.icon, imageUrl: p.imageUrl, qty: 1 }); updateCartUI(); showToast('ব্যাগে যোগ করা হয়েছে!'); }
-        function addVariantToCart(productId, vIdx) { const p = products.find(item => item.id === productId); const v = p?.variants?.[vIdx]; if (!v) return; const key = `${p.id}_v_${vIdx}`, ex = cart.find(c => c.key === key); if (ex) ex.qty += 1; else cart.push({ key, nameBn: `${p.nameBn} (${v.labelBn})`, price: v.price, icon: p.icon, imageUrl: p.imageUrl, qty: 1 }); updateCartUI(); showToast('ব্যাগে যোগ করা হয়েছে!'); }
+        function addToCart(productId) { if (!isShopOpen()) { showToast('দোকান বন্ধ আছে!'); return; } const p = products.find(item => item.id === productId); if (!p || p.stock === 'out') return; const key = `${p.id}_base`, ex = cart.find(c => c.key === key); if (ex) ex.qty += 1; else cart.push({ key, nameBn: p.nameBn, price: p.price, icon: p.icon, imageUrl: p.imageUrl, qty: 1 }); updateCartUI(); showToast('ব্যাগে যোগ করা হয়েছে!'); }
+        function addVariantToCart(productId, vIdx) { if (!isShopOpen()) { showToast('দোকান বন্ধ আছে!'); return; } const p = products.find(item => item.id === productId); const v = p?.variants?.[vIdx]; if (!v) return; const key = `${p.id}_v_${vIdx}`, ex = cart.find(c => c.key === key); if (ex) ex.qty += 1; else cart.push({ key, nameBn: `${p.nameBn} (${v.labelBn})`, price: v.price, icon: p.icon, imageUrl: p.imageUrl, qty: 1 }); updateCartUI(); showToast('ব্যাগে যোগ করা হয়েছে!'); }
         function changeCartQty(key, d) { const item = cart.find(c => c.key === key); if (!item) return; item.qty += d; if (item.qty <= 0) cart = cart.filter(c => c.key !== key); updateCartUI(); }
-        function updateCartUI() { const items = cart.reduce((s, c) => s + c.qty, 0), total = cart.reduce((s, c) => s + c.price * c.qty, 0); document.getElementById('floatCartCount').textContent = `${numFmt(items)} আইটেম`; document.getElementById('floatCartTotal').textContent = `৳${numFmt(total)}`; document.getElementById('cartDrawerTotal').textContent = `৳${numFmt(total)}`; document.getElementById('placeOrderBtn').disabled = items === 0; document.getElementById('cartItemsContainer').innerHTML = items === 0 ? `<div class="text-center py-12 text-gray-500">আপনার ব্যাগ খালি!</div>` : cart.map(c => `<div class="bg-white rounded-xl p-3 border border-gray-200 flex items-center gap-3"><div class="w-11 h-11 rounded-lg bg-slate-50 flex items-center justify-center shrink-0 overflow-hidden">${renderVisual(c.icon, c.imageUrl, 'w-6 h-6')}</div><div class="flex-1 min-w-0"><h4 class="text-xs font-bold truncate">${c.nameBn}</h4><p class="text-xs accent-text font-bold">৳${numFmt(c.price)} × ${numFmt(c.qty)}</p></div><div class="flex items-center gap-1.5"><button onclick="changeCartQty('${c.key}', -1)" class="w-7 h-7 rounded-lg bg-gray-100 font-bold">-</button><span class="w-5 text-center text-xs font-bold">${numFmt(c.qty)}</span><button onclick="changeCartQty('${c.key}', 1)" class="w-7 h-7 rounded-lg accent-bg text-white font-bold">+</button></div></div>`).join(''); }
+        function updateCartUI() { const items = cart.reduce((s, c) => s + c.qty, 0), total = cart.reduce((s, c) => s + c.price * c.qty, 0); document.getElementById('floatCartCount').textContent = `${numFmt(items)} আইটেম`; document.getElementById('floatCartTotal').textContent = `৳${numFmt(total)}`; document.getElementById('cartDrawerTotal').textContent = `৳${numFmt(total)}`; document.getElementById('placeOrderBtn').disabled = items === 0 || !isShopOpen(); document.getElementById('cartItemsContainer').innerHTML = items === 0 ? `<div class="text-center py-12 text-gray-500">আপনার ব্যাগ খালি!</div>` : cart.map(c => `<div class="bg-white rounded-xl p-3 border border-gray-200 flex items-center gap-3"><div class="w-11 h-11 rounded-lg bg-slate-50 flex items-center justify-center shrink-0 overflow-hidden">${renderVisual(c.icon, c.imageUrl, 'w-6 h-6')}</div><div class="flex-1 min-w-0"><h4 class="text-xs font-bold truncate">${c.nameBn}</h4><p class="text-xs accent-text font-bold">৳${numFmt(c.price)} × ${numFmt(c.qty)}</p></div><div class="flex items-center gap-1.5"><button onclick="changeCartQty('${c.key}', -1)" class="w-7 h-7 rounded-lg bg-gray-100 font-bold">-</button><span class="w-5 text-center text-xs font-bold">${numFmt(c.qty)}</span><button onclick="changeCartQty('${c.key}', 1)" class="w-7 h-7 rounded-lg accent-bg text-white font-bold">+</button></div></div>`).join(''); }
         function toggleCartDrawer(open) { const o = document.getElementById('cartDrawerOverlay'), p = document.getElementById('cartDrawerPanel'); if (open) { o.classList.remove('hidden'); setTimeout(() => p.classList.remove('translate-x-full'), 10); } else { p.classList.add('translate-x-full'); setTimeout(() => o.classList.add('hidden'), 280); } }
-        function placeOrder() { cart = []; updateCartUI(); toggleCartDrawer(false); showToast('অর্ডার সফলভাবে পাঠানো হয়েছে!'); }
+        function placeOrder() { if (!isShopOpen()) { showToast('দোকান বন্ধ আছে!'); return; } cart = []; updateCartUI(); toggleCartDrawer(false); showToast('অর্ডার সফলভাবে পাঠানো হয়েছে!'); }
 
         function startCountdown() { const tick = () => { let diff = Math.max(0, Math.floor((storeCfg.dealsEndMs - Date.now()) / 1000)); document.getElementById('cdDays').textContent = String(Math.floor(diff / 86400)).padStart(2, '0'); document.getElementById('cdHours').textContent = String(Math.floor((diff % 86400) / 3600)).padStart(2, '0'); document.getElementById('cdMins').textContent = String(Math.floor((diff % 3600) / 60)).padStart(2, '0'); document.getElementById('cdSecs').textContent = String(diff % 60).padStart(2, '0'); }; tick(); setInterval(tick, 1000); }
         function toggleProductHidden(id) { const p = products.find(x => x.id === id); if (!p) return; p.hidden = !p.hidden; saveState(); renderHomeSections(); showToast(p.hidden ? 'পণ্য লুকানো হয়েছে!' : 'পণ্য দেখাচ্ছে!'); }
@@ -1402,8 +1560,8 @@
         function compressImageFile(file, cb) { const r = new FileReader(); r.onload = ev => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'), s = Math.min(1, 640 / img.width); c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); cb(c.toDataURL('image/jpeg', 0.78)); }; img.src = ev.target.result; }; r.readAsDataURL(file); }
         function quickCardImageUpload(e, id) { const f = e.target.files[0]; if (!f) return; compressImageFile(f, url => { const p = products.find(x => x.id === id); if (!p) return; p.imageUrl = url; saveState(); renderHomeSections(); showToast('ছবি আপলোড হয়েছে!'); }); }
 
-        function openStoreSettingsModal() { cfgNameBn.value = storeCfg.nameBn; cfgNameEn.value = storeCfg.nameEn; cfgTagBn.value = storeCfg.taglineBn; cfgTagEn.value = storeCfg.taglineEn; cfgLocationBn.value = storeCfg.locationBn; cfgLocationEn.value = storeCfg.locationEn; cfgPhone.value = storeCfg.phone || ''; cfgWhatsapp.value = storeCfg.whatsapp || ''; cfgImo.value = storeCfg.imo || ''; cfgAccentColor.value = storeCfg.accentColor; document.getElementById('storeSettingsModal').classList.remove('hidden'); }
-        function saveStoreSettings(e) { e.preventDefault(); storeCfg.nameBn = cfgNameBn.value.trim() || storeCfg.nameBn; storeCfg.nameEn = cfgNameEn.value.trim() || storeCfg.nameEn; storeCfg.taglineBn = cfgTagBn.value.trim() || storeCfg.taglineBn; storeCfg.taglineEn = cfgTagEn.value.trim() || storeCfg.taglineEn; storeCfg.locationBn = cfgLocationBn.value.trim() || storeCfg.locationBn; storeCfg.locationEn = cfgLocationEn.value.trim() || storeCfg.locationEn; storeCfg.phone = cfgPhone.value.trim() || storeCfg.phone; storeCfg.whatsapp = cfgWhatsapp.value.trim(); storeCfg.imo = cfgImo.value.trim(); storeCfg.accentColor = cfgAccentColor.value; storeCfg.studio = { ...(storeCfg.studio || {}), accentColor: cfgAccentColor.value }; saveState(); closeModal('storeSettingsModal'); applyLanguage(); showToast('সংরক্ষিত হয়েছে!'); }
+        function openStoreSettingsModal() { cfgNameBn.value = storeCfg.nameBn; cfgNameEn.value = storeCfg.nameEn; cfgTagBn.value = storeCfg.taglineBn; cfgTagEn.value = storeCfg.taglineEn; cfgLocationBn.value = storeCfg.locationBn; cfgLocationEn.value = storeCfg.locationEn; cfgPhone.value = storeCfg.phone || ''; cfgWhatsapp.value = storeCfg.whatsapp || ''; cfgImo.value = storeCfg.imo || ''; cfgAccentColor.value = storeCfg.accentColor; cfgShopOpen.checked = isShopOpen(); document.getElementById('storeSettingsModal').classList.remove('hidden'); }
+        function saveStoreSettings(e) { e.preventDefault(); storeCfg.nameBn = cfgNameBn.value.trim() || storeCfg.nameBn; storeCfg.nameEn = cfgNameEn.value.trim() || storeCfg.nameEn; storeCfg.taglineBn = cfgTagBn.value.trim() || storeCfg.taglineBn; storeCfg.taglineEn = cfgTagEn.value.trim() || storeCfg.taglineEn; storeCfg.locationBn = cfgLocationBn.value.trim() || storeCfg.locationBn; storeCfg.locationEn = cfgLocationEn.value.trim() || storeCfg.locationEn; storeCfg.phone = cfgPhone.value.trim() || storeCfg.phone; storeCfg.whatsapp = cfgWhatsapp.value.trim(); storeCfg.imo = cfgImo.value.trim(); storeCfg.accentColor = cfgAccentColor.value; storeCfg.shopOpen = cfgShopOpen.checked; storeCfg.studio = { ...(storeCfg.studio || {}), accentColor: cfgAccentColor.value }; saveState(); closeModal('storeSettingsModal'); applyLanguage(); showToast('সংরক্ষিত হয়েছে!'); }
         function openBannerSettingsModal() { bnBadgeBn.value = storeCfg.bannerBadgeBn; bnBadgeEn.value = storeCfg.bannerBadgeEn; bnTitleBn.value = storeCfg.bannerBn; bnTitleEn.value = storeCfg.bannerEn; bnSubBn.value = storeCfg.bannerSubBn; bnCouponBn.value = storeCfg.bannerCouponBn; bnCtaBn.value = storeCfg.bannerCtaBn; bnImageUrl.value = storeCfg.bannerImageUrl || ''; bnHiddenCheck.checked = !!storeCfg.bannerHidden; document.getElementById('bannerSettingsModal').classList.remove('hidden'); }
         function handleBannerImageUpload(e) { const f = e.target.files[0]; if (!f) return; compressImageFile(f, url => { bnImageUrl.value = url; showToast('ব্যানারের ছবি লোড হয়েছে!'); }); }
         function clearBannerImage() { bnImageUrl.value = ''; showToast('ব্যানারের ছবি মুছে ফেলা হয়েছে।'); }
@@ -1423,8 +1581,8 @@
 
         function renderTemplateList() { document.getElementById('peTemplateList').innerHTML = PRODUCT_TEMPLATES.map(t => `<button type="button" onclick="applyProductTemplate('${t.key}')" class="p-2 rounded-lg bg-white border border-amber-200 hover:border-brand-red text-left flex items-center gap-2 transition"><span class="w-7 h-7 rounded-md bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">${renderVisual(t.icon, '', 'w-4 h-4')}</span><span class="text-[11px] font-bold leading-tight line-clamp-2">${t.label}</span></button>`).join(''); }
         function applyProductTemplate(key) { const t = PRODUCT_TEMPLATES.find(x => x.key === key); if (!t) return; peNameBn.value = t.nameBn; peNameEn.value = t.nameEn; peUnitBn.value = t.unitBn; peUnitEn.value = t.unitEn; pePrice.value = t.price; peOldPrice.value = t.oldPrice || ''; peStock.value = t.stock; peSection.value = t.section; peCategory.value = t.category; populateSubSelect(t.sub); selectedEditorIcon = t.icon; renderIconPicker(); tempVariantRows = JSON.parse(JSON.stringify(t.variants || [])); renderVariantRows(); }
-        function clearFormToBlank() { peNameBn.value = ''; peNameEn.value = ''; peUnitBn.value = '১ কেজি'; peUnitEn.value = '1 kg'; pePrice.value = ''; peOldPrice.value = ''; peImageUrl.value = ''; tempVariantRows = []; renderVariantRows(); }
-        function openProductEditor(id = null, defaultSection = 'mixed') { const p = id ? products.find(x => x.id === id) : null; peModalTitle.textContent = p ? 'পণ্য ও ভেরিয়েন্ট এডিট করুন' : (defaultSection === 'deals' ? 'সাপ্তাহিক ডিলে পণ্য যোগ করুন' : 'নতুন পণ্য যোগ করুন'); peTemplateBox.classList.toggle('hidden', !!p); if (!p) renderTemplateList(); peId.value = p ? p.id : ''; peDeleteBtn.classList.toggle('hidden', !p); peNameBn.value = p ? p.nameBn : ''; peNameEn.value = p ? p.nameEn : ''; peUnitBn.value = p ? p.unitBn : '১ কেজি'; peUnitEn.value = p ? p.unitEn : '1 kg'; pePrice.value = p ? p.price : ''; peOldPrice.value = p && p.oldPrice ? p.oldPrice : ''; peStock.value = p ? p.stock : 'in'; peHidden.checked = p ? !!p.hidden : false; peSection.value = p ? p.section : defaultSection; peImageUrl.value = p ? (p.imageUrl || '') : ''; selectedEditorIcon = p ? (p.icon || 'package') : 'rice'; peCategory.innerHTML = categoryTree.map(c => `<option value="${c.id}">${c.bn} / ${c.en}</option>`).join(''); peCategory.value = p ? p.category : (categoryTree[0]?.id || 'rice'); populateSubSelect(p ? p.sub : null); renderIconPicker(); tempVariantRows = p && p.variants ? JSON.parse(JSON.stringify(p.variants)) : []; renderVariantRows(); document.getElementById('productEditorModal').classList.remove('hidden'); lucide.createIcons(); }
+        function clearFormToBlank() { peNameBn.value = ''; peNameEn.value = ''; peUnitBn.value = '১ কেজি'; peUnitEn.value = '1 kg'; pePrice.value = ''; peOldPrice.value = ''; peImageUrl.value = ''; peGlass.checked = false; tempVariantRows = []; renderVariantRows(); }
+        function openProductEditor(id = null, defaultSection = 'mixed') { const p = id ? products.find(x => x.id === id) : null; peModalTitle.textContent = p ? 'পণ্য ও ভেরিয়েন্ট এডিট করুন' : (defaultSection === 'deals' ? 'সাপ্তাহিক ডিলে পণ্য যোগ করুন' : 'নতুন পণ্য যোগ করুন'); peTemplateBox.classList.toggle('hidden', !!p); if (!p) renderTemplateList(); peId.value = p ? p.id : ''; peDeleteBtn.classList.toggle('hidden', !p); peNameBn.value = p ? p.nameBn : ''; peNameEn.value = p ? p.nameEn : ''; peUnitBn.value = p ? p.unitBn : '১ কেজি'; peUnitEn.value = p ? p.unitEn : '1 kg'; pePrice.value = p ? p.price : ''; peOldPrice.value = p && p.oldPrice ? p.oldPrice : ''; peStock.value = p ? p.stock : 'in'; peHidden.checked = p ? !!p.hidden : false; peGlass.checked = p ? !!p.glass : false; peSection.value = p ? p.section : defaultSection; peImageUrl.value = p ? (p.imageUrl || '') : ''; selectedEditorIcon = p ? (p.icon || 'package') : 'rice'; peCategory.innerHTML = categoryTree.map(c => `<option value="${c.id}">${c.bn} / ${c.en}</option>`).join(''); peCategory.value = p ? p.category : (categoryTree[0]?.id || 'rice'); populateSubSelect(p ? p.sub : null); renderIconPicker(); tempVariantRows = p && p.variants ? JSON.parse(JSON.stringify(p.variants)) : []; renderVariantRows(); document.getElementById('productEditorModal').classList.remove('hidden'); lucide.createIcons(); }
         function closeProductEditor() { document.getElementById('productEditorModal').classList.add('hidden'); }
         function deleteFromEditor() { const idVal = Number(peId.value); if (!idVal) return; products = products.filter(x => x.id !== idVal); saveState(); closeProductEditor(); applyLanguage(); showToast('মুছে ফেলা হয়েছে!'); }
         function populateSubSelect(selectedSub = null) { const cat = categoryTree.find(c => c.id === peCategory.value); const subs = (cat && cat.subs) ? cat.subs : [{ id: 'all', bn: 'সব', en: 'All' }]; peSub.innerHTML = subs.map(s => `<option value="${s.id}">${s.bn} / ${s.en}</option>`).join(''); if (selectedSub) peSub.value = selectedSub; }
@@ -1432,7 +1590,7 @@
         function handleProductImageUpload(e) { const f = e.target.files[0]; if (!f) return; compressImageFile(f, url => { peImageUrl.value = url; showToast('ছবি লোড হয়েছে!'); }); }
         function addVariantRow() { tempVariantRows.push({ labelBn: '', labelEn: '', price: 0, stock: 'in' }); renderVariantRows(); }
         function renderVariantRows() { peVariantsContainer.innerHTML = tempVariantRows.map((v, i) => `<div class="grid grid-cols-12 gap-1.5 items-center"><input type="text" placeholder="বাংলা ধরন" value="${v.labelBn}" onchange="tempVariantRows[${i}].labelBn=this.value" class="col-span-4 px-2 py-1.5 rounded border bg-white text-xs"><input type="text" placeholder="EN variant" value="${v.labelEn}" onchange="tempVariantRows[${i}].labelEn=this.value" class="col-span-3 px-2 py-1.5 rounded border bg-white text-xs"><input type="number" placeholder="দাম" value="${v.price}" onchange="tempVariantRows[${i}].price=Number(this.value)" class="col-span-2 px-2 py-1.5 rounded border bg-white text-xs"><select onchange="tempVariantRows[${i}].stock=this.value" class="col-span-2 px-1 py-1.5 rounded border bg-white text-xs"><option value="in" ${v.stock === 'in' ? 'selected' : ''}>স্টকে</option><option value="low" ${v.stock === 'low' ? 'selected' : ''}>অল্প</option><option value="out" ${v.stock === 'out' ? 'selected' : ''}>শেষ</option></select><button type="button" onclick="tempVariantRows.splice(${i},1); renderVariantRows();" class="col-span-1 text-rose-600 font-bold text-center">×</button></div>`).join(''); }
-        function saveEditedProduct(e) { e.preventDefault(); const idVal = peId.value, oldP = Number(peOldPrice.value); const payload = { id: idVal ? Number(idVal) : Date.now(), category: peCategory.value, sub: peSub.value, section: peSection.value, nameBn: peNameBn.value.trim(), nameEn: peNameEn.value.trim(), unitBn: peUnitBn.value.trim(), unitEn: peUnitEn.value.trim(), price: Number(pePrice.value), oldPrice: oldP > 0 ? oldP : null, stock: peStock.value, hidden: peHidden.checked, icon: selectedEditorIcon, imageUrl: peImageUrl.value.trim(), variants: tempVariantRows.filter(v => v.labelBn || v.labelEn) }; if (idVal) products = products.map(x => x.id === Number(idVal) ? payload : x); else products.unshift(payload); saveState(); closeProductEditor(); applyLanguage(); showToast('পণ্য সংরক্ষিত হয়েছে!'); }
+        function saveEditedProduct(e) { e.preventDefault(); const idVal = peId.value, oldP = Number(peOldPrice.value); const payload = { id: idVal ? Number(idVal) : Date.now(), category: peCategory.value, sub: peSub.value, section: peSection.value, nameBn: peNameBn.value.trim(), nameEn: peNameEn.value.trim(), unitBn: peUnitBn.value.trim(), unitEn: peUnitEn.value.trim(), price: Number(pePrice.value), oldPrice: oldP > 0 ? oldP : null, stock: peStock.value, hidden: peHidden.checked, glass: peGlass.checked, icon: selectedEditorIcon, imageUrl: peImageUrl.value.trim(), variants: tempVariantRows.filter(v => v.labelBn || v.labelEn) }; if (idVal) products = products.map(x => x.id === Number(idVal) ? payload : x); else products.unshift(payload); saveState(); closeProductEditor(); applyLanguage(); showToast('পণ্য সংরক্ষিত হয়েছে!'); }
 
         window.addEventListener('DOMContentLoaded', () => {
             loadLocalState();
