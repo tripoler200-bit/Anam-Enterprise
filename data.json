@@ -4,6 +4,7 @@
     "nameEn": "Anam Enterprise",
     "taglineBn": "তাজা বাজার ও লাইভ স্টক",
     "taglineEn": "Fresh Grocery & Live Stock",
+    "shopOpen": true,
     "phone": "01700000000",
     "whatsapp": "",
     "imo": "",
@@ -12,6 +13,8 @@
     "accentColor": "#059669",
     "bannerHidden": false,
     "dealsHidden": false,
+    "bannerGlass": true,
+    "dealsGlass": true,
     "bannerImageUrl": "",
     "bannerBadgeBn": "অফার",
     "bannerBadgeEn": "Offer",
@@ -29,16 +32,18 @@
       "theme": "classic",
       "darkMode": false,
       "accentColor": "#059669",
-      "pageBg": "#5ad39a",
-      "surfaceBg": "#e59494",
-      "textColor": "#064e3b",
-      "borderColor": "#a7f3d0",
+      "pageBg": "#2e9669",
+      "surfaceBg": "#ffffff",
+      "textColor": "#1f2937",
+      "borderColor": "#e5e7eb",
+      "fontFamily": "'Hind Siliguri', 'Inter', sans-serif",
       "glassEnabled": false,
       "glassBlur": 18,
       "glassAlpha": 0.36,
-      "boldText": false,
-      "fontWeight": 700,
-      "fontScale": 1,
+      "boldText": true,
+      "unboldText": false,
+      "fontWeight": 900,
+      "fontScale": 1.2,
       "opacity": 1,
       "cardRadius": 16,
       "bgType": "none",
@@ -47,6 +52,8 @@
       "overlayAlpha": 0.7,
       "floatEnabled": true,
       "floatCount": 34,
+      "floatOpacity": 0.96,
+      "floatScale": 1,
       "floatItems": [
         {
           "label": "ড্যানু দুধ",
@@ -302,7 +309,8 @@
       "hidden": false,
       "icon": "dal",
       "imageUrl": "https://tiimg.tistatic.com/fp/4/007/815/naturally-processed-indian-originated-unpolished-split-masoor-dal-red-lentils-623.jpg",
-      "variants": []
+      "variants": [],
+      "glass": true
     },
     {
       "id": 1798311688372,
@@ -326,7 +334,8 @@
           "price": 90,
           "stock": "in"
         }
-      ]
+      ],
+      "glass": true
     },
     {
       "id": 1798311539315,
@@ -343,7 +352,8 @@
       "hidden": false,
       "icon": "oil",
       "imageUrl": "https://static.bonikbarta.com/original_images/edible_oil.jpg",
-      "variants": []
+      "variants": [],
+      "glass": true
     },
     {
       "id": 1798311410500,
@@ -360,7 +370,8 @@
       "hidden": false,
       "icon": "oil",
       "imageUrl": "https://static.bonikbarta.com/original_images/edible_oil.jpg",
-      "variants": []
+      "variants": [],
+      "glass": true
     },
     {
       "id": 1798311058445,
@@ -384,7 +395,8 @@
           "price": 1015,
           "stock": "in"
         }
-      ]
+      ],
+      "glass": true
     },
     {
       "id": 1798310626021,
@@ -438,7 +450,8 @@
           "price": 330,
           "stock": "in"
         }
-      ]
+      ],
+      "glass": true
     },
     {
       "id": 1798309997588,
@@ -455,7 +468,8 @@
       "hidden": false,
       "icon": "rice",
       "imageUrl": "",
-      "variants": []
+      "variants": [],
+      "glass": true
     },
     {
       "id": 1798309821789,
@@ -472,7 +486,8 @@
       "hidden": false,
       "icon": "rice",
       "imageUrl": "",
-      "variants": []
+      "variants": [],
+      "glass": true
     },
     {
       "id": 1798309616502,
@@ -489,7 +504,8 @@
       "hidden": false,
       "icon": "rice",
       "imageUrl": "",
-      "variants": []
+      "variants": [],
+      "glass": true
     },
     {
       "id": 1798309317820,
@@ -513,7 +529,8 @@
           "price": 135,
           "stock": "in"
         }
-      ]
+      ],
+      "glass": true
     },
     {
       "id": 1798309132413,
@@ -537,7 +554,8 @@
           "price": 135,
           "stock": "in"
         }
-      ]
+      ],
+      "glass": true
     },
     {
       "id": 1798309042604,
@@ -561,7 +579,8 @@
           "price": 135,
           "stock": "in"
         }
-      ]
+      ],
+      "glass": true
     },
     {
       "id": 1,
@@ -585,7 +604,8 @@
           "price": 135,
           "stock": "in"
         }
-      ]
+      ],
+      "glass": true
     },
     {
       "id": 2,
@@ -609,7 +629,8 @@
           "price": 155,
           "stock": "in"
         }
-      ]
+      ],
+      "glass": true
     }
   ]
 }
