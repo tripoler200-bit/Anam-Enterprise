@@ -2,10 +2,10 @@
   "cfg": {
     "shopOpen": true,
     "autoSaveGitHub": false,
-    "accent": "#0f6f75",
-    "pageBg": "#3fcfd9",
+    "accent": "#059b69",
+    "pageBg": "#059b69",
     "surfaceBg": "#46b481",
-    "textMain": "#0f172a",
+    "textMain": "#ffffff",
     "glass": true,
     "floating": true,
     "bgImgUrl": "",
@@ -43,7 +43,8 @@
       "stockIn": 12,
       "sold": 2,
       "lowThreshold": 3,
-      "images": []
+      "images": [],
+      "stockOverride": "auto"
     },
     {
       "id": 2,
@@ -56,7 +57,8 @@
       "stockIn": 10,
       "sold": 1,
       "lowThreshold": 3,
-      "images": []
+      "images": [],
+      "stockOverride": "auto"
     },
     {
       "id": 3,
@@ -69,7 +71,8 @@
       "stockIn": 10,
       "sold": 3,
       "lowThreshold": 3,
-      "images": []
+      "images": [],
+      "stockOverride": "auto"
     },
     {
       "id": 4,
@@ -82,7 +85,8 @@
       "stockIn": 15,
       "sold": 4,
       "lowThreshold": 3,
-      "images": []
+      "images": [],
+      "stockOverride": "auto"
     },
     {
       "id": 5,
@@ -95,7 +99,8 @@
       "stockIn": 12,
       "sold": 2,
       "lowThreshold": 3,
-      "images": []
+      "images": [],
+      "stockOverride": "auto"
     },
     {
       "id": 6,
@@ -108,7 +113,8 @@
       "stockIn": 8,
       "sold": 1,
       "lowThreshold": 2,
-      "images": []
+      "images": [],
+      "stockOverride": "auto"
     },
     {
       "id": 7,
@@ -121,7 +127,8 @@
       "stockIn": 8,
       "sold": 2,
       "lowThreshold": 2,
-      "images": []
+      "images": [],
+      "stockOverride": "auto"
     },
     {
       "id": 8,
