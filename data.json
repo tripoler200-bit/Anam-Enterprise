@@ -2,12 +2,12 @@
   "cfg": {
     "shopOpen": true,
     "autoSaveGitHub": false,
-    "accent": "#059b69",
-    "pageBg": "#059b69",
-    "surfaceBg": "#46b481",
-    "textMain": "#ffffff",
-    "glass": true,
-    "floating": true,
+    "accent": "#0f766e",
+    "pageBg": "#eef2f6",
+    "surfaceBg": "#ffffff",
+    "textMain": "#0f172a",
+    "glass": false,
+    "floating": false,
     "bgImgUrl": "",
     "videoUrl": ""
   },
@@ -25,6 +25,7 @@
     "widthPct": 100,
     "heightPx": 120,
     "productIds": [
+      1,
       10,
       41,
       47
@@ -42,8 +43,7 @@
       "stockIn": 12,
       "sold": 2,
       "lowThreshold": 3,
-      "images": [],
-      "stockOverride": "auto"
+      "images": []
     },
     {
       "id": 2,
@@ -56,8 +56,7 @@
       "stockIn": 10,
       "sold": 1,
       "lowThreshold": 3,
-      "images": [],
-      "stockOverride": "auto"
+      "images": []
     },
     {
       "id": 3,
@@ -70,8 +69,7 @@
       "stockIn": 10,
       "sold": 3,
       "lowThreshold": 3,
-      "images": [],
-      "stockOverride": "auto"
+      "images": []
     },
     {
       "id": 4,
@@ -84,8 +82,7 @@
       "stockIn": 15,
       "sold": 4,
       "lowThreshold": 3,
-      "images": [],
-      "stockOverride": "auto"
+      "images": []
     },
     {
       "id": 5,
@@ -98,8 +95,7 @@
       "stockIn": 12,
       "sold": 2,
       "lowThreshold": 3,
-      "images": [],
-      "stockOverride": "auto"
+      "images": []
     },
     {
       "id": 6,
@@ -112,8 +108,7 @@
       "stockIn": 8,
       "sold": 1,
       "lowThreshold": 2,
-      "images": [],
-      "stockOverride": "auto"
+      "images": []
     },
     {
       "id": 7,
@@ -126,8 +121,7 @@
       "stockIn": 8,
       "sold": 2,
       "lowThreshold": 2,
-      "images": [],
-      "stockOverride": "auto"
+      "images": []
     },
     {
       "id": 8,
