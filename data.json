@@ -12,7 +12,7 @@
     "locationEn": "Savar, Dhaka",
     "accentColor": "#059669",
     "bannerHidden": true,
-    "dealsHidden": false,
+    "dealsHidden": true,
     "bannerGlass": true,
     "dealsGlass": true,
     "bannerImageUrl": "",
