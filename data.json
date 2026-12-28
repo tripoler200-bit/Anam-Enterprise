@@ -328,9 +328,118 @@
           "items": []
         }
       ]
+    },
+    {
+      "id": "cat_1798446077670",
+      "bn": "সাবান",
+      "en": "Soap",
+      "icon": "package",
+      "subs": [
+        {
+          "id": "sub_1798446077670",
+          "bn": "সব পণ্য",
+          "en": "All",
+          "items": []
+        }
+      ]
     }
   ],
   "products": [
+    {
+      "id": 1798446777400,
+      "category": "cat_1798446077670",
+      "sub": "sub_1798446077670",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "স্যাভলন সাবান",
+      "nameEn": "Savlon Soap",
+      "unitBn": "১ পিস",
+      "unitEn": "1 pc / 1 Piece",
+      "price": 60,
+      "oldPrice": 60,
+      "stock": "in",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "https://www.arogga.com/_next/image?url=https%3A%2F%2Fcdn2.arogga.com%2FeyJidWNrZXQiOiJhcm9nZ2EiLCJrZXkiOiJQcm9kdWN0LXBfaW1hZ2VzXC8zMzIyNVwvMzMyMjUtUmVmcmVzaGluZy1TaG93ZXJfMTE1Z20tdXZoOWs4LnBuZyIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MTAwMCwiaGVpZ2h0IjoxMDAwLCJmaXQiOiJvdXRzaWRlIn0sIm92ZXJsYXlXaXRoIjp7ImJ1Y2tldCI6ImFyb2dnYSIsImtleSI6Im1pc2NcL3dtLnBuZyIsImFscGhhIjo5MH19fQ%3D%3D&w=1280&q=75",
+      "variants": []
+    },
+    {
+      "id": 1798446705255,
+      "category": "cat_1798446077670",
+      "sub": "sub_1798446077670",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "স্যাভলন সাবান",
+      "nameEn": "Savlon Soap",
+      "unitBn": "১ পিস",
+      "unitEn": "1 pc / 1 Piece",
+      "price": 90,
+      "oldPrice": null,
+      "stock": "in",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "https://www.arogga.com/_next/image?url=https%3A%2F%2Fcdn2.arogga.com%2FeyJidWNrZXQiOiJhcm9nZ2EiLCJrZXkiOiJQcm9kdWN0LXBfaW1hZ2VzXC8yOTY3M1wvMjk2NzMtU2tpbi1Nb2lzdHVyaXppbmctMTE1Z20teHhsdXhxLnBuZyIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MTAwMCwiaGVpZ2h0IjoxMDAwLCJmaXQiOiJvdXRzaWRlIn0sIm92ZXJsYXlXaXRoIjp7ImJ1Y2tldCI6ImFyb2dnYSIsImtleSI6Im1pc2NcL3dtLnBuZyIsImFscGhhIjo5MH19fQ%3D%3D&w=1280&q=75",
+      "variants": []
+    },
+    {
+      "id": 1798446538128,
+      "category": "cat_1798446077670",
+      "sub": "sub_1798446077670",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "মেরিল সাবান",
+      "nameEn": "Meril Soap",
+      "unitBn": "১ পিস",
+      "unitEn": "1 pc / 1 Piece",
+      "price": 95,
+      "oldPrice": 95,
+      "stock": "in",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "https://shop.shajgoj.com/_next/image?url=https%3A%2F%2Fbk.shajgoj.com%2Fstorage%2F2025%2F01%2Fmeril-milk-soap-150-gm-1-min.jpg&w=640&q=75",
+      "variants": []
+    },
+    {
+      "id": 1798446459263,
+      "category": "cat_1798446077670",
+      "sub": "sub_1798446077670",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "মেরিল সাবান",
+      "nameEn": "Meril Soap",
+      "unitBn": "১ পিস",
+      "unitEn": "1 pc / 1 Piece",
+      "price": 65,
+      "oldPrice": 65,
+      "stock": "in",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "https://foodpanda.dhmedia.io/image/darkstores/nv-global-catalog/bd/04ffaa64-9573-4005-87bb-91535f16a269.jpg?height=480",
+      "variants": []
+    },
+    {
+      "id": 1798446374415,
+      "category": "cat_1798446077670",
+      "sub": "sub_1798446077670",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "মেরিল সাবান",
+      "nameEn": "Meril Soap",
+      "unitBn": "১ পিস",
+      "unitEn": "1 pc / 1 Piece",
+      "price": 55,
+      "oldPrice": 55,
+      "stock": "in",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "https://hanifdokan.com/dashboard/assets/product-upload-images/meril-vitamin-c-lemon-lime-soap-75g.jpg",
+      "variants": []
+    },
     {
       "id": 1798380493075,
       "category": "cat_1798379760266",
