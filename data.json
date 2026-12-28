@@ -937,6 +937,7 @@
       "id": 1798311058445,
       "category": "oil",
       "sub": "soybean",
+      "leaf": "",
       "section": "mixed",
       "nameBn": "সয়াবিন তেল",
       "nameEn": "Soybean Oil",
@@ -946,8 +947,9 @@
       "oldPrice": 1010,
       "stock": "in",
       "hidden": false,
+      "glass": true,
       "icon": "oil",
-      "imageUrl": "https://www.arogga.com/_next/image?url=https%3A%2F%2Fcdn2.arogga.com%2FeyJidWNrZXQiOiJhcm9nZ2EiLCJrZXkiOiJQcm9kdWN0LXBfaW1hZ2VzXC83NzAwN1wvNzcwMDctcHVzdGktb2lsLTUtbGl0dGVyLWN0M3BvcC5qcGVnIiwiZWRpdHMiOnsicmVzaXplIjp7IndpZHRoIjoxMDAwLCJoZWlnaHQiOjEwMDAsImZpdCI6Im91dHNpZGUifSwib3ZlcmxheVdpdGgiOnsiYnVja2V0IjoiYXJvZ2dhIiwia2V5IjoibWlzY1wvd20ucG5nIiwiYWxwaGEiOjkwfX19&w=1280&q=75",
+      "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94da115075f231ec4fa1_Fresh-Soyabean-Oil-5L_1.webp",
       "variants": [
         {
           "labelBn": "৫ লিটার",
@@ -955,8 +957,7 @@
           "price": 1015,
           "stock": "in"
         }
-      ],
-      "glass": true
+      ]
     },
     {
       "id": 1798310626021,
