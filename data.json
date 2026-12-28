@@ -50,7 +50,7 @@
       "bgUrl": "",
       "overlayColor": "#000000",
       "overlayAlpha": 0.7,
-      "floatEnabled": false,
+      "floatEnabled": true,
       "floatCount": 34,
       "floatOpacity": 0.96,
       "floatScale": 1,
