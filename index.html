@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+full_html = r'''<!DOCTYPE html>
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
@@ -15,24 +15,11 @@
             --page-bg: #eef2f6;
             --surface-bg: #ffffff;
             --text-main: #0f172a;
-            --sidebar-bg: #ffffff;
-            --sidebar-text: #0f172a;
-            --header-bg: #ffffff;
-            --header-text: #0f172a;
-            --card-bg: #ffffff;
-            --card-text: #0f172a;
-            --border-color: #cbd5e1;
             --offer-bg: #0f766e;
             --offer-text: #ffffff;
             --glass-alpha: 0.80;
             --glass-blur: 14px;
             --card-radius: 16px;
-            --chip-in-bg: rgba(16, 185, 129, 0.22);
-            --chip-in-text: #065f46;
-            --chip-low-bg: rgba(245, 158, 11, 0.24);
-            --chip-low-text: #92400e;
-            --chip-out-bg: rgba(244, 63, 94, 0.22);
-            --chip-out-text: #9f1239;
         }
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body {
@@ -47,97 +34,10 @@
         .accent-border { border-color: var(--accent); }
         .accent-soft-bg { background-color: color-mix(in srgb, var(--accent) 11%, transparent); }
 
-        .surface-card { background-color: var(--card-bg); color: var(--card-text); border-color: var(--border-color); }
-        header { background-color: var(--header-bg); color: var(--header-text); border-color: var(--border-color); }
-        aside .sidebar-box { background-color: var(--sidebar-bg); color: var(--sidebar-text); border-color: var(--border-color); }
-        .modal-box, footer { background-color: var(--surface-bg); color: var(--text-main); border-color: var(--border-color); }
-
-        
-        /* Liquid 3D v4 Glass Theme */
-        .ambient-orbs {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-            overflow: hidden;
-            display: none;
-        }
-        body.glass-on .ambient-orbs { display: block; }
-        .lg-orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(78px);
-            opacity: 0.45;
-            animation: lgFloatOrb 14s ease-in-out infinite alternate;
-        }
-        .lg-orb.o1 { width: 340px; height: 340px; background: #10b981; top: -60px; left: -60px; }
-        .lg-orb.o2 { width: 420px; height: 420px; background: #06b6d4; bottom: -100px; right: -80px; animation-delay: -5s; }
-        .lg-orb.o3 { width: 260px; height: 260px; background: #34d399; top: 45%; left: 55%; animation-delay: -9s; }
-        @keyframes lgFloatOrb {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(45px, -35px) scale(1.12); }
+        .surface-card, header, aside .sidebar-box, .modal-box, footer {
+            background-color: var(--surface-bg);
         }
 
-        body.glass-on .surface-card,
-        body.glass-on header,
-        body.glass-on aside .sidebar-box,
-        body.glass-on .modal-box,
-        body.glass-on footer,
-        body.glass-on #offerBanner {
-            position: relative;
-            background: rgba(255, 255, 255, 0.16) !important;
-            backdrop-filter: blur(22px) saturate(180%) !important;
-            -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
-            border: 1px solid rgba(255, 255, 255, 0.34) !important;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
-            overflow: hidden;
-        }
-        body.glass-on .surface-card::before,
-        body.glass-on header::before,
-        body.glass-on aside .sidebar-box::before,
-        body.glass-on .modal-box::before,
-        body.glass-on footer::before,
-        body.glass-on #offerBanner::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.06) 45%, rgba(255, 255, 255, 0) 70%);
-            pointer-events: none;
-        }
-        body.glass-on .surface-card::after,
-        body.glass-on #offerBanner::after {
-            content: "";
-            position: absolute;
-            width: 240px;
-            height: 240px;
-            left: var(--mx, 50%);
-            top: var(--my, 50%);
-            transform: translate(-50%, -50%);
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.28), transparent 70%);
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.25s ease;
-        }
-        body.glass-on .surface-card:hover::after,
-        body.glass-on #offerBanner:hover::after {
-            opacity: 1;
-        }
-        .status-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 3px 8px;
-            border-radius: 9999px;
-            font-size: 10px;
-            font-weight: 800;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.38);
-        }
-        .status-chip-in { background: var(--chip-in-bg); color: var(--chip-in-text); }
-        .status-chip-low { background: var(--chip-low-bg); color: var(--chip-low-text); }
-        .status-chip-out { background: var(--chip-out-bg); color: var(--chip-out-text); }
-        
         body.glass-on .surface-card,
         body.glass-on header,
         body.glass-on aside .sidebar-box,
@@ -246,11 +146,6 @@
         <video id="bgVideoEl" class="hidden" autoplay muted loop playsinline preload="metadata"></video>
     </div>
     <div id="bgOverlay"></div>
-    <div class="ambient-orbs" aria-hidden="true">
-        <div class="lg-orb o1"></div>
-        <div class="lg-orb o2"></div>
-        <div class="lg-orb o3"></div>
-    </div>
     <div id="floatLayer" class="hidden"></div>
 
     <!-- অ্যাডমিন টপ বার -->
@@ -500,17 +395,6 @@
                     <div><label class="block text-xs font-bold mb-1">পণ্যের নাম (বাংলা) *</label><input id="peNameBn" required class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none bg-white"></div>
                     <div><label class="block text-xs font-bold mb-1">পণ্যের নাম (ইংরেজি)</label><input id="peNameEn" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none bg-white"></div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold mb-1">স্টক অবস্থা কন্ট্রোল (ম্যানুয়াল / অটো)</label>
-                        <select id="peStockOverride" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white outline-none">
-                            <option value="auto">অটো (বাকি সংখ্যার ওপর ভিত্তি করে)</option>
-                            <option value="in">স্টকে আছে (In Stock)</option>
-                            <option value="low">অল্প আছে (Low Stock)</option>
-                            <option value="out">স্টক শেষ (Out of Stock)</option>
-                        </select>
-                    </div>
-                </div>
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     <div><label class="block text-xs font-bold mb-1">ক্যাটাগরি</label><select id="peCategory" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white outline-none"></select></div>
                     <div><label class="block text-xs font-bold mb-1">সাইজ/পরিমাণ</label><input id="peUnit" required class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none bg-white"></div>
@@ -587,16 +471,6 @@
                     <span>লিকুইড গ্লাস ইফেক্ট</span>
                     <input id="cfgGlass" type="checkbox" class="w-4 h-4" onchange="applyDesignFromInputs()">
                 </label>
-                <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                    <label class="flex items-center justify-between font-semibold"><span>হেডার রঙ</span><input id="cfgHeaderBg" type="color" class="w-10 h-8 rounded border" onchange="applyDesignFromInputs()"></label>
-                    <label class="flex items-center justify-between font-semibold"><span>হেডার লেখা</span><input id="cfgHeaderText" type="color" class="w-10 h-8 rounded border" onchange="applyDesignFromInputs()"></label>
-                    <label class="flex items-center justify-between font-semibold"><span>সাইডবার রঙ</span><input id="cfgSidebarBg" type="color" class="w-10 h-8 rounded border" onchange="applyDesignFromInputs()"></label>
-                    <label class="flex items-center justify-between font-semibold"><span>সাইডবার লেখা</span><input id="cfgSidebarText" type="color" class="w-10 h-8 rounded border" onchange="applyDesignFromInputs()"></label>
-                    <label class="flex items-center justify-between font-semibold"><span>কার্ড রঙ</span><input id="cfgCardBg" type="color" class="w-10 h-8 rounded border" onchange="applyDesignFromInputs()"></label>
-                    <label class="flex items-center justify-between font-semibold"><span>কার্ড লেখা</span><input id="cfgCardText" type="color" class="w-10 h-8 rounded border" onchange="applyDesignFromInputs()"></label>
-                    <label class="flex items-center justify-between font-semibold"><span>বর্ডার রঙ</span><input id="cfgBorderColor" type="color" class="w-10 h-8 rounded border" onchange="applyDesignFromInputs()"></label>
-                    <label class="flex items-center justify-between font-semibold"><span>স্টক ব্যাজ (আছে)</span><input id="cfgChipInText" type="color" class="w-10 h-8 rounded border" onchange="applyDesignFromInputs()"></label>
-                </div>
                 <label class="flex items-center justify-between font-bold cursor-pointer">
                     <span>ভাসমান বাজার অ্যানিমেশন</span>
                     <input id="cfgFloat" type="checkbox" class="w-4 h-4" onchange="applyDesignFromInputs()">
@@ -747,18 +621,10 @@
                 pageBg: '#eef2f6',
                 surfaceBg: '#ffffff',
                 textMain: '#0f172a',
-                glass: true,
+                glass: false,
                 floating: false,
                 bgImgUrl: '',
-                videoUrl: '',
-                headerBg: '#ffffff',
-                headerText: '#0f172a',
-                sidebarBg: '#ffffff',
-                sidebarText: '#0f172a',
-                cardBg: '#ffffff',
-                cardText: '#0f172a',
-                borderColor: '#cbd5e1',
-                chipInText: '#065f46'
+                videoUrl: ''
             },
             offer: {
                 enabled: true,
@@ -795,25 +661,11 @@
         function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
         function getRemaining(p) { return Math.max(0, (Number(p.stockIn) || 0) - (Number(p.sold) || 0)); }
         function getStockStatus(p) {
-            if (p.stockOverride && ['in', 'low', 'out'].includes(p.stockOverride)) {
-                return p.stockOverride;
-            }
             const rem = getRemaining(p);
             const thr = Number(p.lowThreshold ?? 3);
             if (rem <= 0) return 'out';
             if (rem <= thr) return 'low';
             return 'in';
-        }
-        function setProductStockOverride(id, mode, ev) {
-            if (ev) ev.stopPropagation();
-            const p = state.products.find(x => x.id === id);
-            if (!p) return;
-            p.stockOverride = mode;
-            saveState(true);
-            renderProducts();
-            if (typeof renderAccountingTable === 'function') renderAccountingTable();
-            const label = mode === 'in' ? 'স্টকে আছে' : mode === 'low' ? 'অল্প আছে' : mode === 'out' ? 'স্টক শেষ' : 'অটো (সংখ্যা অনুযায়ী)';
-            showToast(`"${p.nameBn}" → ${label}`);
         }
 
         function loadState() {
@@ -841,14 +693,6 @@
             root.style.setProperty('--page-bg', state.cfg.pageBg || '#eef2f6');
             root.style.setProperty('--surface-bg', state.cfg.surfaceBg || '#ffffff');
             root.style.setProperty('--text-main', state.cfg.textMain || '#0f172a');
-            root.style.setProperty('--header-bg', state.cfg.headerBg || state.cfg.surfaceBg || '#ffffff');
-            root.style.setProperty('--header-text', state.cfg.headerText || state.cfg.textMain || '#0f172a');
-            root.style.setProperty('--sidebar-bg', state.cfg.sidebarBg || state.cfg.surfaceBg || '#ffffff');
-            root.style.setProperty('--sidebar-text', state.cfg.sidebarText || state.cfg.textMain || '#0f172a');
-            root.style.setProperty('--card-bg', state.cfg.cardBg || state.cfg.surfaceBg || '#ffffff');
-            root.style.setProperty('--card-text', state.cfg.cardText || state.cfg.textMain || '#0f172a');
-            root.style.setProperty('--border-color', state.cfg.borderColor || '#cbd5e1');
-            root.style.setProperty('--chip-in-text', state.cfg.chipInText || '#065f46');
             document.body.classList.toggle('glass-on', !!state.cfg.glass);
 
             // ব্যাকগ্রাউন্ড ছবি
@@ -963,22 +807,13 @@
             document.getElementById('footerRight').textContent = langMode === 'en' ? 'No online ordering; visit the shop directly.' : 'অর্ডার সিস্টেম নেই; সরাসরি দোকানে এসে সংগ্রহ করুন।';
             document.getElementById('adminBtnText').textContent = isAdmin ? (langMode === 'en' ? 'Ledger' : 'হিসাব') : (langMode === 'en' ? 'Admin' : 'অ্যাডমিন');
             applyVisuals();
-            
-        document.addEventListener('pointermove', (e) => {
-            const card = e.target.closest('.product-card');
-            if (!card) return;
-            const r = card.getBoundingClientRect();
-            card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-            card.style.setProperty('--my', (e.clientY - r.top) + 'px');
-        });
-
             lucide.createIcons();
         }
 
         function stockBadgeHtml(status) {
-            if (status === 'in') return `<span class="status-chip status-chip-in">${langMode === 'en' ? 'In Stock' : (langMode === 'bn' ? 'স্টকে আছে' : 'স্টকে আছে · In')}</span>`;
-            if (status === 'low') return `<span class="status-chip status-chip-low">${langMode === 'en' ? 'Low' : (langMode === 'bn' ? 'অল্প আছে' : 'অল্প আছে · Low')}</span>`;
-            return `<span class="status-chip status-chip-out">${langMode === 'en' ? 'Out' : (langMode === 'bn' ? 'স্টক শেষ' : 'স্টক শেষ · Out')}</span>`;
+            if (status === 'in') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">${langMode === 'en' ? 'In Stock' : (langMode === 'bn' ? 'স্টকে আছে' : 'স্টকে আছে · In')}</span>`;
+            if (status === 'low') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">${langMode === 'en' ? 'Low' : (langMode === 'bn' ? 'অল্প আছে' : 'অল্প আছে · Low')}</span>`;
+            return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">${langMode === 'en' ? 'Out' : (langMode === 'bn' ? 'স্টক শেষ' : 'স্টক শেষ · Out')}</span>`;
         }
 
         function toggleVideoMuteMode() {
@@ -1071,12 +906,6 @@
                     <div class="space-y-0.5">
                         <h3 class="font-bold text-xs sm:text-sm leading-snug line-clamp-2">${formatProductTitle(p)}</h3>
                         <p class="text-[11px] opacity-65 truncate">${p.unit}</p>
-                    </div>
-                    <div class="admin-only flex items-center gap-1 pt-1" onclick="event.stopPropagation()">
-                        <button onclick="setProductStockOverride(${p.id}, 'in', event)" class="flex-1 py-1 rounded-md text-[10px] font-bold ${(p.stockOverride||'auto')==='in' ? 'bg-emerald-600 text-white' : 'bg-emerald-500/15 text-emerald-800'}">আছে</button>
-                        <button onclick="setProductStockOverride(${p.id}, 'low', event)" class="flex-1 py-1 rounded-md text-[10px] font-bold ${(p.stockOverride||'auto')==='low' ? 'bg-amber-500 text-white' : 'bg-amber-500/15 text-amber-800'}">অল্প</button>
-                        <button onclick="setProductStockOverride(${p.id}, 'out', event)" class="flex-1 py-1 rounded-md text-[10px] font-bold ${(p.stockOverride||'auto')==='out' ? 'bg-rose-600 text-white' : 'bg-rose-500/15 text-rose-800'}">শেষ</button>
-                        <button onclick="setProductStockOverride(${p.id}, 'auto', event)" title="অটো" class="px-1.5 py-1 rounded-md text-[10px] font-bold ${(p.stockOverride||'auto')==='auto' ? 'bg-slate-800 text-white' : 'bg-slate-500/15 text-slate-700'}">A</button>
                     </div>
                     <div class="pt-1.5 border-t border-slate-200/50 flex items-center justify-between">
                         <span class="text-sm sm:text-base font-bold accent-text">৳${langMode === 'en' ? p.sellPrice : bnNum(p.sellPrice)}</span>
@@ -1275,7 +1104,6 @@
             document.getElementById('peStockIn').value = p ? p.stockIn : 10;
             document.getElementById('peSold').value = p ? p.sold : 0;
             document.getElementById('peLowThreshold').value = p ? (p.lowThreshold ?? 3) : 3;
-            document.getElementById('peStockOverride').value = p ? (p.stockOverride || 'auto') : 'auto';
             buildImgInputs(p ? p.images : []);
             document.getElementById('productEditorModal').classList.remove('hidden');
         }
@@ -1294,7 +1122,6 @@
                 stockIn: Number(document.getElementById('peStockIn').value) || 0,
                 sold: Number(document.getElementById('peSold').value) || 0,
                 lowThreshold: Number(document.getElementById('peLowThreshold').value) || 0,
-                stockOverride: document.getElementById('peStockOverride').value || 'auto',
                 images: imgs
             };
             if (idVal) state.products = state.products.map(x => x.id === obj.id ? obj : x);
@@ -1353,14 +1180,6 @@
             document.getElementById('cfgFloat').checked = !!state.cfg.floating;
             document.getElementById('cfgBgImgUrl').value = state.cfg.bgImgUrl || '';
             document.getElementById('cfgVideoUrl').value = state.cfg.videoUrl || '';
-            if (document.getElementById('cfgHeaderBg')) document.getElementById('cfgHeaderBg').value = state.cfg.headerBg || '#ffffff';
-            if (document.getElementById('cfgHeaderText')) document.getElementById('cfgHeaderText').value = state.cfg.headerText || '#0f172a';
-            if (document.getElementById('cfgSidebarBg')) document.getElementById('cfgSidebarBg').value = state.cfg.sidebarBg || '#ffffff';
-            if (document.getElementById('cfgSidebarText')) document.getElementById('cfgSidebarText').value = state.cfg.sidebarText || '#0f172a';
-            if (document.getElementById('cfgCardBg')) document.getElementById('cfgCardBg').value = state.cfg.cardBg || '#ffffff';
-            if (document.getElementById('cfgCardText')) document.getElementById('cfgCardText').value = state.cfg.cardText || '#0f172a';
-            if (document.getElementById('cfgBorderColor')) document.getElementById('cfgBorderColor').value = state.cfg.borderColor || '#cbd5e1';
-            if (document.getElementById('cfgChipInText')) document.getElementById('cfgChipInText').value = state.cfg.chipInText || '#065f46';
             document.getElementById('designModal').classList.remove('hidden');
         }
         function uploadBgImage(e) {
@@ -1391,4 +1210,99 @@
         function clearBgMedia() {
             state.cfg.bgImgUrl = '';
             state.cfg.videoUrl = '';
-            if (sessionVideoBlobUrl) { URL.revokeObjectURL(sessionVide
+            if (sessionVideoBlobUrl) { URL.revokeObjectURL(sessionVideoBlobUrl); sessionVideoBlobUrl = ''; }
+            document.getElementById('cfgBgImgUrl').value = '';
+            document.getElementById('cfgVideoUrl').value = '';
+            saveState(true); applyVisuals(); showToast('ব্যাকগ্রাউন্ড মিডিয়া মুছে ফেলা হয়েছে');
+        }
+        function applyDesignFromInputs(notify = false) {
+            state.cfg.accent = document.getElementById('cfgAccent').value;
+            state.cfg.pageBg = document.getElementById('cfgPageBg').value;
+            state.cfg.surfaceBg = document.getElementById('cfgSurfaceBg').value;
+            state.cfg.textMain = document.getElementById('cfgTextMain').value;
+            state.cfg.glass = document.getElementById('cfgGlass').checked;
+            state.cfg.floating = document.getElementById('cfgFloat').checked;
+            state.cfg.bgImgUrl = document.getElementById('cfgBgImgUrl').value.trim();
+            state.cfg.videoUrl = document.getElementById('cfgVideoUrl').value.trim();
+            saveState(notify); applyVisuals();
+            if (notify) showToast('ডিজাইন সেভ হয়েছে!');
+        }
+
+        // ব্যাকআপ ও গিটহাব
+        function openBackupModal() { document.getElementById('backupModal').classList.remove('hidden'); }
+        function exportJson() {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+            a.download = 'anam-enterprise-backup.json';
+            a.click();
+        }
+        function importJson(e) {
+            const f = e.target.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = ev => {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (data.products) {
+                        state = { ...state, ...data, cfg: { ...state.cfg, ...(data.cfg || {}) }, offer: { ...state.offer, ...(data.offer || {}) } };
+                        saveState(false); applyLangUI(); renderCategories(); renderProducts(); closeModal('backupModal'); showToast('ব্যাকআপ ইমপোর্ট সফল!');
+                    }
+                } catch { showToast('সঠিক ব্যাকআপ ফাইল নয়!'); }
+            };
+            r.readAsText(f);
+        }
+        function resetDefaults() {
+            if (!confirm('ডিফল্ট তালিকায় ফিরবেন?')) return;
+            localStorage.removeItem(STORAGE_KEY);
+            state.products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+            saveState(false); renderCategories(); renderProducts(); closeModal('backupModal'); showToast('ডিফল্ট লোড হয়েছে');
+        }
+
+        let ghSyncTimer = null;
+        async function pushToGitHub(manual = true) {
+            let token = localStorage.getItem('anam_gh_token');
+            if (!token) {
+                if (!manual) return;
+                token = prompt('আপনার গিটহাব টোকেন দিন:');
+                if (!token) return;
+                localStorage.setItem('anam_gh_token', token.trim());
+            }
+            clearTimeout(ghSyncTimer);
+            ghSyncTimer = setTimeout(async () => {
+                const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_PATH}`;
+                const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' };
+                try {
+                    let sha = null;
+                    const g = await fetch(url, { headers });
+                    if (g.ok) sha = (await g.json()).sha || null;
+                    const bytes = new TextEncoder().encode(JSON.stringify(state, null, 2));
+                    let bin = ''; bytes.forEach(b => { bin += String.fromCharCode(b); });
+                    const p = await fetch(url, {
+                        method: 'PUT',
+                        headers: { ...headers, 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message: 'Auto-sync data.json', content: btoa(bin), sha })
+                    });
+                    showToast(p.ok ? 'গিটহাবে সেভ হয়েছে!' : 'গিটহাবে সেভ হয়নি!');
+                } catch { showToast('গিটহাব সিঙ্কে সমস্যা!'); }
+            }, manual ? 0 : 700);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedLang = localStorage.getItem('anam_lang_mode');
+            if (savedLang && ['both', 'bn', 'en'].includes(savedLang)) langMode = savedLang;
+            loadState();
+            applyLangUI();
+            renderCategories();
+            renderProducts();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>'''
+
+with open('anam-enterprise-final.html', 'w', encoding='utf-8') as f:
+    f.write(full_html)
+
+assert full_html.startswith('<!DOCTYPE html>'), "Must start with DOCTYPE"
+assert full_html.strip().endswith('</html>'), "Must end with </html>"
+print("Clean file written:", len(full_html), "bytes")
+
