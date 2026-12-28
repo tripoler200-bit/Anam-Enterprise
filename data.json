@@ -2,12 +2,12 @@
   "cfg": {
     "shopOpen": true,
     "autoSaveGitHub": false,
-    "accent": "#0f766e",
-    "pageBg": "#eef2f6",
-    "surfaceBg": "#ffffff",
+    "accent": "#059b69",
+    "pageBg": "#059b69",
+    "surfaceBg": "#059b69",
     "textMain": "#0f172a",
-    "glass": false,
-    "floating": false,
+    "glass": true,
+    "floating": true,
     "bgImgUrl": "",
     "videoUrl": ""
   },
@@ -43,7 +43,9 @@
       "stockIn": 12,
       "sold": 2,
       "lowThreshold": 3,
-      "images": []
+      "images": [
+        "https://img.drz.lazcdn.com/static/bd/p/d77814a7818dbc1b5064cc7d413e2836.jpg_720x720q80.jpg_.webp"
+      ]
     },
     {
       "id": 2,
@@ -56,7 +58,9 @@
       "stockIn": 10,
       "sold": 1,
       "lowThreshold": 3,
-      "images": []
+      "images": [
+        "https://pxmshare.colgatepalmolive.com/JPEG_1500/yvpgHTkCSDPBUyrVZlo1U.jpg"
+      ]
     },
     {
       "id": 3,
