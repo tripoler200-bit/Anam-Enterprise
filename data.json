@@ -4,7 +4,6 @@
     "nameEn": "Anam Enterprise",
     "taglineBn": "তাজা বাজার ও লাইভ স্টক",
     "taglineEn": "Fresh Grocery & Live Stock",
-    "shopOpen": false,
     "phone": "01700000000",
     "whatsapp": "",
     "imo": "",
@@ -13,8 +12,6 @@
     "accentColor": "#059669",
     "bannerHidden": false,
     "dealsHidden": false,
-    "bannerGlass": true,
-    "dealsGlass": true,
     "bannerImageUrl": "",
     "bannerBadgeBn": "অফার",
     "bannerBadgeEn": "Offer",
@@ -36,12 +33,10 @@
       "surfaceBg": "#ffffff",
       "textColor": "#1f2937",
       "borderColor": "#e5e7eb",
-      "fontFamily": "'Hind Siliguri', 'Inter', sans-serif",
       "glassEnabled": false,
       "glassBlur": 18,
       "glassAlpha": 0.36,
       "boldText": true,
-      "unboldText": false,
       "fontWeight": 900,
       "fontScale": 1.2,
       "opacity": 1,
@@ -52,8 +47,6 @@
       "overlayAlpha": 0.7,
       "floatEnabled": true,
       "floatCount": 34,
-      "floatOpacity": 0.96,
-      "floatScale": 1,
       "floatItems": [
         {
           "label": "ড্যানু দুধ",
@@ -195,8 +188,15 @@
           "emoji": "🌀",
           "img": ""
         }
-      ]
-    }
+      ],
+      "fontFamily": "'Hind Siliguri', 'Inter', sans-serif",
+      "unboldText": false,
+      "floatOpacity": 0.96,
+      "floatScale": 1
+    },
+    "shopOpen": false,
+    "bannerGlass": true,
+    "dealsGlass": true
   },
   "categoryTree": [
     {
