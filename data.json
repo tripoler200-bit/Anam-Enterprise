@@ -278,7 +278,14 @@
       "bn": "চা, কফি ও পানীয়",
       "en": "Tea & Drinks",
       "icon": "tea",
-      "subs": []
+      "subs": [
+        {
+          "id": "sub_1798448323954",
+          "bn": "সব পণ্য",
+          "en": "All",
+          "items": []
+        }
+      ]
     },
     {
       "id": "cat_1798446077670",
@@ -293,9 +300,42 @@
           "items": []
         }
       ]
+    },
+    {
+      "id": "cat_1798448486116",
+      "bn": "নুডলস এবং ইনস্ট্যান্ট খাবার",
+      "en": "Noodles & Instant Food",
+      "icon": "package",
+      "subs": [
+        {
+          "id": "sub_1798448486116",
+          "bn": "সব পণ্য",
+          "en": "All",
+          "items": []
+        }
+      ]
     }
   ],
   "products": [
+    {
+      "id": 1798448799177,
+      "category": "cat_1798448486116",
+      "sub": "sub_1798448486116",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "ম্যাগি ২-মিনিট নুডলস",
+      "nameEn": "Maggi 2-Minute Noodles",
+      "unitBn": "৮ প্যাকেট",
+      "unitEn": "8 Packets / 8 Packs",
+      "price": 11111,
+      "oldPrice": null,
+      "stock": "in",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "https://onphonic.com/wp-content/uploads/2024/05/54_1.png",
+      "variants": []
+    },
     {
       "id": 1798448005692,
       "category": "cat_1798446077670",
@@ -686,7 +726,7 @@
     {
       "id": 1798378650043,
       "category": "tea_drinks",
-      "sub": "tea",
+      "sub": "sub_1798448323954",
       "leaf": "",
       "section": "mixed",
       "nameBn": "ইস্পাহানি চাপাতা",
@@ -705,7 +745,7 @@
     {
       "id": 1798378509218,
       "category": "tea_drinks",
-      "sub": "tea",
+      "sub": "sub_1798448323954",
       "leaf": "",
       "section": "mixed",
       "nameBn": "তাজা চাপাতা",
