@@ -73,7 +73,9 @@
       "stockIn": 10,
       "sold": 3,
       "lowThreshold": 3,
-      "images": []
+      "images": [
+        "https://cartup.com/_next/image?url=https%3A%2F%2Fimrs.cartup.com%2Fapi%2Fv1%2Fimage-resize%3FimageUrl%3Dhttps%3A%2F%2Fsl-dev-s3.s3.amazonaws.com%2Fproduct%2F57fca5bd-d710-45e5-842e-baee991daa4d.webp%26width%3D160&w=1920&q=75"
+      ]
     },
     {
       "id": 4,
@@ -86,7 +88,9 @@
       "stockIn": 15,
       "sold": 4,
       "lowThreshold": 3,
-      "images": []
+      "images": [
+        "https://sukhibazar.com/wp-content/uploads/2023/08/Pepsodent-200gm.jpg"
+      ]
     },
     {
       "id": 5,
@@ -99,7 +103,9 @@
       "stockIn": 12,
       "sold": 2,
       "lowThreshold": 3,
-      "images": []
+      "images": [
+        "https://medeasy.health/_next/image?url=https%3A%2F%2Fapi.medeasy.health%2Fmedia%2Fmedicines%2Fmedeasy_mediplus_ds.jpg&w=750&q=75"
+      ]
     },
     {
       "id": 6,
@@ -112,7 +118,9 @@
       "stockIn": 8,
       "sold": 1,
       "lowThreshold": 2,
-      "images": []
+      "images": [
+        "https://medeasy.health/_next/image?url=https%3A%2F%2Fapi.medeasy.health%2Fmedia%2Fmedicines%2FIMG-20231029-WA0187.jpg&w=750&q=75"
+      ]
     },
     {
       "id": 7,
@@ -125,7 +133,9 @@
       "stockIn": 8,
       "sold": 2,
       "lowThreshold": 2,
-      "images": []
+      "images": [
+        "https://sukhibazar.com/wp-content/uploads/2023/06/sensodyne-toothpaste.jpg"
+      ]
     },
     {
       "id": 8,
@@ -138,7 +148,9 @@
       "stockIn": 10,
       "sold": 1,
       "lowThreshold": 3,
-      "images": []
+      "images": [
+        "https://adibastore.com/public/uploads/all/5azsEkKTucWLIcjM0VonqMDFSbyTwf2sw7j0FvDk.webp"
+      ]
     },
     {
       "id": 9,
@@ -151,7 +163,9 @@
       "stockIn": 15,
       "sold": 5,
       "lowThreshold": 4,
-      "images": []
+      "images": [
+        "https://squaretoiletries.com/wp-content/uploads/al_opt_content/IMAGE/squaretoiletries.com/wp-content/uploads/2020/09/Magic-Product-Info-Oct-23-480.png.bv.webp"
+      ]
     },
     {
       "id": 10,
@@ -164,7 +178,9 @@
       "stockIn": 24,
       "sold": 6,
       "lowThreshold": 5,
-      "images": []
+      "images": [
+        "https://sukhibazar.com/wp-content/uploads/2023/10/Savlon-Fresh-Soap-125gm.jpg"
+      ]
     },
     {
       "id": 11,
@@ -177,7 +193,9 @@
       "stockIn": 20,
       "sold": 4,
       "lowThreshold": 4,
-      "images": []
+      "images": [
+        "https://m2ce.sindabad.com/pub/media/catalog/product//1/1/11_23_9.jpg"
+      ]
     },
     {
       "id": 12,
@@ -190,7 +208,9 @@
       "stockIn": 20,
       "sold": 5,
       "lowThreshold": 4,
-      "images": []
+      "images": [
+        "https://shop.shajgoj.com/_next/image?url=https%3A%2F%2Fbk.shajgoj.com%2Fstorage%2F2026%2F10%2F24724-5-g9cx.jpg&w=640&q=75"
+      ]
     },
     {
       "id": 13,
