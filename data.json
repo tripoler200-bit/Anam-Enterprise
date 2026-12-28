@@ -318,6 +318,25 @@
   ],
   "products": [
     {
+      "id": 1798465654159,
+      "category": "rice",
+      "sub": "all",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "লাল চাল",
+      "nameEn": "Red rice",
+      "unitBn": "১ কেজি",
+      "unitEn": "1 kg",
+      "price": 60,
+      "oldPrice": 70,
+      "stock": "out",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "",
+      "variants": []
+    },
+    {
       "id": 1798449276061,
       "category": "cat_1798448486116",
       "sub": "sub_1798448486116",
