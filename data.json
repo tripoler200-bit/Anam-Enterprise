@@ -2,7 +2,7 @@
   "cfg": {
     "shopOpen": true,
     "autoSaveGitHub": false,
-    "accent": "#059b69",
+    "accent": "#000000",
     "pageBg": "#059b69",
     "surfaceBg": "#059b69",
     "textMain": "#0f172a",
