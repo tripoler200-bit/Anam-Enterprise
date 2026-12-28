@@ -12,7 +12,7 @@
     "videoUrl": ""
   },
   "offer": {
-    "enabled": true,
+    "enabled": false,
     "badge": "সাপ্তাহিক ছাড় ও অফার বোর্ড",
     "title": "এই সপ্তাহের বিশেষ অফার",
     "desc": "দোকানে সরাসরি এসে পছন্দের পণ্য যাচাই করে নিন।",
@@ -25,7 +25,6 @@
     "widthPct": 100,
     "heightPx": 120,
     "productIds": [
-      1,
       10,
       41,
       47
