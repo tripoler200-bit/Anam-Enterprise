@@ -11,7 +11,7 @@
     "locationBn": "সাভার, ঢাকা",
     "locationEn": "Savar, Dhaka",
     "accentColor": "#059669",
-    "bannerHidden": false,
+    "bannerHidden": true,
     "dealsHidden": false,
     "bannerGlass": true,
     "dealsGlass": true,
@@ -278,56 +278,7 @@
       "bn": "চা, কফি ও পানীয়",
       "en": "Tea & Drinks",
       "icon": "tea",
-      "subs": [
-        {
-          "id": "tea",
-          "bn": "সব",
-          "en": "All",
-          "items": []
-        }
-      ]
-    },
-    {
-      "id": "cleaning",
-      "bn": "সাবান ও ক্লিনিং",
-      "en": "Home Cleaning",
-      "icon": "cleaning",
-      "subs": [
-        {
-          "id": "detergent",
-          "bn": "সব",
-          "en": "All",
-          "items": []
-        }
-      ]
-    },
-    {
-      "id": "cat_1798378832794",
-      "bn": "আটা/ময়দা",
-      "en": "Atta / Flour",
-      "icon": "package",
-      "subs": [
-        {
-          "id": "sub_1798378832794",
-          "bn": "সব",
-          "en": "all",
-          "items": []
-        }
-      ]
-    },
-    {
-      "id": "cat_1798379760266",
-      "bn": "চিনি",
-      "en": "Sugar",
-      "icon": "package",
-      "subs": [
-        {
-          "id": "sub_1798379760266",
-          "bn": "সব",
-          "en": "All",
-          "items": []
-        }
-      ]
+      "subs": []
     },
     {
       "id": "cat_1798446077670",
@@ -345,6 +296,70 @@
     }
   ],
   "products": [
+    {
+      "id": 2,
+      "category": "rice",
+      "sub": "polao",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "চাষী চিনিগুঁড়া চাল ১ কেজি",
+      "nameEn": "Chashi Chinigura Rice 1kg",
+      "unitBn": "১ কেজি প্যাক",
+      "unitEn": "1kg Pack",
+      "price": 230,
+      "oldPrice": null,
+      "stock": "in",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94ea115075f231ec5762_Chashi-Chinigura-Rice-1kg_1.webp",
+      "variants": [
+        {
+          "labelBn": "১ কেজি",
+          "labelEn": "1kg",
+          "price": 155,
+          "stock": "in"
+        }
+      ]
+    },
+    {
+      "id": 1798447049008,
+      "category": "cat_1798446077670",
+      "sub": "sub_1798446077670",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "স্যান্ডালিনা সাবান",
+      "nameEn": "Sandalina Soap",
+      "unitBn": "১ পিস",
+      "unitEn": "1 pc / 1 Piece",
+      "price": 95,
+      "oldPrice": 95,
+      "stock": "in",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "https://gs.painest.com/public/uploads/products/photos/sandalina-sandal-&-moisturiser-soap---125g-paikaree.webp",
+      "variants": []
+    },
+    {
+      "id": 1798446984730,
+      "category": "cat_1798446077670",
+      "sub": "sub_1798446077670",
+      "leaf": "",
+      "section": "mixed",
+      "nameBn": "স্যান্ডালিনা সাবান",
+      "nameEn": "Sandalina Soap",
+      "unitBn": "১ পিস",
+      "unitEn": "1 pc / 1 Piece",
+      "price": 80,
+      "oldPrice": null,
+      "stock": "in",
+      "hidden": false,
+      "glass": true,
+      "icon": "rice",
+      "imageUrl": "https://gs.painest.com/public/uploads/products/photos/sandalina-sandal-&-moisturiser-soap---125g-paikaree.webp",
+      "variants": []
+    },
     {
       "id": 1798446777400,
       "category": "cat_1798446077670",
@@ -942,26 +957,20 @@
       "id": 1798309317820,
       "category": "rice",
       "sub": "polao",
+      "leaf": "",
       "section": "mixed",
       "nameBn": "আকিজ চিনিগুড়া পোলাও চাল",
       "nameEn": "Akij Chinigura Polao Rice",
       "unitBn": "প্রতি ১ কেজি",
       "unitEn": "Per 1kg",
-      "price": 135,
-      "oldPrice": 145,
+      "price": 230,
+      "oldPrice": 230,
       "stock": "in",
       "hidden": false,
+      "glass": true,
       "icon": "rice",
       "imageUrl": "https://kabiremart.com.bd/media/product/1819965286050703.jpg",
-      "variants": [
-        {
-          "labelBn": "১ কেজি",
-          "labelEn": "1 kg",
-          "price": 135,
-          "stock": "in"
-        }
-      ],
-      "glass": true
+      "variants": []
     },
     {
       "id": 1798309132413,
@@ -1033,31 +1042,6 @@
           "labelBn": "১ কেজি",
           "labelEn": "1 kg",
           "price": 135,
-          "stock": "in"
-        }
-      ],
-      "glass": true
-    },
-    {
-      "id": 2,
-      "category": "rice",
-      "sub": "polao",
-      "section": "deals",
-      "nameBn": "চাষী চিনিগুঁড়া চাল ১ কেজি",
-      "nameEn": "Chashi Chinigura Rice 1kg",
-      "unitBn": "১ কেজি প্যাক",
-      "unitEn": "1kg Pack",
-      "price": 230,
-      "oldPrice": null,
-      "stock": "in",
-      "hidden": false,
-      "icon": "rice",
-      "imageUrl": "https://d2t8nl1y0ie1km.cloudfront.net/images/thumbs/65fa94ea115075f231ec5762_Chashi-Chinigura-Rice-1kg_1.webp",
-      "variants": [
-        {
-          "labelBn": "১ কেজি",
-          "labelEn": "1kg",
-          "price": 155,
           "stock": "in"
         }
       ],
