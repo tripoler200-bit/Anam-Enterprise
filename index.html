@@ -719,9 +719,14 @@
 
     bgAudio.addEventListener("error", () => {
       toggleAudioBtn.textContent = "▶ Play";
-      if (bgAudio.getAttribute("src")) {
-        audioStatus.textContent = "অডিও লোড ব্যর্থ—ডাইরেক্ট MP3/OGG লিঙ্ক বা CORS সাপোর্ট চেক করো।";
-      }
+      const errCode = bgAudio.error ? bgAudio.error.code : 0;
+      const reasons = {
+        1: "লোডিং মাঝপথে বন্ধ হয়েছে।",
+        2: "নেটওয়ার্ক বা লিঙ্ক সমস্যা (URL চেক করো)।",
+        3: "অডিও ফাইল ডিকোড করা যাচ্ছে না (MP3 ফরম্যাট চেক করো)।",
+        4: "URL খালি অথবা ব্রাউজার ফরম্যাট সাপোর্ট করছে না।"
+      };
+      audioStatus.textContent = reasons[errCode] || "অডিও প্লে করা যাচ্ছে না।";
     });
 
     bgAudio.addEventListener("ended", () => {
