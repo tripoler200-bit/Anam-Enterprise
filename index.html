@@ -408,7 +408,7 @@
 
   <script id="embeddedStateScript">
     const PIN = "73355";
-    const STORAGE_KEY = "love_sky_config_v5";
+    const STORAGE_KEY = "love_sky_config_v6";
     const defaults = {
       badge: "ENDLESS LOVE SKY",
       title: "For My Heart 💖",
@@ -510,19 +510,25 @@
         `<option value="${i}" ${i === state.currentTrack ? "selected" : ""}>${i + 1}. ${t.title || "Untitled"}</option>`
       ).join("");
 
-      playlistEditor.innerHTML = list.map((t, i) => `
-        <div class="track-row">
-          <input type="text" data-idx="${i}" data-field="title" value="${(t.title || "").replace(/"/g, "&quot;")}" placeholder="গান ${i + 1}" />
-          <input type="url" data-idx="${i}" data-field="url" value="${(t.url && !t.url.startsWith("blob:") ? t.url : "").replace(/"/g, "&quot;")}" placeholder="https://.../song.mp3" />
-          <button type="button" class="btn btn-ghost" data-del="${i}" style="padding:6px 10px;">✕</button>
-        </div>
-      `).join("");
+      playlistEditor.innerHTML = list.map((t, i) => {
+        const isEmbedded = t.url && t.url.startsWith("data:");
+        const displayUrl = (!t.url || t.url.startsWith("blob:")) ? "" : (isEmbedded ? "[Embedded MP3]" : t.url);
+        return `
+          <div class="track-row">
+            <input type="text" data-idx="${i}" data-field="title" value="${(t.title || "").replace(/"/g, "&quot;")}" placeholder="গান ${i + 1}" />
+            <input type="url" data-idx="${i}" data-field="url" value="${displayUrl.replace(/"/g, "&quot;")}" placeholder="https://.../song.mp3" />
+            <button type="button" class="btn btn-ghost" data-del="${i}" style="padding:6px 10px;">✕</button>
+          </div>
+        `;
+      }).join("");
 
       playlistEditor.querySelectorAll("input").forEach(inp => {
         inp.addEventListener("input", (e) => {
           const idx = Number(e.target.dataset.idx);
           const field = e.target.dataset.field;
-          state.playlist[idx][field] = e.target.value.trim();
+          const val = e.target.value.trim();
+          if (field === "url" && val === "[Embedded MP3]") return;
+          state.playlist[idx][field] = val;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           playlistSelect.options[idx].textContent = `${idx + 1}. ${state.playlist[idx].title || "Untitled"}`;
         });
@@ -546,12 +552,12 @@
       playlistSelect.value = String(state.currentTrack);
       const track = list[state.currentTrack];
       const url = (track && track.url ? track.url : "").trim();
-      if (!url) {
+      if (!url || url.startsWith("blob:")) {
         bgAudio.pause();
         bgAudio.removeAttribute("src");
         bgAudio.load();
         toggleAudioBtn.textContent = "▶ Play";
-        audioStatus.textContent = "এই গানের URL নেই। Admin Panel থেকে MP3 URL দাও বা Upload MP3 করো।";
+        audioStatus.textContent = "এই গানের স্থায়ী URL নেই। Upload MP3 করো বা .mp3 লিঙ্ক বসাও।";
         return;
       }
       bgAudio.src = url;
@@ -565,7 +571,7 @@
           audioStatus.textContent = `বাজছে: ${track.title || "Song"}`;
         }).catch(() => {
           toggleAudioBtn.textContent = "▶ Play";
-          audioStatus.textContent = "ব্রাউজার প্লে আটকেছে—আবার Play চাপো বা লিঙ্ক চেক করো।";
+          audioStatus.textContent = "আবার Play চাপো বা লিঙ্ক চেক করো।";
         });
       }
     }
@@ -671,10 +677,22 @@
     document.getElementById("audioFileInput").addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const url = URL.createObjectURL(file);
-      state.playlist[state.currentTrack] = { title: file.name.replace(/\.[^.]+$/, ""), url };
-      syncUI();
-      loadTrack(state.currentTrack, true);
+      const title = file.name.replace(/\.[^.]+$/, "");
+      if (file.size > 3.5 * 1024 * 1024) {
+        state.playlist[state.currentTrack] = { title, url: URL.createObjectURL(file) };
+        syncUI();
+        loadTrack(state.currentTrack, true);
+        audioStatus.textContent = "ফাইল বড় (3.5MB+): শুধু এই ট্যাবে বাজবে। GitHub-এ রাখতে repo-তে MP3 আপলোড করে URL দাও।";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.playlist[state.currentTrack] = { title, url: String(reader.result || "") };
+        syncUI();
+        loadTrack(state.currentTrack, true);
+        audioStatus.textContent = `এম্বেড হয়েছে: ${title} (এবার Push to GitHub চাপো)`;
+      };
+      reader.readAsDataURL(file);
     });
 
     playlistSelect.addEventListener("change", (e) => loadTrack(Number(e.target.value), true));
@@ -696,7 +714,7 @@
           loadTrack(firstIdx, true);
           return;
         }
-        audioStatus.textContent = "কোনো গানের URL দেওয়া নেই। Admin Panel → মিউজিক প্লেলিস্টে MP3 লিঙ্ক বসাও বা Upload MP3 করো।";
+        audioStatus.textContent = "কোনো গান নেই। Upload MP3 করো বা .mp3 লিঙ্ক বসাও।";
         return;
       }
       if (!bgAudio.src || bgAudio.src !== currentUrl) {
@@ -708,7 +726,7 @@
           toggleAudioBtn.textContent = "⏸ Pause";
           audioStatus.textContent = `বাজছে: ${state.playlist[state.currentTrack].title || "Song"}`;
         }).catch(() => {
-          audioStatus.textContent = "অডিও প্লে করা যাচ্ছে না—MP3 লিঙ্ক ঠিক আছে কি না দেখো।";
+          audioStatus.textContent = "অডিও প্লে করা যাচ্ছে না।";
         });
       } else {
         bgAudio.pause();
@@ -722,9 +740,9 @@
       const errCode = bgAudio.error ? bgAudio.error.code : 0;
       const reasons = {
         1: "লোডিং মাঝপথে বন্ধ হয়েছে।",
-        2: "নেটওয়ার্ক বা লিঙ্ক সমস্যা (URL চেক করো)।",
-        3: "অডিও ফাইল ডিকোড করা যাচ্ছে না (MP3 ফরম্যাট চেক করো)।",
-        4: "URL খালি অথবা ব্রাউজার ফরম্যাট সাপোর্ট করছে না।"
+        2: "নেটওয়ার্ক বা লিঙ্ক সমস্যা।",
+        3: "অডিও ডিকোড করা যাচ্ছে না।",
+        4: "URL খালি বা ফরম্যাট সাপোর্ট করছে না।"
       };
       audioStatus.textContent = reasons[errCode] || "অডিও প্লে করা যাচ্ছে না।";
     });
