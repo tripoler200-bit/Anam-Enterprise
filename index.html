@@ -1,985 +1,1572 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>For My Love</title>
-  <style>
-    :root {
-      --accent: #ff4b7d;
-      --accent-2: #ffb347;
-      --bg-tint: #240713;
-      --card-bg: rgba(34, 8, 18, 0.76);
-      --text-color: #fff0f6;
-      --text-opacity: 1;
-      --aura-glow: 0 0 45px rgba(255, 75, 125, 0.38);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      color: var(--text-color);
-      background: radial-gradient(circle at top, var(--bg-tint), #0d0207 78%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      overflow-x: hidden;
-      position: relative;
-    }
-    .bg-media-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .bg-media-layer img,
-    .bg-media-layer video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: none;
-      opacity: 0.45;
-    }
-    .bg-media-layer.has-image img { display: block; }
-    .bg-media-layer.has-video video { display: block; }
-    .bg-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background: radial-gradient(circle at top, color-mix(in srgb, var(--bg-tint) 75%, transparent), rgba(10, 2, 6, 0.85));
-    }
-    #skyCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 2;
-      pointer-events: none;
-    }
-    .card {
-      position: relative;
-      z-index: 4;
-      width: 100%;
-      max-width: 560px;
-      background: var(--card-bg);
-      backdrop-filter: blur(12px);
-      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-      border-radius: 24px;
-      padding: 28px 22px;
-      box-shadow: var(--aura-glow);
-      text-align: center;
-      opacity: var(--text-opacity);
-    }
-    .badge {
-      display: inline-block;
-      padding: 5px 14px;
-      border-radius: 999px;
-      background: color-mix(in srgb, var(--accent) 22%, transparent);
-      border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
-      font-size: 0.78rem;
-      letter-spacing: 0.08em;
-      margin-bottom: 12px;
-    }
-    h1 { font-size: clamp(1.8rem, 5vw, 2.5rem); margin-bottom: 8px; }
-    .subtitle { font-size: 0.98rem; line-height: 1.55; margin-bottom: 18px; opacity: 0.92; }
-    .love-quiz-box {
-      margin: 14px auto 18px;
-      padding: 18px 14px;
-      border-radius: 18px;
-      background: color-mix(in srgb, var(--accent) 14%, transparent);
-      border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
-    }
-    .love-quiz-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; }
-    .love-quiz-sub { font-size: 0.9rem; min-height: 22px; margin-bottom: 14px; opacity: 0.9; }
-    .quiz-btn-row { display: flex; justify-content: center; align-items: center; gap: 12px; min-height: 48px; }
-    .btn {
-      border: none;
-      border-radius: 999px;
-      padding: 11px 20px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.95rem;
-      transition: transform 0.2s ease, opacity 0.2s ease;
-    }
-    .btn-yes {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #1e050e;
-      box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 45%, transparent);
-    }
-    .btn-no {
-      background: rgba(58, 16, 33, 0.92);
-      color: var(--text-color);
-      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-      z-index: 50;
-    }
-    .btn-gift {
-      display: none;
-      width: 100%;
-      margin-top: 8px;
-      background: linear-gradient(135deg, var(--accent-2), var(--accent));
-      color: #210610;
-      box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 45%, transparent);
-    }
-    .controls-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 14px; }
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.1);
-      color: var(--text-color);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 9px 14px;
-      font-size: 0.86rem;
-    }
-    .audio-box {
-      margin-top: 16px;
-      padding: 12px 14px;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 0.85rem;
-    }
-    .audio-top, .audio-bottom {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .audio-box select {
-      flex: 1 1 190px;
-      max-width: 280px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(25, 6, 14, 0.92);
-      color: #fff;
-      font-size: 0.85rem;
-    }
-    .audio-msg {
-      font-size: 0.8rem;
-      color: #ffd166;
-      min-height: 18px;
-    }
-    .gift-modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(10, 2, 6, 0.88);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-    .gift-modal.open { display: flex; }
-    .gift-box {
-      width: 100%;
-      max-width: 540px;
-      max-height: 84vh;
-      display: flex;
-      flex-direction: column;
-      background: #220712;
-      border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
-      border-radius: 22px;
-      padding: 22px 20px;
-      text-align: center;
-      color: var(--text-color);
-    }
-    .gift-scroll {
-      margin: 14px 0 16px;
-      padding-right: 6px;
-      overflow-y: auto;
-      max-height: 58vh;
-      line-height: 1.85;
-      white-space: pre-line;
-      text-align: left;
-      overflow-wrap: anywhere;
-      word-break: break-word;
-      font-size: 0.98rem;
-    }
-    .admin-lock {
-      position: fixed;
-      right: 16px;
-      bottom: 16px;
-      z-index: 120;
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(30, 8, 18, 0.92);
-      color: #fff;
-      cursor: pointer;
-    }
-    .admin-panel {
-      position: fixed;
-      right: 16px;
-      bottom: 72px;
-      z-index: 120;
-      width: min(390px, calc(100vw - 32px));
-      max-height: 78vh;
-      overflow-y: auto;
-      background: #1b0610;
-      border: 1px solid rgba(255, 170, 205, 0.35);
-      border-radius: 18px;
-      padding: 16px;
-      display: none;
-      text-align: left;
-      color: #fff0f6;
-    }
-    .admin-panel.open { display: block; }
-    .admin-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .admin-section { border-top: 1px solid rgba(255,255,255,0.12); margin-top: 12px; padding-top: 10px; }
-    .admin-panel label { display: block; font-size: 0.8rem; margin-top: 8px; color: #ffd4e5; }
-    .admin-panel input[type="text"],
-    .admin-panel input[type="url"],
-    .admin-panel input[type="password"],
-    .admin-panel textarea {
-      width: 100%;
-      margin-top: 4px;
-      padding: 7px 10px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(255,255,255,0.08);
-      color: #fff;
-      font-size: 0.85rem;
-    }
-    .admin-panel textarea { min-height: 82px; resize: vertical; }
-    .color-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
-    .color-grid input[type="color"] { width: 100%; height: 34px; border: none; border-radius: 8px; background: transparent; cursor: pointer; }
-    .admin-panel input[type="range"] { width: 100%; margin-top: 4px; }
-    .track-row { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 6px; margin-top: 6px; }
-    .track-row input { margin-top: 0 !important; }
-    .status-note { font-size: 0.8rem; margin-top: 8px; color: #ffd166; min-height: 18px; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>এনাম এন্টারপ্রাইজ | লাইভ স্টক, বাজার লিস্ট চেকার ও হিসাব</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Tesseract.js for client-side OCR (image to text for shopping list checker) -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            red: '#E31837',
+                            darkred: '#b8112b',
+                            yellow: '#FFD200',
+                            yellowhover: '#f0c400',
+                            bg: '#F4F5F7'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --accent-color: #E31837;
+            --accent-dark: #b8112b;
+            --page-bg: #F4F5F7;
+            --surface-bg: #FFFFFF;
+            --text-main: #1F2937;
+            --border-color: #E5E7EB;
+            --font-weight: 700;
+            --font-scale: 1;
+            --ui-opacity: 1;
+            --glass-blur: 18px;
+            --glass-alpha: 0.36;
+            --glass-tint: 255, 255, 255;
+            --glass-border-alpha: 0.45;
+            --card-radius: 16px;
+            --offer-bg: #E31837;
+            --offer-text: #FFFFFF;
+            --offer-height: auto;
+            --offer-width: 100%;
+            --deals-bg: #FFF5F5;
+            --deals-text: #1F2937;
+            --deals-height: auto;
+            --overlay-color: #000000;
+            --overlay-opacity: 0.45;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: clip;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Hind Siliguri', 'Inter', sans-serif;
+            background-color: var(--page-bg);
+            color: var(--text-main);
+            font-size: calc(16px * var(--font-scale));
+            opacity: var(--ui-opacity);
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        /* Mobile preview wrapper when forced */
+        body.preview-mobile #appShell {
+            max-width: 430px;
+            margin: 0 auto;
+            box-shadow: 0 0 40px rgba(0,0,0,0.35);
+            border-left: 1px solid rgba(255,255,255,0.2);
+            border-right: 1px solid rgba(255,255,255,0.2);
+            min-height: 100vh;
+        }
+        body.preview-mobile #desktopSidebar,
+        body.preview-mobile #desktopSearchWrap { display: none !important; }
+        body.preview-mobile #mobileSearchWrap { display: block !important; }
+        body.preview-mobile #productGrid,
+        body.preview-mobile #gridDeals { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+
+        .accent-bg { background-color: var(--accent-color); }
+        .accent-bg-dark { background-color: var(--accent-dark); }
+        .accent-text { color: var(--accent-color); }
+        .accent-border { border-color: var(--accent-color); }
+        .accent-soft-bg { background-color: color-mix(in srgb, var(--accent-color) 12%, transparent); }
+
+        /* Liquid Glass */
+        body.glass-enabled { background-color: transparent !important; }
+        body.glass-enabled .glass-surface,
+        body.glass-enabled .product-card,
+        body.glass-enabled header nav,
+        body.glass-enabled aside > div,
+        body.glass-enabled #activeFilterBar,
+        body.glass-enabled .modal-card,
+        body.glass-enabled .stock-filter-bar {
+            background-color: rgba(var(--glass-tint), var(--glass-alpha)) !important;
+            backdrop-filter: blur(var(--glass-blur)) saturate(175%) !important;
+            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(175%) !important;
+            border-color: rgba(255, 255, 255, var(--glass-border-alpha)) !important;
+        }
+        body.glass-enabled #headerTopBar {
+            background-color: color-mix(in srgb, var(--accent-color) 76%, transparent) !important;
+            backdrop-filter: blur(var(--glass-blur)) saturate(160%) !important;
+            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) !important;
+        }
+
+        /* Dark Mode */
+        body.theme-dark {
+            --page-bg: #0B1020;
+            --surface-bg: #121A2F;
+            --text-main: #F3F4F6;
+            --border-color: #24304F;
+            --glass-tint: 18, 26, 47;
+        }
+        body.theme-dark .surface-card,
+        body.theme-dark aside > div,
+        body.theme-dark header nav,
+        body.theme-dark .stock-filter-bar {
+            background-color: var(--surface-bg) !important;
+            color: var(--text-main);
+            border-color: var(--border-color) !important;
+        }
+        body.theme-dark .modal-card {
+            background-color: #121A2F !important;
+            color: #F3F4F6 !important;
+            border-color: #24304F !important;
+        }
+        body.theme-dark input, body.theme-dark select, body.theme-dark textarea {
+            background-color: #0B1020;
+            color: #F3F4F6;
+            border-color: #2E3B5E;
+        }
+
+        /* Bold text mode */
+        body.studio-bold-text h1,
+        body.studio-bold-text h2,
+        body.studio-bold-text h3,
+        body.studio-bold-text button,
+        body.studio-bold-text .card-title {
+            font-weight: var(--font-weight) !important;
+        }
+
+        /* 3D / 2D View */
+        .product-card {
+            border-radius: var(--card-radius);
+            border-color: var(--border-color);
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+            will-change: transform;
+        }
+        body.view-3d .product-card {
+            box-shadow: 0 10px 20px -8px rgba(0,0,0,0.18), 0 3px 0 rgba(0,0,0,0.06);
+            transform: perspective(900px) translateZ(0);
+        }
+        body.view-3d .product-card:hover {
+            transform: perspective(900px) translateY(-5px) rotateX(2.5deg) rotateY(-2deg);
+            box-shadow: 0 20px 32px -10px rgba(0,0,0,0.28), 0 6px 0 rgba(0,0,0,0.07);
+        }
+        body.view-2d .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px -6px rgba(0,0,0,0.12);
+        }
+
+        .drag-over-card { outline: 2px dashed var(--accent-color) !important; outline-offset: 2px; }
+        .drag-over-cat { background-color: color-mix(in srgb, var(--accent-color) 18%, transparent) !important; outline: 2px solid var(--accent-color); }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Edit mode visibility */
+        .edit-only { display: none !important; }
+        body.edit-mode-active .edit-only { display: inline-flex !important; }
+        .edit-only-block { display: none !important; }
+        body.edit-mode-active .edit-only-block { display: block !important; }
+        body:not(.edit-mode-active) .product-card.is-hidden-product { display: none !important; }
+        body.edit-mode-active .product-card.is-hidden-product { opacity: 0.55; border-style: dashed; }
+
+        /* Background layers */
+        #bgMediaLayer { position: fixed; inset: 0; z-index: -3; pointer-events: none; overflow: hidden; }
+        #groceryFloatBg { position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; }
+        #bgMediaOverlay { position: fixed; inset: 0; z-index: -1; pointer-events: none; background-color: var(--overlay-color); opacity: var(--overlay-opacity); }
+
+        .float-item {
+            position: absolute;
+            bottom: -100px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(15, 23, 42, 0.12);
+            backdrop-filter: blur(4px);
+            color: #111827;
+            font-weight: 700;
+            font-size: 12px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+            animation: riseUp linear infinite;
+            opacity: 0;
+            white-space: nowrap;
+            will-change: transform, opacity;
+        }
+        body.theme-dark .float-item {
+            color: #F9FAFB;
+            background: rgba(18, 26, 47, 0.68);
+            border-color: rgba(255, 255, 255, 0.22);
+        }
+        .float-item img { width: 20px; height: 20px; object-fit: cover; border-radius: 999px; }
+        @keyframes riseUp {
+            0% { transform: translate3d(0, 0, 0) rotate(-3deg); opacity: 0; }
+            12% { opacity: 0.88; }
+            86% { opacity: 0.88; }
+            100% { transform: translate3d(26px, -125vh, 0) rotate(4deg); opacity: 0; }
+        }
+
+        #offerBanner {
+            background: var(--offer-bg);
+            color: var(--offer-text);
+            border-radius: 18px;
+            width: var(--offer-width);
+            min-height: var(--offer-height);
+            background-size: cover;
+            background-position: center;
+        }
+        #dealsSection {
+            background: var(--deals-bg);
+            color: var(--deals-text);
+            border-radius: 18px;
+            min-height: var(--deals-height);
+            background-size: cover;
+            background-position: center;
+        }
+    </style>
 </head>
-<body>
-  <div id="bgLayer" class="bg-media-layer">
-    <img id="bgImage" alt="Background" />
-    <video id="bgVideo" autoplay loop muted playsinline></video>
-  </div>
-  <div class="bg-overlay"></div>
-  <canvas id="skyCanvas"></canvas>
+<body class="view-3d studio-bold-text">
 
-  <main class="card">
-    <div id="heroBadge" class="badge">ENDLESS LOVE SKY</div>
-    <h1 id="heroTitle">For My Heart 💖</h1>
-    <p class="subtitle" id="heroSub">
-      I love you, I miss you — প্রতিটি ভাসমান তারায় তোমার জন্য আমার ভালোবাসা লুকানো আছে।
-    </p>
+    <!-- BACKGROUND LAYERS -->
+    <div id="bgMediaLayer" class="hidden"></div>
+    <div id="groceryFloatBg" class="hidden"></div>
+    <div id="bgMediaOverlay" class="hidden"></div>
 
-    <div id="loveQuizBox" class="love-quiz-box">
-      <div id="quizTitleText" class="love-quiz-title">তুমি কি আমাকে ভালোবাসো? 🥺❤️</div>
-      <div id="loveQuizSub" class="love-quiz-sub">সত্যি করে বলো কিন্তু! 🥰</div>
-      <div class="quiz-btn-row">
-        <button id="btnYesLove" class="btn btn-yes" type="button">হ্যাঁ, অনেক! ❤️</button>
-        <button id="btnNoLove" class="btn btn-no" type="button">না 😜</button>
-      </div>
+    <div id="appShell" class="flex flex-col min-h-screen w-full">
+
+        <!-- EDIT MODE TOP BAR -->
+        <div id="editModeTopBar" class="edit-only-block sticky top-0 z-50 bg-gray-950 text-white border-b-2 border-brand-yellow shadow-lg">
+            <div class="max-w-7xl mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 font-bold">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="text-brand-yellow">অ্যাডমিন ও হিসাব মোড চালু</span>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <button onclick="openAccountingModal()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 font-bold flex items-center gap-1"><i data-lucide="calculator" class="w-3.5 h-3.5"></i>হিসাব ও স্টক</button>
+                    <button onclick="openProductEditor()" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 font-bold flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i>নতুন পণ্য</button>
+                    <button onclick="openOfferModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-gray-950 font-bold flex items-center gap-1"><i data-lucide="tag" class="w-3.5 h-3.5"></i>অফার ও ডিল বোর্ড</button>
+                    <button onclick="openDesignStudioModal()" class="px-2.5 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-700 font-bold flex items-center gap-1"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i>ডিজাইন স্টুডিও (A–Z)</button>
+                    <button onclick="openRestockModal()" class="px-2.5 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 font-bold flex items-center gap-1"><i data-lucide="bell" class="w-3.5 h-3.5"></i>রিস্টক দাবি (<span id="restockTotalCount">0</span>)</button>
+                    <button onclick="toggleAutoSaveGitHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold flex items-center gap-1"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span id="autoSaveText">অটো-সেভ: বন্ধ</span></button>
+                    <button onclick="pushToGitHub(true)" class="px-2.5 py-1.5 rounded-lg bg-cyan-700 hover:bg-cyan-600 font-bold flex items-center gap-1"><i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>GitHub সেভ</button>
+                    <button onclick="openCategoryManagerModal()" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 font-bold">ক্যাটাগরি</button>
+                    <button onclick="openBackupModal()" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 font-bold">ব্যাকআপ</button>
+                    <button onclick="toggleShopOpen()" id="adminShopToggleBtn" class="px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 font-bold">দোকান খোলা</button>
+                    <button onclick="exitEditMode()" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 font-bold">বন্ধ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- HEADER -->
+        <header class="sticky top-0 z-40 shadow-md">
+            <div id="headerTopBar" class="accent-bg text-white px-3 sm:px-4 py-2.5 transition-colors">
+                <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <button onclick="resetToHome()" class="flex items-center gap-2 text-left min-w-0">
+                            <div id="headerLogoBox" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/15 border border-white/25 text-brand-yellow flex items-center justify-center shrink-0 overflow-hidden"></div>
+                            <div class="leading-tight min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <h1 id="headerBrandName" class="text-sm sm:text-xl font-bold tracking-tight truncate">এনাম এন্টারপ্রাইজ</h1>
+                                    <span id="shopStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 shrink-0">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                                        <span id="shopStatusText">দোকান খোলা</span>
+                                    </span>
+                                    <span onclick="event.stopPropagation(); openStoreSettingsModal();" class="edit-only w-6 h-6 rounded-full bg-brand-yellow text-gray-900 items-center justify-center cursor-pointer shrink-0">
+                                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                    </span>
+                                </div>
+                                <p id="headerBrandTag" class="text-[10px] sm:text-xs text-yellow-200 font-medium hidden sm:block truncate">বাকি বিক্রি বন্ধ — শুধু নগদ • লাইভ স্টক যাচাই</p>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div id="desktopSearchWrap" class="hidden md:flex flex-1 max-w-xl">
+                        <form onsubmit="handleSearchSubmit(event)" class="flex w-full shadow-sm rounded-lg overflow-hidden bg-white">
+                            <input id="desktopSearchInput" type="text" oninput="handleSearchInput(this.value)" placeholder="পণ্য খুঁজুন (যেমন: কোলগেট, ডিপ্লোমা, ম্যাগি, রাঁধুনী)..." class="w-full px-3.5 py-2 text-sm text-gray-800 placeholder-gray-400 outline-none">
+                            <button type="submit" class="bg-brand-yellow hover:bg-brand-yellowhover text-gray-900 px-4 flex items-center justify-center font-bold shrink-0">
+                                <i data-lucide="search" class="w-4 h-4"></i>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                        <button onclick="openListCheckerModal()" class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-brand-yellow text-gray-900 text-[11px] sm:text-xs font-extrabold shadow-sm" title="বাজার লিস্ট চেকার">
+                            <i data-lucide="scan-text" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">লিস্ট চেকার</span>
+                        </button>
+                        <button onclick="toggle3DView()" id="viewToggleBtn" class="px-2 py-1.5 rounded-lg border border-white/30 bg-white/10 hover:bg-white/20 text-[11px] sm:text-xs font-bold" title="2D/3D ভিউ">3D</button>
+                        <button onclick="cyclePreviewMode()" id="previewModeBtn" class="hidden sm:inline-flex items-center px-2 py-1.5 rounded-lg border border-white/30 bg-white/10 hover:bg-white/20 text-xs font-bold" title="মোবাইল / পিসি মোড">PC</button>
+                        <button onclick="cycleLangMode()" class="px-2 py-1.5 rounded-lg border border-white/30 bg-white/10 hover:bg-white/20 text-[11px] sm:text-xs font-bold">
+                            <span id="langModeLabel" class="text-brand-yellow">বাং+EN</span>
+                        </button>
+                        <button onclick="toggleVideoMuteMode()" class="hidden lg:inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-white/30 bg-white/10 hover:bg-white/20 text-xs font-bold">
+                            <i data-lucide="video" class="w-3.5 h-3.5"></i><span id="videoLiteText">ভিডিও চালু</span>
+                        </button>
+                        <button onclick="handleAdminButtonClick()" class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg accent-bg-dark border border-white/20 text-[11px] sm:text-xs font-bold">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-brand-yellow"></i>
+                            <span id="lblAdminBtn" class="hidden sm:inline">মালিক</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mobile Search + Category pills -->
+                <div id="mobileSearchWrap" class="mt-2 md:hidden space-y-2">
+                    <form onsubmit="handleSearchSubmit(event)" class="flex w-full rounded-lg overflow-hidden bg-white shadow-sm">
+                        <input id="mobileSearchInput" type="text" oninput="handleSearchInput(this.value)" placeholder="পণ্য খুঁজুন..." class="w-full px-3 py-1.5 text-sm text-gray-800 placeholder-gray-400 outline-none">
+                        <button type="submit" class="bg-brand-yellow text-gray-900 px-3.5 flex items-center justify-center"><i data-lucide="search" class="w-4 h-4"></i></button>
+                    </form>
+                    <div id="mobileCatPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+                </div>
+            </div>
+
+            <!-- Sub nav -->
+            <nav class="surface-card bg-white text-gray-800 border-b border-gray-200 shadow-sm">
+                <div class="max-w-7xl mx-auto px-3 sm:px-4 flex items-center justify-between gap-3 h-10 overflow-x-auto no-scrollbar">
+                    <div class="flex items-center gap-3 sm:gap-5 shrink-0 text-xs sm:text-sm font-semibold">
+                        <button onclick="toggleMobileCategoryMenu()" class="flex items-center gap-1.5 font-bold accent-text whitespace-nowrap"><i data-lucide="menu" class="w-4 h-4"></i>ক্যাটাগরি</button>
+                        <button onclick="resetToHome()" class="hover:text-brand-red whitespace-nowrap">সব পণ্য</button>
+                        <button onclick="filterBySection('deals')" class="hover:text-brand-red whitespace-nowrap">সাপ্তাহিক ডিল</button>
+                        <button onclick="openListCheckerModal()" class="text-emerald-700 font-bold hover:underline whitespace-nowrap flex items-center gap-1"><i data-lucide="camera" class="w-3.5 h-3.5"></i>বাজার লিস্ট চেক</button>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0 text-xs font-bold">
+                        <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 whitespace-nowrap">বাকি নেই — শুধু নগদ</span>
+                        <a id="navHelpLine" href="tel:01700000000" class="hidden sm:flex items-center gap-1 accent-text hover:underline whitespace-nowrap"><i data-lucide="phone-call" class="w-3.5 h-3.5"></i>কল</a>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <!-- MOBILE CATEGORY DRAWER -->
+        <div id="mobileCategoryDrawer" class="hidden fixed inset-0 z-50 bg-black/50 lg:hidden" onclick="toggleMobileCategoryMenu()">
+            <div class="bg-white w-72 max-w-[85vw] h-full shadow-2xl flex flex-col" onclick="event.stopPropagation()">
+                <div class="accent-bg text-white px-4 py-3 flex items-center justify-between">
+                    <span class="font-bold">সব ক্যাটাগরি</span>
+                    <button onclick="toggleMobileCategoryMenu()" class="p-1 rounded-full hover:bg-white/20"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <div id="mobileCategoryList" class="flex-1 overflow-y-auto divide-y divide-gray-100"></div>
+            </div>
+        </div>
+
+        <!-- MAIN STOREFRONT -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 space-y-4">
+
+            <!-- OFFER BOARD -->
+            <section id="offerSection" class="flex justify-center">
+                <div id="offerBanner" class="p-4 sm:p-6 shadow-md transition-all overflow-hidden relative">
+                    <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-black/25 backdrop-blur-sm">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                <span id="offerBadgeText">সাপ্তাহিক ছাড় ও অফার বোর্ড</span>
+                            </div>
+                            <h2 id="offerTitle" class="text-lg sm:text-2xl font-extrabold drop-shadow">এই সপ্তাহের বিশেষ অফার</h2>
+                            <p id="offerDesc" class="text-xs sm:text-sm opacity-95 drop-shadow"></p>
+                        </div>
+                        <div id="offerExtraTags" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                    <div id="offerProductsRow" class="relative z-10 mt-3 pt-3 border-t border-white/25 flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+                </div>
+            </section>
+
+            <div class="flex flex-col lg:flex-row gap-4 items-start">
+                <!-- LEFT SIDEBAR -->
+                <aside id="desktopSidebar" class="hidden lg:block w-64 shrink-0 sticky top-[116px] z-30">
+                    <div class="surface-card bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                        <div class="px-4 py-2.5 bg-gray-50/70 border-b border-gray-200 flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5">
+                                <i data-lucide="grid" class="w-3.5 h-3.5 accent-text"></i>সব ক্যাটাগরি
+                            </span>
+                            <button onclick="openCategoryManagerModal()" class="edit-only w-6 h-6 rounded-full bg-brand-red text-white items-center justify-center"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+                        </div>
+                        <div id="desktopCategoryList" class="divide-y divide-gray-100 max-h-[70vh] overflow-y-auto"></div>
+                    </div>
+                </aside>
+
+                <!-- RIGHT CONTENT -->
+                <div class="flex-1 min-w-0 w-full space-y-4">
+                    <div id="activeFilterBar" class="hidden surface-card bg-white border-l-4 accent-border rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+                        <div class="flex items-center gap-2 text-xs sm:text-sm flex-wrap">
+                            <button onclick="resetToHome()" class="opacity-70 hover:text-brand-red font-semibold">হোম</button>
+                            <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-50"></i>
+                            <span id="activeFilterText" class="font-extrabold accent-text"></span>
+                        </div>
+                        <button onclick="resetToHome()" class="px-3 py-1 rounded-lg bg-gray-100 text-gray-800 text-xs font-bold">সব পণ্য</button>
+                    </div>
+
+                    <!-- Stock Filter Bar -->
+                    <div class="stock-filter-bar bg-white rounded-xl border border-gray-200 p-3 flex flex-wrap items-center justify-between gap-2.5 shadow-sm">
+                        <div>
+                            <h2 id="activeCatHeading" class="text-base sm:text-lg font-extrabold">সব পণ্য</h2>
+                            <p id="activeCatCount" class="text-xs opacity-70">মোট ০ টি পণ্য</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <button onclick="setStockFilter('all')" data-sf="all" class="sf-btn px-2.5 py-1.5 rounded-lg text-xs font-bold accent-bg text-white">সবগুলো</button>
+                            <button onclick="setStockFilter('in')" data-sf="in" class="sf-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-gray-100 text-gray-700">স্টকে আছে</button>
+                            <button onclick="setStockFilter('low')" data-sf="low" class="sf-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-gray-100 text-gray-700">অল্প আছে</button>
+                            <button onclick="setStockFilter('out')" data-sf="out" class="sf-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-gray-100 text-gray-700">স্টক শেষ</button>
+                        </div>
+                    </div>
+
+                    <!-- DEALS BOARD -->
+                    <section id="dealsSection" class="border border-red-200/70 p-4 space-y-3 shadow-sm overflow-hidden">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-lg font-extrabold accent-text flex items-center gap-1.5">
+                                    <i data-lucide="zap" class="w-5 h-5"></i><span id="dealsTitleText">সাপ্তাহিক ডিল</span>
+                                </h2>
+                                <p id="dealsDescText" class="text-xs opacity-80">সীমিত সময়ের জন্য সেরা দামে নিত্যপণ্য!</p>
+                            </div>
+                            <div class="flex items-center gap-1 bg-white/85 text-gray-900 px-2.5 py-1 rounded-xl border border-red-100 text-xs font-extrabold w-fit">
+                                <span id="cdDays" class="px-1.5 py-0.5 rounded accent-bg text-white">00</span>:
+                                <span id="cdHours" class="px-1.5 py-0.5 rounded accent-bg text-white">00</span>:
+                                <span id="cdMins" class="px-1.5 py-0.5 rounded accent-bg text-white">00</span>:
+                                <span id="cdSecs" class="px-1.5 py-0.5 rounded bg-gray-900 text-brand-yellow">00</span>
+                            </div>
+                        </div>
+                        <div id="gridDeals" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+                    </section>
+
+                    <!-- MAIN PRODUCT GRID -->
+                    <section class="space-y-3">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h2 class="text-lg sm:text-xl font-extrabold flex items-center gap-2">
+                                <span class="w-1.5 h-6 rounded-full accent-bg inline-block"></span>
+                                <span>বাজার ও লাইভ স্টক তালিকা</span>
+                            </h2>
+                            <button onclick="openProductEditor()" class="edit-only px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">+ নতুন পণ্য</button>
+                        </div>
+                        <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+                        <div id="emptyBox" class="hidden surface-card bg-white rounded-2xl border border-gray-200 p-8 text-center text-sm font-semibold opacity-75">কোনো পণ্য পাওয়া যায়নি।</div>
+                    </section>
+                </div>
+            </div>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="bg-gray-900 text-gray-300 mt-10 py-6 px-4 text-xs sm:text-sm">
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div>
+                    <p id="footerBrand" class="font-bold text-white text-base">এনাম এন্টারপ্রাইজ</p>
+                    <p class="text-gray-400">সাভার, ঢাকা • বাকি নেই, শুধু নগদ • দোকানে আসার আগেই স্টক যাচাই করুন</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <a id="footerPhoneLink" href="tel:01700000000" class="text-brand-yellow font-bold hover:underline">কল: 01700000000</a>
+                    <button onclick="handleAdminButtonClick()" class="text-gray-400 hover:text-white underline">মালিক</button>
+                </div>
+            </div>
+        </footer>
     </div>
 
-    <button id="openGiftBtn" class="btn btn-gift" type="button">
-      🎁 Open Your Gift (তোমার সারপ্রাইজ গিফট)
-    </button>
+    <!-- MODAL: FAMILY SHOPPING LIST CHECKER (PHOTO OCR + TEXT) -->
+    <div id="listCheckerModal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-3 sm:p-4 overflow-y-auto" onclick="closeModal('listCheckerModal')">
+        <div class="modal-card bg-white text-gray-900 rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl my-auto space-y-4" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between border-b pb-3">
+                <div>
+                    <h3 class="text-lg font-extrabold flex items-center gap-2"><i data-lucide="scan-text" class="w-5 h-5 text-emerald-600"></i>ফ্যামিলি বাজার লিস্ট চেকার</h3>
+                    <p class="text-xs text-gray-500">ছবি তুলে আপলোড করুন অথবা নিজে লিখে দেখুন দোকানে কী আছে, কী নেই</p>
+                </div>
+                <button onclick="closeModal('listCheckerModal')" class="p-1.5 rounded-lg hover:bg-gray-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
 
-    <div class="controls-row">
-      <button id="burstBtn" class="btn btn-ghost" type="button">✨ Burst Hearts</button>
-      <button id="resetQuizBtn" class="btn btn-ghost" type="button">🔁 Reset Quiz</button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="flex flex-col items-center justify-center border-2 border-dashed border-emerald-400 bg-emerald-50/70 rounded-xl p-4 cursor-pointer hover:bg-emerald-50 text-center">
+                    <i data-lucide="camera" class="w-7 h-7 text-emerald-700 mb-1"></i>
+                    <span class="text-xs font-extrabold text-emerald-900">বাজারের লিস্টের ছবি তুলুন / আপলোড করুন</span>
+                    <span class="text-[10px] text-emerald-700 mt-0.5">OCR দিয়ে ছবি পড়ে স্টক মিলিয়ে দেখাবে</span>
+                    <input type="file" accept="image/*" capture="environment" onchange="handleListPhotoOCR(event)" class="hidden">
+                </label>
+                <div class="flex flex-col justify-between bg-gray-50 border rounded-xl p-3 text-xs space-y-2">
+                    <div class="font-bold text-gray-700">নমুনা লিস্ট দিয়ে দ্রুত দেখুন:</div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="fillSampleList()" class="px-2.5 py-1 rounded-lg bg-white border font-semibold hover:bg-gray-100">নমুনা লিস্ট বসান</button>
+                        <button onclick="$('listInputText').value='';$('listCheckResults').innerHTML='';" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold">মুছুন</button>
+                    </div>
+                    <div id="ocrStatus" class="text-[11px] font-bold text-sky-700 hidden"></div>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-xs font-bold">প্রতি লাইনে একটি করে পণ্যের নাম লিখুন (বাংলা বা English):</label>
+                <textarea id="listInputText" rows="4" placeholder="যেমন:&#10;কোলগেট&#10;ডিপ্লোমা দুধ&#10;ম্যাগি&#10;রাঁধুনী বিরিয়ানি মসলা" class="w-full p-3 rounded-xl border border-gray-300 text-sm outline-none"></textarea>
+                <button onclick="runListMatchCheck()" class="w-full py-2.5 rounded-xl accent-bg text-white font-extrabold text-sm flex items-center justify-center gap-2">
+                    <i data-lucide="check-circle" class="w-4 h-4"></i>দোকানের স্টকের সাথে মিলিয়ে দেখুন
+                </button>
+            </div>
+
+            <div id="listCheckResults" class="space-y-2 max-h-64 overflow-y-auto"></div>
+        </div>
     </div>
 
-    <div class="audio-box">
-      <div class="audio-top">
-        <button id="prevTrackBtn" class="btn btn-ghost" type="button">⏮</button>
-        <button id="toggleAudioBtn" class="btn btn-yes" type="button">▶ Play</button>
-        <button id="nextTrackBtn" class="btn btn-ghost" type="button">⏭</button>
-        <select id="playlistSelect" aria-label="Choose a song"></select>
-      </div>
-      <div class="audio-bottom">
-        <span>Volume:</span>
-        <input id="quickVolumeRange" type="range" min="0" max="1" step="0.02" value="0.6" style="width:110px;" />
-        <button id="loopModeBtn" class="btn btn-ghost" type="button">🔄 Same Restart</button>
-      </div>
-      <div id="audioStatus" class="audio-msg"></div>
-    </div>
-    <audio id="bgAudio" preload="metadata"></audio>
-  </main>
-
-  <div id="giftModal" class="gift-modal" aria-hidden="true">
-    <div class="gift-box">
-      <h2 id="giftHeading">🎉 তোমার সারপ্রাইজ গিফট!</h2>
-      <div id="giftLetter" class="gift-scroll">তুমি আমার জীবনের সবচেয়ে সুন্দর অনুভূতি।
-যতদিন থাকবো, ঠিক এভাবেই তোমাকে ভালোবেসে যাবো। ❤️</div>
-      <button id="closeGiftBtn" class="btn btn-yes" type="button">বন্ধ করো</button>
-    </div>
-  </div>
-
-  <button id="adminLockBtn" class="admin-lock" type="button" title="Admin (PIN: 73355)">🔐</button>
-  <aside id="adminPanel" class="admin-panel">
-    <div class="admin-header">
-      <strong>Admin Panel</strong>
-      <div style="display:flex; gap:6px;">
-        <button id="closeAdminBtn" class="btn btn-ghost" type="button" style="padding:6px 10px;">✕ Close</button>
-        <button id="lockAdminBtn" class="btn btn-ghost" type="button" style="padding:6px 10px;">🔒 Lock</button>
-      </div>
+    <!-- MODAL: DETAIL & 5-IMAGE GALLERY + VARIANTS + RESTOCK REQUEST -->
+    <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-3 sm:p-4" onclick="closeModal('detailModal')">
+        <div class="modal-card bg-white text-gray-900 rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl" onclick="event.stopPropagation()">
+            <div class="px-4 py-3 border-b flex items-center justify-between sticky top-0 bg-white z-10">
+                <h3 id="dmTitle" class="font-bold text-base sm:text-lg truncate pr-2"></h3>
+                <button onclick="closeModal('detailModal')" class="p-1.5 rounded-lg hover:bg-gray-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-4 space-y-4">
+                <div id="dmMainImg" class="w-full h-56 sm:h-72 rounded-xl bg-gray-50 border flex items-center justify-center overflow-hidden p-3"></div>
+                <div id="dmThumbs" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+                <div class="space-y-2">
+                    <div class="text-xs font-bold text-gray-500">সাইজ / প্যাক ভ্যারিয়েন্ট:</div>
+                    <div id="dmVariants" class="flex flex-wrap gap-2"></div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t">
+                    <div>
+                        <p id="dmUnit" class="text-sm font-semibold text-gray-700"></p>
+                        <div id="dmStockBadge" class="mt-1"></div>
+                    </div>
+                    <div class="text-right space-y-2">
+                        <div id="dmPrice" class="text-2xl font-extrabold accent-text"></div>
+                        <button id="dmRestockBtn" class="hidden px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold">আসলে জানান (+১)</button>
+                    </div>
+                </div>
+                <div id="dmAdminInfo" class="edit-only-block bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-800"></div>
+            </div>
+        </div>
     </div>
 
-    <div class="admin-section">
-      <strong>এক ক্লিকে GitHub আপডেট</strong>
-      <label>GitHub Token (Fine-grained / Classic PAT)
-        <input id="ghTokenInput" type="password" placeholder="github_pat_..." />
-      </label>
-      <label>Repo (owner/repo)
-        <input id="ghRepoInput" type="text" placeholder="username/my-love-site" />
-      </label>
-      <label>Branch
-        <input id="ghBranchInput" type="text" value="main" />
-      </label>
-      <label>File Path
-        <input id="ghPathInput" type="text" value="index.html" />
-      </label>
-      <div class="controls-row" style="justify-content:flex-start;">
-        <button id="pushGithubBtn" class="btn btn-yes" type="button">🚀 Push to GitHub</button>
-        <button id="downloadHtmlBtn" class="btn btn-ghost" type="button">⬇ HTML</button>
-        <button id="resetAllBtn" class="btn btn-ghost" type="button">Reset</button>
-      </div>
-      <div id="ghStatus" class="status-note"></div>
+    <!-- MODAL: PIN LOGIN -->
+    <div id="pinModal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4" onclick="closeModal('pinModal')">
+        <div class="modal-card bg-white text-gray-900 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+            <h3 class="text-lg font-extrabold flex items-center gap-2"><i data-lucide="lock" class="w-5 h-5 accent-text"></i>মালিক লগইন</h3>
+            <form onsubmit="verifyAdminPin(event)" class="space-y-3">
+                <input id="pinInput" type="password" inputmode="numeric" maxlength="5" placeholder="•••••" class="w-full text-center tracking-[0.45em] text-2xl font-bold py-2.5 rounded-xl border outline-none">
+                <p id="pinError" class="hidden text-xs font-bold text-rose-600 text-center">ভুল পিন!</p>
+                <button type="submit" class="w-full py-2.5 rounded-xl accent-bg text-white font-bold text-sm">প্রবেশ করুন</button>
+            </form>
+        </div>
     </div>
 
-    <div class="admin-section">
-      <strong>সব লেখা পরিবর্তন</strong>
-      <label>Badge <input id="badgeInput" type="text" /></label>
-      <label>Title <input id="titleInput" type="text" /></label>
-      <label>Subtitle <textarea id="subInput"></textarea></label>
-      <label>Quiz Question <input id="quizTitleInput" type="text" /></label>
-      <label>Yes Button <input id="yesTextInput" type="text" /></label>
-      <label>No Button <input id="noTextInput" type="text" /></label>
-      <label>Gift Button <input id="giftBtnInput" type="text" /></label>
-      <label>Gift Heading <input id="giftHeadingInput" type="text" /></label>
-      <label>Gift Letter <textarea id="giftLetterInput"></textarea></label>
-      <label>Floating Words (কমা দিয়ে আলাদা করো) <input id="floatingWordsInput" type="text" /></label>
+    <!-- MODAL: ACCOUNTING & STOCK -->
+    <div id="accountingModal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-2 sm:p-4" onclick="closeModal('accountingModal')">
+        <div class="modal-card bg-white text-gray-900 rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
+            <div class="px-4 py-3 border-b flex items-center justify-between bg-gray-50">
+                <div>
+                    <h3 class="font-extrabold text-base sm:text-lg">হিসাব ও স্টক ম্যানেজার (শুধু মালিক)</h3>
+                    <p class="text-xs text-gray-500">এনেছি, বিক্রি, বাকি ও লাভের লাইভ হিসাব + অটো/ম্যানুয়াল স্টক স্ট্যাটাস</p>
+                </div>
+                <button onclick="closeModal('accountingModal')" class="p-1.5 rounded-lg hover:bg-gray-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="accSummaryCards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 border-b"></div>
+            <div class="px-4 py-2 border-b flex items-center gap-2">
+                <input id="accSearch" type="text" oninput="renderAccountingTable()" placeholder="পণ্য খুঁজুন..." class="flex-1 px-3 py-1.5 rounded-lg border text-xs outline-none">
+                <button onclick="resetAllSalesCounter()" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">বিক্রি রিসেট</button>
+            </div>
+            <div class="flex-1 overflow-auto p-3">
+                <table class="w-full text-xs text-left border-collapse min-w-[740px]">
+                    <thead>
+                        <tr class="bg-gray-100 text-gray-700 font-bold">
+                            <th class="p-2">পণ্য</th>
+                            <th class="p-2 text-center">ক্রয়</th>
+                            <th class="p-2 text-center">বিক্রয়</th>
+                            <th class="p-2 text-center">এনেছি</th>
+                            <th class="p-2 text-center">বিক্রি</th>
+                            <th class="p-2 text-center">বাকি</th>
+                            <th class="p-2 text-center">স্ট্যাটাস মোড</th>
+                            <th class="p-2 text-center">দ্রুত বিক্রি</th>
+                            <th class="p-2 text-right">লাভ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="accTableBody" class="divide-y"></tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
-    <div class="admin-section">
-      <strong>রঙ ও অপাসিটি</strong>
-      <div class="color-grid">
-        <label>Accent <input id="accentColor" type="color" value="#ff4b7d" /></label>
-        <label>Accent 2 <input id="accent2Color" type="color" value="#ffb347" /></label>
-        <label>BG Tint <input id="bgTintColor" type="color" value="#240713" /></label>
-        <label>Text Color <input id="textColorInput" type="color" value="#fff0f6" /></label>
-      </div>
-      <label>Card Opacity <input id="cardOpacityRange" type="range" min="0.2" max="1" step="0.02" value="0.76" /></label>
-      <label>Text Opacity <input id="textOpacityRange" type="range" min="0.25" max="1" step="0.02" value="1" /></label>
+    <!-- MODAL: RESTOCK REQUESTS -->
+    <div id="restockModal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4" onclick="closeModal('restockModal')">
+        <div class="modal-card bg-white text-gray-900 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between border-b pb-2"><h3 class="text-lg font-extrabold">কাস্টমার রিস্টক দাবি ("আসলে জানান")</h3><button onclick="closeModal('restockModal')"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+            <div id="restockList" class="max-h-72 overflow-y-auto space-y-2 text-xs"></div>
+        </div>
     </div>
 
-    <div class="admin-section">
-      <strong>ব্যাকগ্রাউন্ড ছবি / ভিডিও</strong>
-      <label>Image or Video URL <input id="bgMediaUrlInput" type="url" placeholder="https://..." /></label>
-      <label>Upload Photo/Video <input id="bgMediaFileInput" type="file" accept="image/*,video/*" /></label>
-      <div class="controls-row" style="justify-content:flex-start;">
-        <button id="applyBgUrlBtn" class="btn btn-ghost" type="button">Apply URL</button>
-        <button id="clearBgMediaBtn" class="btn btn-ghost" type="button">Clear BG</button>
-      </div>
+    <!-- MODAL: PRODUCT EDITOR (5 IMAGES + VARIANTS + AUTO/MANUAL STOCK) -->
+    <div id="productEditorModal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-3 overflow-y-auto" onclick="closeModal('productEditorModal')">
+        <div class="modal-card bg-white text-gray-900 rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl my-auto space-y-3" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between border-b pb-2">
+                <h3 id="peTitle" class="text-lg font-extrabold">পণ্য যোগ / এডিট</h3>
+                <button onclick="closeModal('productEditorModal')"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveProduct(event)" class="space-y-3 text-xs sm:text-sm">
+                <input id="peId" type="hidden">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-bold mb-1">নাম (বাংলা) *</label><input id="peNameBn" required class="w-full px-3 py-2 rounded-lg border outline-none"></div>
+                    <div><label class="block text-xs font-bold mb-1">Name (English)</label><input id="peNameEn" class="w-full px-3 py-2 rounded-lg border outline-none"></div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div><label class="block text-xs font-bold mb-1">ক্যাটাগরি</label><select id="peCategory" class="w-full px-2.5 py-2 rounded-lg border bg-white"></select></div>
+                    <div><label class="block text-xs font-bold mb-1">সেকশন</label><select id="peSection" class="w-full px-2.5 py-2 rounded-lg border bg-white"><option value="mixed">সাধারণ</option><option value="deals">সাপ্তাহিক ডিল</option></select></div>
+                    <div><label class="block text-xs font-bold mb-1">পরিমাণ *</label><input id="peUnit" required class="w-full px-3 py-2 rounded-lg border outline-none"></div>
+                    <div><label class="block text-xs font-bold mb-1">স্ট্যাটাস মোড</label><select id="peManualStatus" class="w-full px-2.5 py-2 rounded-lg border bg-white"><option value="auto">অটো (হিসাব)</option><option value="in">ম্যানুয়াল: আছে</option><option value="low">ম্যানুয়াল: অল্প</option><option value="out">ম্যানুয়াল: শেষ</option></select></div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    <div><label class="block text-[11px] font-bold mb-1">ক্রয় (৳)</label><input id="peBuyPrice" type="number" min="0" required class="w-full px-2.5 py-1.5 rounded-lg border"></div>
+                    <div><label class="block text-[11px] font-bold mb-1">বিক্রয় (৳)</label><input id="peSellPrice" type="number" min="0" required class="w-full px-2.5 py-1.5 rounded-lg border"></div>
+                    <div><label class="block text-[11px] font-bold mb-1">এনেছি</label><input id="peStockIn" type="number" min="0" required class="w-full px-2.5 py-1.5 rounded-lg border"></div>
+                    <div><label class="block text-[11px] font-bold mb-1">বিক্রি</label><input id="peSold" type="number" min="0" required class="w-full px-2.5 py-1.5 rounded-lg border"></div>
+                    <div><label class="block text-[11px] font-bold mb-1">সতর্কতা</label><input id="peLowThreshold" type="number" min="0" value="3" class="w-full px-2.5 py-1.5 rounded-lg border"></div>
+                </div>
+                <div><label class="block text-xs font-bold mb-1">সাইজ/প্যাক ভ্যারিয়েন্ট (কমা দিয়ে, যেমন: 100g=120, 200g=220)</label><input id="peVariants" placeholder="100g=120, 200g=220" class="w-full px-3 py-1.5 rounded-lg border text-xs"></div>
+                <label class="flex items-center gap-2 text-xs font-bold"><input id="peHidden" type="checkbox"><span>কাস্টমারের কাছে লুকিয়ে রাখুন (চোখের আইকন)</span></label>
+                <div class="bg-gray-50 border rounded-xl p-2.5 space-y-2">
+                    <div class="text-xs font-bold">পণ্যের ছবি (সর্বোচ্চ ৫টি — লিংক বা আপলোড)</div>
+                    <div id="peImgInputs" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                </div>
+                <div class="flex gap-2 pt-1">
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl accent-bg text-white font-bold">সেভ করুন</button>
+                    <button type="button" id="peDeleteBtn" onclick="deleteProduct()" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold">মুছুন</button>
+                    <button type="button" onclick="closeModal('productEditorModal')" class="px-4 py-2.5 rounded-xl border font-semibold">বাতিল</button>
+                </div>
+            </form>
+        </div>
     </div>
 
-    <div class="admin-section">
-      <strong>মিউজিক প্লেলিস্ট (৪–৫+ গান)</strong>
-      <div id="playlistEditor"></div>
-      <div class="controls-row" style="justify-content:flex-start;">
-        <button id="addTrackBtn" class="btn btn-ghost" type="button">+ Add Song</button>
-        <label class="btn btn-ghost" style="margin:0;cursor:pointer;">
-          Upload MP3 <input id="audioFileInput" type="file" accept="audio/*" style="display:none;" />
-        </label>
-      </div>
-      <label>Sound Volume <input id="adminVolumeRange" type="range" min="0" max="1" step="0.02" value="0.6" /></label>
+    <!-- MODAL: OFFER & DEALS BOARD CONTROL -->
+    <div id="offerModal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-3 overflow-y-auto" onclick="closeModal('offerModal')">
+        <div class="modal-card bg-white text-gray-900 rounded-2xl max-w-2xl w-full p-5 shadow-2xl my-auto space-y-4 text-xs sm:text-sm" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between border-b pb-2"><h3 class="text-lg font-extrabold">অফার বোর্ড ও সাপ্তাহিক ডিল কন্ট্রোল</h3><button onclick="closeModal('offerModal')"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+            <div class="space-y-3 border-b pb-3">
+                <label class="flex items-center justify-between font-bold"><span>অফার বোর্ড দেখান</span><input id="ofEnabled" type="checkbox"></label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div><label class="block text-xs font-bold mb-1">ব্যাজ</label><input id="ofBadge" class="w-full px-3 py-1.5 rounded border"></div>
+                    <div><label class="block text-xs font-bold mb-1">শিরোনাম</label><input id="ofTitle" class="w-full px-3 py-1.5 rounded border"></div>
+                </div>
+                <div><label class="block text-xs font-bold mb-1">বিবরণ</label><input id="ofDesc" class="w-full px-3 py-1.5 rounded border"></div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div><label class="block text-xs font-bold mb-1">প্রস্থ (px বা %)</label><input id="ofWidth" placeholder="100%" class="w-full px-2 py-1.5 rounded border"></div>
+                    <div><label class="block text-xs font-bold mb-1">উচ্চতা (px)</label><input id="ofHeight" type="number" placeholder="160" class="w-full px-2 py-1.5 rounded border"></div>
+                    <div><label class="block text-xs font-bold mb-1">বোর্ড রঙ</label><input id="ofBg" type="color" class="w-full h-9 rounded border"></div>
+                    <div><label class="block text-xs font-bold mb-1">লেখার রঙ</label><input id="ofText" type="color" class="w-full h-9 rounded border"></div>
+                </div>
+                <div class="flex gap-2 items-center">
+                    <input id="ofBannerUrl" placeholder="অফার ব্যানার ছবির URL..." class="flex-1 px-3 py-1.5 rounded border text-xs">
+                    <label class="px-3 py-1.5 rounded bg-emerald-600 text-white font-bold cursor-pointer text-xs">ব্যানার আপলোড<input type="file" accept="image/*" onchange="uploadOfferBanner(event)" class="hidden"></label>
+                </div>
+                <div><label class="block text-xs font-bold mb-1">ট্যাগ (কমা দিয়ে)</label><input id="ofTags" class="w-full px-3 py-1.5 rounded border"></div>
+            </div>
+            <div class="space-y-2">
+                <div class="font-bold">সাপ্তাহিক ডিল বোর্ড স্টাইল</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div><label class="block text-xs font-bold mb-1">শিরোনাম</label><input id="dlTitle" class="w-full px-2 py-1.5 rounded border"></div>
+                    <div><label class="block text-xs font-bold mb-1">উচ্চতা (px)</label><input id="dlHeight" type="number" class="w-full px-2 py-1.5 rounded border"></div>
+                    <div><label class="block text-xs font-bold mb-1">ব্যাকগ্রাউন্ড</label><input id="dlBg" type="color" class="w-full h-9 rounded border"></div>
+                    <div><label class="block text-xs font-bold mb-1">লেখার রঙ</label><input id="dlText" type="color" class="w-full h-9 rounded border"></div>
+                </div>
+            </div>
+            <button onclick="saveOfferSettings()" class="w-full py-2.5 rounded-xl accent-bg text-white font-bold">সেভ করুন</button>
+        </div>
     </div>
 
-    <div class="admin-section controls-row" style="justify-content:flex-start;">
-      <button id="toggleQuizVisBtn" class="btn btn-ghost" type="button">Hide/Show Quiz</button>
-      <button id="toggleGiftVisBtn" class="btn btn-ghost" type="button">Hide/Show Gift</button>
+    <!-- MODAL: DESIGN STUDIO (A-Z CONTROL) -->
+    <div id="designStudioModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-2 sm:p-4 overflow-y-auto" onclick="closeModal('designStudioModal')">
+        <div class="modal-card bg-white text-gray-900 rounded-2xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-4 sm:p-6 shadow-2xl my-auto space-y-5 text-xs" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between border-b pb-3 sticky top-0 bg-white z-10">
+                <div>
+                    <h3 class="text-lg sm:text-xl font-extrabold flex items-center gap-2"><i data-lucide="sparkles" class="w-5 h-5 text-fuchsia-600"></i>ডিজাইন স্টুডিও (A–Z কন্ট্রোল)</h3>
+                    <p class="text-[11px] text-gray-500">থিম, লিকুইড গ্লাস, কালার, ফন্ট, ব্যাকগ্রাউন্ড ভিডিও ও ভাসমান বাজার নিয়ন্ত্রণ করুন</p>
+                </div>
+                <button onclick="closeModal('designStudioModal')"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <!-- Presets -->
+            <div class="space-y-2">
+                <div class="font-extrabold">রেডি থিম প্রিসেট</div>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    <button onclick="applyThemePreset('classic')" class="p-2 rounded-xl border-2 border-red-200 bg-red-50 text-red-800 font-bold text-left"><div>ক্ল্যাসিক রেড</div><div class="text-[10px] opacity-75">ডিফল্ট স্টোর</div></button>
+                    <button onclick="applyThemePreset('glass')" class="p-2 rounded-xl border-2 border-sky-200 bg-sky-50 text-sky-900 font-bold text-left"><div>লিকুইড গ্লাস</div><div class="text-[10px] opacity-75">ব্লার ও স্বচ্ছ</div></button>
+                    <button onclick="applyThemePreset('neon')" class="p-2 rounded-xl border-2 border-slate-700 bg-slate-900 text-cyan-300 font-bold text-left"><div>ডার্ক নিয়ন</div><div class="text-[10px] opacity-75">প্রো শপ</div></button>
+                    <button onclick="applyThemePreset('emerald')" class="p-2 rounded-xl border-2 border-emerald-200 bg-emerald-50 text-emerald-900 font-bold text-left"><div>এমারেল্ড ফ্রেশ</div><div class="text-[10px] opacity-75">অর্গানিক বাজার</div></button>
+                    <button onclick="applyThemePreset('purple')" class="p-2 rounded-xl border-2 border-purple-200 bg-purple-50 text-purple-900 font-bold text-left"><div>রয়্যাল পার্পল</div><div class="text-[10px] opacity-75">মডার্ন ব্র্যান্ড</div></button>
+                </div>
+            </div>
+
+            <!-- Colors -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 bg-gray-50 p-3 rounded-xl border">
+                <div><label class="block font-bold mb-1">অ্যাকসেন্ট রঙ</label><input id="stAccent" type="color" class="w-full h-9 rounded" onchange="livePreviewStudio()"></div>
+                <div><label class="block font-bold mb-1">পেজ ব্যাকগ্রাউন্ড</label><input id="stPageBg" type="color" class="w-full h-9 rounded" onchange="livePreviewStudio()"></div>
+                <div><label class="block font-bold mb-1">কার্ড সারফেস</label><input id="stSurfaceBg" type="color" class="w-full h-9 rounded" onchange="livePreviewStudio()"></div>
+                <div><label class="block font-bold mb-1">লেখার রঙ</label><input id="stTextColor" type="color" class="w-full h-9 rounded" onchange="livePreviewStudio()"></div>
+                <div><label class="block font-bold mb-1">বর্ডার রঙ</label><input id="stBorderColor" type="color" class="w-full h-9 rounded" onchange="livePreviewStudio()"></div>
+            </div>
+
+            <!-- Glass / Font / Dark -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-gray-50 p-3 rounded-xl border">
+                <div class="space-y-2">
+                    <label class="flex items-center gap-2 font-bold"><input id="stGlassEnabled" type="checkbox" onchange="livePreviewStudio()">সবকিছু লিকুইড গ্লাস</label>
+                    <label class="block">ঝাপসা / ব্লার (px): <b id="lblBlur">18</b><input id="stBlur" type="range" min="0" max="40" value="18" class="w-full" oninput="$('lblBlur').textContent=this.value;livePreviewStudio()"></label>
+                    <label class="block">গ্লাস স্বচ্ছতা: <b id="lblAlpha">0.36</b><input id="stAlpha" type="range" min="0.05" max="0.95" step="0.01" value="0.36" class="w-full" oninput="$('lblAlpha').textContent=this.value;livePreviewStudio()"></label>
+                </div>
+                <div class="space-y-2">
+                    <label class="flex items-center gap-2 font-bold"><input id="stBoldText" type="checkbox" checked onchange="livePreviewStudio()">লেখা বোল্ড মোড</label>
+                    <label class="block">ফন্ট ওয়েট: <b id="lblWeight">700</b><input id="stWeight" type="range" min="400" max="900" step="100" value="700" class="w-full" oninput="$('lblWeight').textContent=this.value;livePreviewStudio()"></label>
+                    <label class="block">ফন্ট স্কেল: <b id="lblScale">1.00</b><input id="stScale" type="range" min="0.85" max="1.25" step="0.05" value="1.00" class="w-full" oninput="$('lblScale').textContent=Number(this.value).toFixed(2);livePreviewStudio()"></label>
+                </div>
+                <div class="space-y-2">
+                    <label class="flex items-center gap-2 font-bold"><input id="stDarkTheme" type="checkbox" onchange="livePreviewStudio()">ডার্ক মোড</label>
+                    <label class="block">ওয়েবসাইট অপাসিটি: <b id="lblOpacity">1.00</b><input id="stOpacity" type="range" min="0.5" max="1" step="0.01" value="1" class="w-full" oninput="$('lblOpacity').textContent=Number(this.value).toFixed(2);livePreviewStudio()"></label>
+                    <label class="block">কার্ড রাউন্ড (px): <b id="lblRadius">16</b><input id="stRadius" type="range" min="0" max="32" value="16" class="w-full" oninput="$('lblRadius').textContent=this.value;livePreviewStudio()"></label>
+                </div>
+            </div>
+
+            <!-- Floating Grocery Animation Manager -->
+            <div class="bg-gray-50 p-3 rounded-xl border space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <label class="flex items-center gap-2 font-extrabold"><input id="stFloatEnabled" type="checkbox" onchange="livePreviewStudio()">ভাসমান মুদি বাজার অ্যানিমেশন (নিচ থেকে ওপরে)</label>
+                    <label class="flex items-center gap-2">সংখ্যা: <b id="lblFloatCount">34</b><input id="stFloatCount" type="range" min="4" max="50" value="34" class="w-28" oninput="$('lblFloatCount').textContent=this.value;livePreviewStudio()"></label>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <input id="newFloatName" placeholder="নতুন নাম (যেমন: ড্যানু দুধ)" class="flex-1 min-w-[140px] px-2.5 py-1.5 rounded border">
+                    <input id="newFloatEmoji" placeholder="ইমোজি (🥛)" class="w-24 px-2.5 py-1.5 rounded border">
+                    <label class="px-2.5 py-1.5 rounded bg-slate-700 text-white font-bold cursor-pointer">আইকন/ছবি আপলোড<input type="file" accept="image/*" onchange="uploadFloatIcon(event)" class="hidden"></label>
+                    <button onclick="addFloatItem()" class="px-3 py-1.5 rounded bg-emerald-600 text-white font-bold">+ লিস্টে যোগ</button>
+                </div>
+                <div id="floatChipList" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pt-1"></div>
+            </div>
+
+            <!-- Background Video & Image -->
+            <div class="bg-gray-50 p-3 rounded-xl border space-y-2.5">
+                <div class="font-extrabold">ব্যাকগ্রাউন্ড ভিডিও ও ছবি (ল্যাগ-ফ্রি)</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label class="block font-bold">ব্যাকগ্রাউন্ড ছবি (URL বা আপলোড)</label>
+                        <div class="flex gap-1.5">
+                            <input id="stBgImgUrl" placeholder="ছবির লিংক..." class="flex-1 px-2.5 py-1.5 rounded border" oninput="livePreviewStudio()">
+                            <label class="px-2.5 py-1.5 rounded bg-sky-600 text-white font-bold cursor-pointer">ফাইল<input type="file" accept="image/*" onchange="handleBgImageFile(event)" class="hidden"></label>
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block font-bold">ব্যাকগ্রাউন্ড ভিডিও (URL বা ছোট MP4)</label>
+                        <div class="flex gap-1.5">
+                            <input id="stBgVidUrl" placeholder="https://example.com/bg.mp4" class="flex-1 px-2.5 py-1.5 rounded border" oninput="livePreviewStudio()">
+                            <label class="px-2.5 py-1.5 rounded bg-emerald-600 text-white font-bold cursor-pointer">ভিডিও<input type="file" accept="video/*" onchange="handleBgVideoFile(event)" class="hidden"></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <label class="flex items-center gap-1.5 font-bold">ওভারলে কালার <input id="stOverlayColor" type="color" class="w-8 h-7 rounded" onchange="livePreviewStudio()"></label>
+                    <label class="flex items-center gap-2 font-bold">ওভারলে অপাসিটি: <b id="lblOverlay">0.45</b><input id="stOverlayOpacity" type="range" min="0" max="0.9" step="0.05" value="0.45" class="w-28" oninput="$('lblOverlay').textContent=Number(this.value).toFixed(2);livePreviewStudio()"></label>
+                    <button onclick="clearBgMedia()" class="px-3 py-1 rounded bg-rose-100 text-rose-700 font-bold">ব্যাকগ্রাউন্ড মিডিয়া মুছুন</button>
+                </div>
+            </div>
+
+            <div class="flex gap-2 justify-end pt-1 sticky bottom-0 bg-white py-2 border-t">
+                <button onclick="applyStudioFromForm(true)" class="px-5 py-2.5 rounded-xl accent-bg text-white font-bold">প্রয়োগ ও সেভ করুন</button>
+                <button onclick="closeModal('designStudioModal')" class="px-4 py-2.5 rounded-xl border font-semibold">বন্ধ</button>
+            </div>
+        </div>
     </div>
-  </aside>
 
-  <script id="embeddedStateScript">
-    const PIN = "73355";
-    const STORAGE_KEY = "love_sky_config_v6";
-    const defaults = {
-      badge: "ENDLESS LOVE SKY",
-      title: "For My Heart 💖",
-      sub: "I love you, I miss you — প্রতিটি ভাসমান তারায় তোমার জন্য আমার ভালোবাসা লুকানো আছে।",
-      quizTitle: "তুমি কি আমাকে ভালোবাসো? 🥺❤️",
-      yesText: "হ্যাঁ, অনেক! ❤️",
-      noText: "না 😜",
-      giftBtn: "🎁 Open Your Gift (তোমার সারপ্রাইজ গিফট)",
-      giftHeading: "🎉 তোমার সারপ্রাইজ গিফট!",
-      giftLetter: "তুমি আমার জীবনের সবচেয়ে সুন্দর অনুভূতি।\nযতদিন থাকবো, ঠিক এভাবেই তোমাকে ভালোবেসে যাবো। ❤️",
-      floatingWords: "I Love You ❤️, I Miss You 💕, তোমাকে ভালোবাসি 💖, ✨, 💗",
-      accent: "#ff4b7d",
-      accent2: "#ffb347",
-      bgTint: "#240713",
-      textColor: "#fff0f6",
-      cardOpacity: 0.76,
-      textOpacity: 1,
-      bgMediaUrl: "",
-      bgMediaType: "",
-      playlist: [
-        { title: "Song 1", url: "" },
-        { title: "Song 2", url: "" },
-        { title: "Song 3", url: "" },
-        { title: "Song 4", url: "" },
-        { title: "Song 5", url: "" }
-      ],
-      currentTrack: 0,
-      restartMode: "same",
-      volume: 0.6,
-      ghToken: "",
-      ghRepo: "",
-      ghBranch: "main",
-      ghPath: "index.html"
-    };
-    window.__EMBEDDED_STATE__ = null;
-  </script>
+    <!-- MODAL: STORE SETTINGS (LOGO UPLOAD & CONTACT) -->
+    <div id="storeSettingsModal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4" onclick="closeModal('storeSettingsModal')">
+        <div class="modal-card bg-white text-gray-900 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3" onclick="event.stopPropagation()">
+            <h3 class="text-lg font-extrabold border-b pb-2">এনাম এন্টারপ্রাইজ লোগো ও তথ্য</h3>
+            <form onsubmit="saveStoreSettings(event)" class="space-y-3 text-xs sm:text-sm">
+                <div class="flex items-center gap-2">
+                    <input id="cfgLogoUrl" placeholder="লোগোর URL..." class="flex-1 px-3 py-1.5 rounded-lg border">
+                    <label class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold cursor-pointer">লোগো আপলোড<input type="file" accept="image/*" onchange="uploadLogoFile(event)" class="hidden"></label>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-bold mb-1">নাম (বাংলা)</label><input id="cfgNameBn" class="w-full px-3 py-1.5 rounded border"></div>
+                    <div><label class="block text-xs font-bold mb-1">Name (EN)</label><input id="cfgNameEn" class="w-full px-3 py-1.5 rounded border"></div>
+                    <div><label class="block text-xs font-bold mb-1">এলাকা</label><input id="cfgLocationBn" class="w-full px-3 py-1.5 rounded border"></div>
+                    <div><label class="block text-xs font-bold mb-1">ফোন নম্বর</label><input id="cfgPhone" class="w-full px-3 py-1.5 rounded border"></div>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl accent-bg text-white font-bold">সংরক্ষণ করুন</button>
+            </form>
+        </div>
+    </div>
 
-  <script>
-    let state = { ...defaults };
-    if (window.__EMBEDDED_STATE__) state = { ...defaults, ...window.__EMBEDDED_STATE__ };
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      if (saved) state = { ...state, ...saved };
-    } catch (_) {}
+    <!-- MODAL: CATEGORY MANAGER -->
+    <div id="categoryManagerModal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4" onclick="closeModal('categoryManagerModal')">
+        <div class="modal-card bg-white text-gray-900 rounded-2xl max-w-xl w-full p-5 shadow-2xl space-y-3" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between border-b pb-2"><h3 class="text-lg font-extrabold">ক্যাটাগরি সাজান</h3><button onclick="closeModal('categoryManagerModal')"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+            <div id="adminCategoryList" class="max-h-72 overflow-y-auto space-y-2"></div>
+            <div class="flex justify-between">
+                <button onclick="addNewCategory()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">+ নতুন ক্যাটাগরি</button>
+                <button onclick="closeModal('categoryManagerModal')" class="px-5 py-2 rounded-xl accent-bg text-white text-xs font-bold">সম্পন্ন</button>
+            </div>
+        </div>
+    </div>
 
-    const bgLayer = document.getElementById("bgLayer");
-    const bgImage = document.getElementById("bgImage");
-    const bgVideo = document.getElementById("bgVideo");
-    const bgAudio = document.getElementById("bgAudio");
-    const toggleAudioBtn = document.getElementById("toggleAudioBtn");
-    const audioStatus = document.getElementById("audioStatus");
-    const playlistSelect = document.getElementById("playlistSelect");
-    const playlistEditor = document.getElementById("playlistEditor");
-    const loopModeBtn = document.getElementById("loopModeBtn");
-    const quickVolumeRange = document.getElementById("quickVolumeRange");
-    const adminVolumeRange = document.getElementById("adminVolumeRange");
-    const ghStatus = document.getElementById("ghStatus");
+    <!-- MODAL: BACKUP -->
+    <div id="backupModal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4" onclick="closeModal('backupModal')">
+        <div class="modal-card bg-white text-gray-900 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3" onclick="event.stopPropagation()">
+            <h3 class="text-lg font-extrabold">ব্যাকআপ ও রিসেট</h3>
+            <button onclick="exportBackupJson()" class="w-full py-2.5 rounded-xl bg-gray-900 text-white text-sm font-bold">ব্যাকআপ ডাউনলোড (.json)</button>
+            <label class="block w-full py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold text-center cursor-pointer">ব্যাকআপ ইমপোর্ট<input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden"></label>
+            <button onclick="resetAllDefaults()" class="w-full py-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-sm font-bold">ডিফল্ট রিসেট</button>
+        </div>
+    </div>
 
-    function formatLetterText(raw) {
-      return String(raw || "").replace(/\*\*/g, "").trim();
-    }
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-gray-900 text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl shadow-xl"></div>
 
-    function hexToRgb(hex) {
-      const clean = (hex || "#240713").replace("#", "");
-      const num = parseInt(clean, 16);
-      return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
-    }
+    <script>
+        const STORAGE_KEY = 'anam_pro_store_v2';
+        const STORAGE_GH_TOKEN = 'anam_gh_token';
+        const ADMIN_PIN = '73355';
+        const GH_OWNER = 'tripoler200-bit';
+        const GH_REPO = 'Anam-Enterprise';
+        const GH_PATH = 'data.json';
 
-    function applyBackgroundMedia(url, type) {
-      bgLayer.classList.remove("has-image", "has-video");
-      bgImage.removeAttribute("src");
-      bgVideo.removeAttribute("src");
-      if (!url) return;
-      const isVideo = type === "video" || /\.(mp4|webm|ogg)(\?|$)/i.test(url);
-      if (isVideo) {
-        bgVideo.src = url;
-        bgLayer.classList.add("has-video");
-        bgVideo.play().catch(() => {});
-      } else {
-        bgImage.src = url;
-        bgLayer.classList.add("has-image");
-      }
-    }
+        const DEFAULT_FLOAT_ITEMS = [
+            { name: 'ড্যানু দুধ', emoji: '🥛' }, { name: 'পুষ্টি দুধ', emoji: '🍼' },
+            { name: 'পুষ্টি চাপাতা', emoji: '🍵' }, { name: 'হারপিক', emoji: '🧴' },
+            { name: 'টয়লেট টিস্যু', emoji: '🧻' }, { name: 'পোলাও চাল', emoji: '🌾' },
+            { name: 'মিনিকেট চাল', emoji: '🍚' }, { name: 'ডিম (লাল/সাদা)', emoji: '🥚' },
+            { name: 'সয়াবিন তেল', emoji: '🫙' }, { name: 'সরিষার তেল', emoji: '🛢️' },
+            { name: 'মসুর ডাল', emoji: '🫘' }, { name: 'ছোলা বুট', emoji: '🥣' },
+            { name: 'লবণ', emoji: '🧂' }, { name: 'চিনি', emoji: '🍬' },
+            { name: 'আটা / ময়দা', emoji: '🥡' }, { name: 'রসুন', emoji: '🧄' },
+            { name: 'পেঁয়াজ', emoji: '🧅' }, { name: 'হলুদ গুঁড়া', emoji: '🟡' },
+            { name: 'মরিচ গুঁড়া', emoji: '🌶️' }, { name: 'ধনিয়া গুঁড়া', emoji: '🌿' },
+            { name: 'নুডলস', emoji: '🍜' }, { name: 'বিস্কুট', emoji: '🍪' },
+            { name: 'কফি', emoji: '☕' }, { name: 'গোসলের সাবান', emoji: '🧼' },
+            { name: 'ডিটারজেন্ট', emoji: '🫧' }, { name: 'শ্যাম্পু', emoji: '💆' },
+            { name: 'টুথপেস্ট', emoji: '🪥' }, { name: 'মশার কয়েল', emoji: '🌀' }
+        ];
 
-    function setVolume(val) {
-      const v = Math.max(0, Math.min(1, Number(val)));
-      state.volume = v;
-      bgAudio.volume = v;
-      quickVolumeRange.value = v;
-      adminVolumeRange.value = v;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
+        const INITIAL_CATEGORIES = [
+            { id: 'all', bn: 'সব পণ্য', en: 'All Products' },
+            { id: 'oral_care', bn: '১. টুথপেস্ট ও ওরাল কেয়ার', en: 'Oral Care' },
+            { id: 'soap_bath', bn: '২. সাবান ও বাথ বার', en: 'Soap & Bath Bars' },
+            { id: 'skin_care', bn: '৩. লোশন, ক্রিম ও স্কিন কেয়ার', en: 'Skin Care' },
+            { id: 'hair_care', bn: '৪. হেয়ার অয়েল ও শ্যাম্পু', en: 'Hair Oil & Shampoo' },
+            { id: 'handwash_clean', bn: '৫. হ্যান্ডওয়াশ ও লিকুইড ক্লিনার', en: 'Handwash & Cleaners' },
+            { id: 'noodles_semai', bn: '৬. নুডলস ও সেমাই', en: 'Noodles & Vermicelli' },
+            { id: 'milk_biscuit', bn: '৭. দুধ, বিস্কুট ও পানীয়', en: 'Milk, Biscuits & Drinks' },
+            { id: 'spices_dry', bn: '৮. মসলা, সস ও শুকনো খাবার', en: 'Spices, Sauce & Dry' },
+            { id: 'coil_others', bn: '৯. মশার কয়েল, ডায়াপার ও অন্যান্য', en: 'Coils, Diapers & Others' }
+        ];
 
-    function renderPlaylistUI() {
-      const list = Array.isArray(state.playlist) && state.playlist.length ? state.playlist : defaults.playlist;
-      state.currentTrack = Math.max(0, Math.min(list.length - 1, Number(state.currentTrack) || 0));
+        const rawProducts = [
+            // 1. Oral Care
+            ['oral_care','Colgate Active Salt','কোলগেট অ্যাক্টিভ সল্ট','১৯০ গ্রাম',125,145,12,2,'deals'],
+            ['oral_care','Colgate MaxFresh (Ultrafreeze)','কোলগেট ম্যাক্সফ্রেশ','বিভিন্ন সাইজ',110,130,10,1,'mixed'],
+            ['oral_care','Closeup (Menthol Fresh)','ক্লোজআপ মেনথল ফ্রেশ','বিভিন্ন সাইজ',95,115,10,2,'mixed'],
+            ['oral_care','Pepsodent (Germicheck+)','পেপসোডেন্ট জার্মিচেক+','১৯০ / ৮৫ গ্রাম',115,135,14,4,'mixed'],
+            ['oral_care','Mediplus DS','মেডিপ্লাস ডিএস','বিভিন্ন সাইজ',100,120,8,2,'mixed'],
+            ['oral_care','Sensodyne (Fresh Mint)','সেন্সোডাইন ফ্রেশ মিন্ট','৭৫ গ্রাম, ১৫০ গ্রাম',190,220,9,3,'mixed'],
+            ['oral_care','Sensoplus','সেন্সোপ্লাস','বিভিন্ন সাইজ',95,115,6,1,'mixed'],
+            ['oral_care','Pudina / Clove Toothpaste','পুদিনা / লবঙ্গ টুথপেস্ট','বিভিন্ন সাইজ',70,85,10,2,'mixed'],
+            ['oral_care','Magic Tooth Powder (Extra Fresh)','ম্যাজিক টুথ পাউডার','৯৫ গ্রাম',40,50,12,3,'mixed'],
+            // 2. Soap & Bath
+            ['soap_bath','Savlon Soap','স্যাভলন সাবান','বিভিন্ন সাইজ',48,60,24,6,'deals'],
+            ['soap_bath','Sandalina (Sandal & Rose)','স্যান্ডালিনা সাবান','১৫০ / ১২৫ গ্রাম',60,75,18,4,'mixed'],
+            ['soap_bath','Dettol (Original / Lime / Skincare)','ডেটল সাবান','বিভিন্ন সাইজ',50,62,20,5,'mixed'],
+            ['soap_bath','Meril (Milk / Vitamin C / Saffron)','মেরিল সাবান','বিভিন্ন সাইজ',42,55,18,4,'mixed'],
+            ['soap_bath','Lifebuoy (Total 10 / Lemon)','লাইফবয় সাবান','বিভিন্ন সাইজ',38,48,22,7,'mixed'],
+            ['soap_bath','Septex (Antiseptic / Everyday)','সেপটেক্স সাবান','বিভিন্ন সাইজ',45,56,14,3,'mixed'],
+            ['soap_bath','Rexona / RaxOll Sport','রেক্সোনা / রেক্সল স্পোর্ট','বিভিন্ন সাইজ',44,55,12,2,'mixed'],
+            ['soap_bath','Bactrol Soap','ব্যাকট্রল সাবান','বিভিন্ন সাইজ',42,52,12,3,'mixed'],
+            ['soap_bath','LUX Soap','লাক্স সাবান','বিভিন্ন সাইজ',45,55,20,6,'mixed'],
+            ['soap_bath','Neem Soap','নিম সাবান','বিভিন্ন সাইজ',35,45,10,2,'mixed'],
+            ['soap_bath',"Johnson's Baby / Dove / O'Real",'জনসন / ডাভ / ও’রিয়েল সাবান','বিভিন্ন সাইজ',90,115,10,2,'mixed'],
+            ['soap_bath','Tibet / Keya Soap','তিব্বত / কেয়া সাবান','বিভিন্ন সাইজ',35,45,14,3,'mixed'],
+            ['soap_bath','Chaka / Tibet Washing Soap','চাকা / তিব্বত ওয়াশিং সোপ ও ডিটারজেন্ট','বিভিন্ন প্যাক',35,45,25,8,'mixed'],
+            // 3. Skin Care
+            ['skin_care','Vaseline (Brightening / Jelly)','ভ্যাসলিন লোশন / পেট্রোলিয়াম জেলি','বিভিন্ন সাইজ',85,110,12,3,'mixed'],
+            ['skin_care',"POND'S (Lotion / Facewash / Cold Cream)",'পন্ডস লোশন / ফেসওয়াশ / ক্রিম','১০০ গ্রাম / ৩০০ মিলি',180,220,10,2,'deals'],
+            ['skin_care','Meril Baby Lotion / Cream','মেরিল বেবি লোশন / ক্রিম','১০০ মিলি',130,160,10,2,'mixed'],
+            ['skin_care','Glow & Lovely (Bright / BB Cream)','গ্লো অ্যান্ড লাভলী / বিবি ক্রিম','বিভিন্ন সাইজ',105,130,12,4,'mixed'],
+            ['skin_care','Tibet Snow / Pomade','তিব্বত স্নো / পোমেড','৫০ গ্রাম',55,70,12,3,'mixed'],
+            ['skin_care','Comet Glycerin / Lipgel','কমেট গ্লিসারিন / লিপজেল','বিভিন্ন সাইজ',45,60,10,2,'mixed'],
+            // 4. Hair Care
+            ['hair_care','Parachute (Beliphool / Blue / Green)','প্যারাসুট তেল (বেলিফুল / নীল / সবুজ)','২০০ মিলি',165,195,12,3,'mixed'],
+            ['hair_care','Kumarika Hair Oil','কুমারিকা হেয়ার অয়েল','বিভিন্ন সাইজ',120,145,8,2,'mixed'],
+            ['hair_care','Jui Coconut Oil','জুঁই নারিকেল তেল','টিন ও বোতল',155,185,10,2,'mixed'],
+            ['hair_care','Vatika / Kodu Oil','ভাটিকা / কদুর তেল','৭৫ / ১০০ মিলি',115,140,10,2,'mixed'],
+            ['hair_care','Navratna Oil','নবরত্ন তেল','বিভিন্ন সাইজ',110,135,8,1,'mixed'],
+            ['hair_care','Sunsilk / Clear Men / Meril Olive / Spanish Oil','সানসিল্ক / ক্লিয়ার মেন / অলিভ অয়েল','বিভিন্ন সাইজ',140,170,12,3,'mixed'],
+            // 5. Handwash & Cleaners
+            ['handwash_clean','Savlon Handwash (Ocean / Odor)','স্যাভলন হ্যান্ডওয়াশ','পাম্প ও রিফিল',135,165,12,3,'mixed'],
+            ['handwash_clean','Septol Handwash','সেপটল হ্যান্ডওয়াশ','বিভিন্ন সাইজ',110,135,8,2,'mixed'],
+            ['handwash_clean','Bactrol Liquid Handwash','ব্যাকট্রল লিকুইড হ্যান্ডওয়াশ','বিভিন্ন সাইজ',115,140,8,2,'mixed'],
+            ['handwash_clean','Chamak Cleaner','চমক ক্লিনার','বিভিন্ন সাইজ',75,95,10,2,'mixed'],
+            ['handwash_clean','Dishwash Liquid / Gel','ডিশওয়াশ লিকুইড / জেল','২০০ মিলি / পাউচ',65,80,14,4,'mixed'],
+            // 6. Noodles & Semai
+            ['noodles_semai','Mr. Noodles (Magic / Korean / Chow Mein)','মিস্টার নুডলস','৮ প্যাক / ১৬ প্যাক',145,170,16,5,'deals'],
+            ['noodles_semai','Maggi (2-Minute Masala)','ম্যাগি ২-মিনিট মাসালা','বিভিন্ন প্যাক',145,175,15,4,'mixed'],
+            ['noodles_semai','Aura (Classic Masala)','অরা ২-মিনিট নুডলস','বিভিন্ন প্যাক',120,145,10,2,'mixed'],
+            ['noodles_semai','Doodles (Masala Twist)','ডুডলস মাসালা টুইস্ট','৮ প্যাক',135,160,12,3,'mixed'],
+            ['noodles_semai','Fresh / Korean Hot & Spicy','ফ্রেশ / কোরিয়ান হট অ্যান্ড স্পাইসি','বিভিন্ন প্যাক',140,170,10,2,'mixed'],
+            ['noodles_semai','Chopstick (Deshi Masala)','চপস্টিক দেশি মাসালা','বিভিন্ন প্যাক',125,150,10,2,'mixed'],
+            ['noodles_semai','ACI Pure Vermicelli','এসিআই পিওর সেমাই','বিভিন্ন প্যাক',42,52,20,6,'mixed'],
+            // 7. Milk, Biscuits & Drinks
+            ['milk_biscuit','DIPLOMA Full Cream Milk Powder','ডিপ্লোমা ফুল ক্রিম গুঁড়া দুধ','১ কেজি',820,890,10,2,'deals'],
+            ['milk_biscuit','DANO Daily Pusti','ড্যানো প্রতিদিনের পুষ্টি','৫০০ গ্রাম',395,440,12,3,'mixed'],
+            ['milk_biscuit','PRAN Full Cream Milk Powder','প্রাণ ফুল ক্রিম গুঁড়া দুধ','বিভিন্ন প্যাক',370,415,10,2,'mixed'],
+            ['milk_biscuit','Fresh Milk Powder','ফ্রেশ গুঁড়া দুধ','৪০০ গ্রাম',320,360,10,2,'mixed'],
+            ['milk_biscuit','Ispahani (Butterful / Milk Marie)','ইস্পাহানি বিস্কুট','বিভিন্ন প্যাক',55,70,16,4,'mixed'],
+            ['milk_biscuit','BelleAme Digestive Biscuit','বেলঅ্যামি ডাইজেস্টিভ বিস্কুট','বিভিন্ন প্যাক',95,120,10,2,'mixed'],
+            ['milk_biscuit','PROME Orange Powder','প্রমি অরেঞ্জ ড্রিংক পাউডার','বিভিন্ন প্যাক',90,115,12,3,'mixed'],
+            ['milk_biscuit','Glucose-D','গ্লুকোজ-ডি','বিভিন্ন প্যাক',85,105,10,2,'mixed'],
+            // 8. Spices, Sauce & Dry
+            ['spices_dry','Radhuni Spices (Roast / Biryani / Haleem)','রাঁধুনী মসলা (রোস্ট, বিরিয়ানি, হালিম, ফিরনি)','বিভিন্ন প্যাক',48,60,30,9,'mixed'],
+            ['spices_dry','Akij Spices (Biryani / Roast / Kabab)','আকিজ মসলা','বিভিন্ন প্যাক',45,58,20,5,'mixed'],
+            ['spices_dry','Rasui Biryani Masala','রসুই বিরিয়ানি মসলা','বিভিন্ন প্যাক',45,55,14,3,'mixed'],
+            ['spices_dry','SAAD Custard Powder','সাদ কাস্টার্ড পাউডার','বিভিন্ন প্যাক',85,105,8,2,'mixed'],
+            ['spices_dry','Tomato Sauce & Vinegar','টমেটো সস ও ভিনেগার বোতল','বিভিন্ন বোতল',95,120,12,3,'mixed'],
+            ['spices_dry','Soya Sauce & Danish Condensed Milk','সয়া সস ও ড্যানিশ কনডেন্সড মিল্ক','বিভিন্ন সাইজ',115,140,12,3,'mixed'],
+            ['spices_dry','Cashew & Raisins','কাজুবাদাম ও কিসমিস','বয়াম / প্যাকেট',180,220,10,2,'mixed'],
+            ['spices_dry','Ruchi Chanachur','রুচি চানাচুর','১৫০ গ্রাম',45,55,20,7,'mixed'],
+            ['spices_dry','Teer Flour (Moyda)','তীর ময়দা','বিভিন্ন প্যাক',62,75,18,5,'mixed'],
+            // 9. Coils, Diapers & Others
+            ['coil_others','HYENA Challenge Mosquito Coil','হায়েনা চ্যালেঞ্জ মশার কয়েল','বিভিন্ন প্যাক',35,45,25,8,'mixed'],
+            ['coil_others','To Night Black Magic Coil','টু নাইট মশার কয়েল','বিভিন্ন প্যাক',38,48,20,6,'mixed'],
+            ['coil_others','Neem / Heat Special / EURO Coil','নিম পাতা / হিট / ইউরো মশার কয়েল','বিভিন্ন প্যাক',35,45,20,5,'mixed'],
+            ['coil_others','Akij Healthcare Diaper (Mam Mam)','আকিজ মাম মাম ডায়াপার','S, M, L, XL, XXL',120,150,15,4,'deals'],
+            ['coil_others','Bashundhara Tissue / Napkin','বসুন্ধরা টিস্যু / হ্যান্ড টাওয়েল','বিভিন্ন প্যাক',65,85,18,5,'mixed'],
+            ['coil_others','Rin / Fast Wash Detergent','রিন / ফাস্ট ওয়াশ ডিটারজেন্ট','বিভিন্ন প্যাক',75,95,20,6,'mixed'],
+            ['coil_others','Olympic Gold Battery / Lighter / Shuttlecock','অলিম্পিক ব্যাটারি / লাইটার / শাটলকক','বিভিন্ন পিস',25,35,24,7,'mixed']
+        ];
 
-      playlistSelect.innerHTML = list.map((t, i) =>
-        `<option value="${i}" ${i === state.currentTrack ? "selected" : ""}>${i + 1}. ${t.title || "Untitled"}</option>`
-      ).join("");
+        const INITIAL_PRODUCTS = rawProducts.map((r, i) => ({
+            id: i + 1,
+            category: r[0],
+            nameEn: r[1],
+            nameBn: r[2],
+            unit: r[3],
+            buyPrice: r[4],
+            sellPrice: r[5],
+            stockIn: r[6],
+            sold: r[7],
+            section: r[8],
+            lowThreshold: 3,
+            manualStatus: 'auto',
+            hidden: false,
+            restockRequests: 0,
+            variants: [],
+            images: []
+        }));
 
-      playlistEditor.innerHTML = list.map((t, i) => {
-        const isEmbedded = t.url && t.url.startsWith("data:");
-        const displayUrl = (!t.url || t.url.startsWith("blob:")) ? "" : (isEmbedded ? "[Embedded MP3]" : t.url);
-        return `
-          <div class="track-row">
-            <input type="text" data-idx="${i}" data-field="title" value="${(t.title || "").replace(/"/g, "&quot;")}" placeholder="গান ${i + 1}" />
-            <input type="url" data-idx="${i}" data-field="url" value="${displayUrl.replace(/"/g, "&quot;")}" placeholder="https://.../song.mp3" />
-            <button type="button" class="btn btn-ghost" data-del="${i}" style="padding:6px 10px;">✕</button>
-          </div>
-        `;
-      }).join("");
-
-      playlistEditor.querySelectorAll("input").forEach(inp => {
-        inp.addEventListener("input", (e) => {
-          const idx = Number(e.target.dataset.idx);
-          const field = e.target.dataset.field;
-          const val = e.target.value.trim();
-          if (field === "url" && val === "[Embedded MP3]") return;
-          state.playlist[idx][field] = val;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          playlistSelect.options[idx].textContent = `${idx + 1}. ${state.playlist[idx].title || "Untitled"}`;
-        });
-      });
-
-      playlistEditor.querySelectorAll("button[data-del]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          if (state.playlist.length <= 1) return;
-          state.playlist.splice(Number(btn.dataset.del), 1);
-          syncUI();
-        });
-      });
-
-      loopModeBtn.textContent = state.restartMode === "same" ? "🔄 Same Restart" : "⏭ Next Song";
-    }
-
-    function loadTrack(index, autoplay = false) {
-      const list = state.playlist || [];
-      if (!list.length) return;
-      state.currentTrack = ((index % list.length) + list.length) % list.length;
-      playlistSelect.value = String(state.currentTrack);
-      const track = list[state.currentTrack];
-      const url = (track && track.url ? track.url : "").trim();
-      if (!url || url.startsWith("blob:")) {
-        bgAudio.pause();
-        bgAudio.removeAttribute("src");
-        bgAudio.load();
-        toggleAudioBtn.textContent = "▶ Play";
-        audioStatus.textContent = "এই গানের স্থায়ী URL নেই। Upload MP3 করো বা .mp3 লিঙ্ক বসাও।";
-        return;
-      }
-      bgAudio.src = url;
-      bgAudio.load();
-      bgAudio.currentTime = 0;
-      audioStatus.textContent = `লোড হচ্ছে: ${track.title || "Song"}`;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (autoplay) {
-        bgAudio.play().then(() => {
-          toggleAudioBtn.textContent = "⏸ Pause";
-          audioStatus.textContent = `বাজছে: ${track.title || "Song"}`;
-        }).catch(() => {
-          toggleAudioBtn.textContent = "▶ Play";
-          audioStatus.textContent = "আবার Play চাপো বা লিঙ্ক চেক করো।";
-        });
-      }
-    }
-
-    function syncUI() {
-      document.getElementById("heroBadge").textContent = state.badge;
-      document.getElementById("heroTitle").textContent = state.title;
-      document.getElementById("heroSub").textContent = state.sub;
-      document.getElementById("quizTitleText").textContent = state.quizTitle;
-      document.getElementById("btnYesLove").textContent = state.yesText;
-      document.getElementById("btnNoLove").textContent = state.noText;
-      document.getElementById("openGiftBtn").textContent = state.giftBtn;
-      document.getElementById("giftHeading").textContent = state.giftHeading;
-      document.getElementById("giftLetter").textContent = formatLetterText(state.giftLetter);
-
-      const [r, g, b] = hexToRgb(state.bgTint);
-      document.documentElement.style.setProperty("--accent", state.accent);
-      document.documentElement.style.setProperty("--accent-2", state.accent2);
-      document.documentElement.style.setProperty("--bg-tint", state.bgTint);
-      document.documentElement.style.setProperty("--text-color", state.textColor);
-      document.documentElement.style.setProperty("--card-bg", `rgba(${r}, ${g}, ${b}, ${state.cardOpacity})`);
-      document.documentElement.style.setProperty("--text-opacity", state.textOpacity);
-
-      document.getElementById("badgeInput").value = state.badge;
-      document.getElementById("titleInput").value = state.title;
-      document.getElementById("subInput").value = state.sub;
-      document.getElementById("quizTitleInput").value = state.quizTitle;
-      document.getElementById("yesTextInput").value = state.yesText;
-      document.getElementById("noTextInput").value = state.noText;
-      document.getElementById("giftBtnInput").value = state.giftBtn;
-      document.getElementById("giftHeadingInput").value = state.giftHeading;
-      document.getElementById("giftLetterInput").value = state.giftLetter;
-      document.getElementById("floatingWordsInput").value = state.floatingWords;
-      document.getElementById("accentColor").value = state.accent;
-      document.getElementById("accent2Color").value = state.accent2;
-      document.getElementById("bgTintColor").value = state.bgTint;
-      document.getElementById("textColorInput").value = state.textColor;
-      document.getElementById("cardOpacityRange").value = state.cardOpacity;
-      document.getElementById("textOpacityRange").value = state.textOpacity;
-      document.getElementById("bgMediaUrlInput").value = state.bgMediaUrl && !state.bgMediaUrl.startsWith("blob:") ? state.bgMediaUrl : "";
-      document.getElementById("ghTokenInput").value = state.ghToken || "";
-      document.getElementById("ghRepoInput").value = state.ghRepo || "";
-      document.getElementById("ghBranchInput").value = state.ghBranch || "main";
-      document.getElementById("ghPathInput").value = state.ghPath || "index.html";
-
-      applyBackgroundMedia(state.bgMediaUrl, state.bgMediaType);
-      renderPlaylistUI();
-      setVolume(state.volume);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    const bindInput = (id, key, isNum = false) => {
-      document.getElementById(id).addEventListener("input", (e) => {
-        state[key] = isNum ? Number(e.target.value) : e.target.value;
-        syncUI();
-      });
-    };
-
-    bindInput("badgeInput", "badge");
-    bindInput("titleInput", "title");
-    bindInput("subInput", "sub");
-    bindInput("quizTitleInput", "quizTitle");
-    bindInput("yesTextInput", "yesText");
-    bindInput("noTextInput", "noText");
-    bindInput("giftBtnInput", "giftBtn");
-    bindInput("giftHeadingInput", "giftHeading");
-    bindInput("giftLetterInput", "giftLetter");
-    bindInput("floatingWordsInput", "floatingWords");
-    bindInput("accentColor", "accent");
-    bindInput("accent2Color", "accent2");
-    bindInput("bgTintColor", "bgTint");
-    bindInput("textColorInput", "textColor");
-    bindInput("cardOpacityRange", "cardOpacity", true);
-    bindInput("textOpacityRange", "textOpacity", true);
-    bindInput("ghTokenInput", "ghToken");
-    bindInput("ghRepoInput", "ghRepo");
-    bindInput("ghBranchInput", "ghBranch");
-    bindInput("ghPathInput", "ghPath");
-
-    document.getElementById("applyBgUrlBtn").addEventListener("click", () => {
-      state.bgMediaUrl = document.getElementById("bgMediaUrlInput").value.trim();
-      state.bgMediaType = "";
-      syncUI();
-    });
-    document.getElementById("bgMediaFileInput").addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      state.bgMediaUrl = URL.createObjectURL(file);
-      state.bgMediaType = file.type.startsWith("video/") ? "video" : "image";
-      syncUI();
-    });
-    document.getElementById("clearBgMediaBtn").addEventListener("click", () => {
-      state.bgMediaUrl = "";
-      state.bgMediaType = "";
-      syncUI();
-    });
-
-    document.getElementById("addTrackBtn").addEventListener("click", () => {
-      state.playlist.push({ title: `Song ${state.playlist.length + 1}`, url: "" });
-      syncUI();
-    });
-
-    document.getElementById("audioFileInput").addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const title = file.name.replace(/\.[^.]+$/, "");
-      if (file.size > 3.5 * 1024 * 1024) {
-        state.playlist[state.currentTrack] = { title, url: URL.createObjectURL(file) };
-        syncUI();
-        loadTrack(state.currentTrack, true);
-        audioStatus.textContent = "ফাইল বড় (3.5MB+): শুধু এই ট্যাবে বাজবে। GitHub-এ রাখতে repo-তে MP3 আপলোড করে URL দাও।";
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        state.playlist[state.currentTrack] = { title, url: String(reader.result || "") };
-        syncUI();
-        loadTrack(state.currentTrack, true);
-        audioStatus.textContent = `এম্বেড হয়েছে: ${title} (এবার Push to GitHub চাপো)`;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    playlistSelect.addEventListener("change", (e) => loadTrack(Number(e.target.value), true));
-    document.getElementById("prevTrackBtn").addEventListener("click", () => loadTrack(state.currentTrack - 1, true));
-    document.getElementById("nextTrackBtn").addEventListener("click", () => loadTrack(state.currentTrack + 1, true));
-
-    loopModeBtn.addEventListener("click", () => {
-      state.restartMode = state.restartMode === "same" ? "next" : "same";
-      loopModeBtn.textContent = state.restartMode === "same" ? "🔄 Same Restart" : "⏭ Next Song";
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    });
-
-    toggleAudioBtn.addEventListener("click", () => {
-      const currentUrl = (state.playlist[state.currentTrack] && state.playlist[state.currentTrack].url || "").trim();
-      if (!currentUrl) {
-        const firstIdx = state.playlist.findIndex(t => t && t.url && t.url.trim());
-        if (firstIdx !== -1) {
-          state.currentTrack = firstIdx;
-          loadTrack(firstIdx, true);
-          return;
-        }
-        audioStatus.textContent = "কোনো গান নেই। Upload MP3 করো বা .mp3 লিঙ্ক বসাও।";
-        return;
-      }
-      if (!bgAudio.src || bgAudio.src !== currentUrl) {
-        loadTrack(state.currentTrack, true);
-        return;
-      }
-      if (bgAudio.paused) {
-        bgAudio.play().then(() => {
-          toggleAudioBtn.textContent = "⏸ Pause";
-          audioStatus.textContent = `বাজছে: ${state.playlist[state.currentTrack].title || "Song"}`;
-        }).catch(() => {
-          audioStatus.textContent = "অডিও প্লে করা যাচ্ছে না।";
-        });
-      } else {
-        bgAudio.pause();
-        toggleAudioBtn.textContent = "▶ Play";
-        audioStatus.textContent = "পজ করা হয়েছে।";
-      }
-    });
-
-    bgAudio.addEventListener("error", () => {
-      toggleAudioBtn.textContent = "▶ Play";
-      const errCode = bgAudio.error ? bgAudio.error.code : 0;
-      const reasons = {
-        1: "লোডিং মাঝপথে বন্ধ হয়েছে।",
-        2: "নেটওয়ার্ক বা লিঙ্ক সমস্যা।",
-        3: "অডিও ডিকোড করা যাচ্ছে না।",
-        4: "URL খালি বা ফরম্যাট সাপোর্ট করছে না।"
-      };
-      audioStatus.textContent = reasons[errCode] || "অডিও প্লে করা যাচ্ছে না।";
-    });
-
-    bgAudio.addEventListener("ended", () => {
-      if (state.restartMode === "same") {
-        bgAudio.currentTime = 0;
-        bgAudio.play().then(() => { toggleAudioBtn.textContent = "⏸ Pause"; }).catch(() => {});
-        return;
-      }
-      const list = state.playlist || [];
-      for (let step = 1; step <= list.length; step++) {
-        const idx = (state.currentTrack + step) % list.length;
-        if (list[idx] && list[idx].url && list[idx].url.trim()) {
-          loadTrack(idx, true);
-          return;
-        }
-      }
-      bgAudio.currentTime = 0;
-      bgAudio.play().catch(() => {});
-    });
-
-    quickVolumeRange.addEventListener("input", (e) => setVolume(e.target.value));
-    adminVolumeRange.addEventListener("input", (e) => setVolume(e.target.value));
-
-    const adminLockBtn = document.getElementById("adminLockBtn");
-    const adminPanel = document.getElementById("adminPanel");
-    const giftModal = document.getElementById("giftModal");
-    let unlocked = false;
-
-    function buildExportHtml() {
-      adminPanel.classList.remove("open");
-      giftModal.classList.remove("open");
-      unlocked = false;
-
-      const exportState = {
-        ...state,
-        ghToken: "",
-        bgMediaUrl: state.bgMediaUrl && state.bgMediaUrl.startsWith("blob:") ? "" : state.bgMediaUrl,
-        playlist: state.playlist.map(t => ({
-          title: t.title,
-          url: t.url && t.url.startsWith("blob:") ? "" : t.url
-        }))
-      };
-
-      const tokenInput = document.getElementById("ghTokenInput");
-      const prevTokenVal = tokenInput ? tokenInput.value : "";
-      if (tokenInput) tokenInput.value = "";
-
-      const rawHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-      if (tokenInput) tokenInput.value = prevTokenVal;
-
-      return rawHtml.replace(
-        "window.__EMBEDDED_STATE__ = null;",
-        "window.__EMBEDDED_STATE__ = " + JSON.stringify(exportState) + ";"
-      );
-    }
-
-    function toBase64Utf8(str) {
-      const bytes = new TextEncoder().encode(str);
-      let bin = "";
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin);
-    }
-
-    const pushGithubBtn = document.getElementById("pushGithubBtn");
-    pushGithubBtn.addEventListener("click", async () => {
-      const token = (state.ghToken || "").trim();
-      const repo = (state.ghRepo || "").trim();
-      const branch = (state.ghBranch || "main").trim();
-      const path = (state.ghPath || "index.html").trim().replace(/^\/+/, "");
-      if (!token || !repo) {
-        ghStatus.textContent = "GitHub Token ও Repo (owner/repo) দাও।";
-        return;
-      }
-      pushGithubBtn.disabled = true;
-      ghStatus.textContent = "আপলোড হচ্ছে...";
-      try {
-        const apiUrl = `https://api.github.com/repos/${repo}/contents/${encodeURIComponent(path)}`;
-        const headers = {
-          Authorization: `Bearer ${token}`,
-          Accept: "application/vnd.github+json"
+        let state = {
+            cfg: {
+                nameBn: 'এনাম এন্টারপ্রাইজ',
+                nameEn: 'Anam Enterprise',
+                taglineBn: 'বাকি বিক্রি বন্ধ — শুধু নগদ • লাইভ স্টক যাচাই',
+                taglineEn: 'Cash Only • Live Stock Verification',
+                locationBn: 'সাভার, ঢাকা',
+                phone: '01700000000',
+                logoUrl: '',
+                shopOpen: true,
+                autoSaveGitHub: false,
+                view3D: true,
+                previewMode: 'pc',
+                dealsEndMs: Date.now() + 48 * 3600000,
+                studio: {
+                    accentColor: '#E31837',
+                    pageBg: '#F4F5F7',
+                    surfaceBg: '#FFFFFF',
+                    textColor: '#1F2937',
+                    borderColor: '#E5E7EB',
+                    glassEnabled: false,
+                    blur: 18,
+                    alpha: 0.36,
+                    boldText: true,
+                    fontWeight: 700,
+                    fontScale: 1.0,
+                    darkMode: false,
+                    uiOpacity: 1.0,
+                    cardRadius: 16,
+                    floatEnabled: true,
+                    floatCount: 34,
+                    floatItems: JSON.parse(JSON.stringify(DEFAULT_FLOAT_ITEMS)),
+                    bgImgUrl: '',
+                    bgVidUrl: '',
+                    overlayColor: '#000000',
+                    overlayOpacity: 0.45
+                }
+            },
+            offer: {
+                enabled: true,
+                badge: 'সাপ্তাহিক ছাড় ও অফার বোর্ড',
+                title: 'এনাম এন্টারপ্রাইজ — বিশেষ অফার',
+                desc: 'দোকানে আসার আগেই দেখে নিন কোন পণ্য আছে। বাকি বিক্রি বন্ধ — শুধু নগদ।',
+                tags: ['নগদ বিক্রি', 'লাইভ স্টক', 'ফ্রেশ পণ্য'],
+                width: '100%',
+                height: 150,
+                bg: '#E31837',
+                text: '#FFFFFF',
+                bannerUrl: ''
+            },
+            dealsBoard: {
+                title: 'সাপ্তাহিক ডিল',
+                height: 0,
+                bg: '#FFF5F5',
+                text: '#1F2937'
+            },
+            categories: JSON.parse(JSON.stringify(INITIAL_CATEGORIES)),
+            products: JSON.parse(JSON.stringify(INITIAL_PRODUCTS))
         };
-        let sha = "";
-        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
-        if (getRes.ok) {
-          const existing = await getRes.json();
-          sha = existing.sha || "";
+
+        let langMode = 'both';
+        let currentCat = 'all';
+        let currentStockFilter = 'all';
+        let currentSectionFilter = null;
+        let searchQuery = '';
+        let isEditMode = false;
+        let videoEnabledLocal = true;
+        let sessionVideoBlobUrl = '';
+        let pendingFloatIconUrl = '';
+        let draggedProductId = null;
+
+        const $ = id => document.getElementById(id);
+        const bnNum = n => String(Number(n).toLocaleString('en-US')).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+        const fmtNum = n => langMode === 'en' ? String(Number(n).toLocaleString('en-US')) : bnNum(n);
+        const getRemaining = p => Math.max(0, (Number(p.stockIn) || 0) - (Number(p.sold) || 0));
+        const getStockStatus = p => {
+            if (p.manualStatus && p.manualStatus !== 'auto') return p.manualStatus;
+            const rem = getRemaining(p);
+            const thr = Number(p.lowThreshold ?? 3);
+            if (rem <= 0) return 'out';
+            if (rem <= thr) return 'low';
+            return 'in';
+        };
+        function showToast(msg) {
+            const el = $('toast'); el.textContent = msg; el.classList.remove('hidden');
+            clearTimeout(window._t); window._t = setTimeout(() => el.classList.add('hidden'), 2600);
         }
-        const content = toBase64Utf8(buildExportHtml());
-        const putRes = await fetch(apiUrl, {
-          method: "PUT",
-          headers: { ...headers, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            message: "Update love sky page from Admin Panel",
-            content,
-            branch,
-            ...(sha ? { sha } : {})
-          })
-        });
-        if (!putRes.ok) {
-          const err = await putRes.json().catch(() => ({}));
-          throw new Error(err.message || `HTTP ${putRes.status}`);
+        function closeModal(id) { $(id).classList.add('hidden'); }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                state.cfg = { ...state.cfg, ...(parsed.cfg || {}), studio: { ...state.cfg.studio, ...(parsed.cfg?.studio || {}) } };
+                state.offer = { ...state.offer, ...(parsed.offer || {}) };
+                state.dealsBoard = { ...state.dealsBoard, ...(parsed.dealsBoard || {}) };
+                if (Array.isArray(parsed.categories) && parsed.categories.length) state.categories = parsed.categories;
+                if (Array.isArray(parsed.products) && parsed.products.length) state.products = parsed.products;
+            } catch {}
         }
-        ghStatus.textContent = "সফলভাবে GitHub-এ আপডেট হয়েছে! ✅";
-      } catch (err) {
-        ghStatus.textContent = "ব্যর্থ: " + err.message;
-      } finally {
-        pushGithubBtn.disabled = false;
-      }
-    });
+        function saveState(sync = true) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            if (sync && isEditMode && state.cfg.autoSaveGitHub) pushToGitHub(false);
+        }
 
-    document.getElementById("downloadHtmlBtn").addEventListener("click", () => {
-      const blob = new Blob([buildExportHtml()], { type: "text/html;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "index.html";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-    });
+        function applyStudioStyles(override = null) {
+            const st = override || state.cfg.studio;
+            const b = document.body;
+            b.style.setProperty('--accent-color', st.accentColor || '#E31837');
+            b.style.setProperty('--accent-dark', st.accentColor || '#b8112b');
+            b.style.setProperty('--page-bg', st.pageBg || '#F4F5F7');
+            b.style.setProperty('--surface-bg', st.surfaceBg || '#FFFFFF');
+            b.style.setProperty('--text-main', st.textColor || '#1F2937');
+            b.style.setProperty('--border-color', st.borderColor || '#E5E7EB');
+            b.style.setProperty('--glass-blur', `${st.blur ?? 18}px`);
+            b.style.setProperty('--glass-alpha', st.alpha ?? 0.36);
+            b.style.setProperty('--font-weight', st.fontWeight ?? 700);
+            b.style.setProperty('--font-scale', st.fontScale ?? 1);
+            b.style.setProperty('--ui-opacity', st.uiOpacity ?? 1);
+            b.style.setProperty('--card-radius', `${st.cardRadius ?? 16}px`);
+            b.style.setProperty('--overlay-color', st.overlayColor || '#000000');
+            b.style.setProperty('--overlay-opacity', st.overlayOpacity ?? 0.45);
 
-    const canvas = document.getElementById("skyCanvas");
-    const ctx = canvas.getContext("2d");
-    const hearts = [];
-    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-    window.addEventListener("resize", resize);
-    resize();
+            b.classList.toggle('glass-enabled', !!st.glassEnabled);
+            b.classList.toggle('theme-dark', !!st.darkMode);
+            b.classList.toggle('studio-bold-text', !!st.boldText);
+            b.classList.toggle('view-3d', !!state.cfg.view3D);
+            b.classList.toggle('view-2d', !state.cfg.view3D);
+            b.classList.toggle('preview-mobile', state.cfg.previewMode === 'mobile');
 
-    function spawnBurst(count = 24, x = canvas.width / 2, y = canvas.height * 0.7) {
-      const words = state.floatingWords.split(",").map(s => s.trim()).filter(Boolean);
-      const pool = words.length ? words : ["I Love You ❤️"];
-      for (let i = 0; i < count; i++) {
-        hearts.push({
-          x: x + (Math.random() - 0.5) * 180,
-          y: y + (Math.random() - 0.5) * 60,
-          vy: 1.1 + Math.random() * 1.8,
-          vx: (Math.random() - 0.5) * 0.9,
-          text: pool[Math.floor(Math.random() * pool.length)],
-          alpha: 1
+            // Background media (lag-free video handling)
+            const layer = $('bgMediaLayer');
+            const ov = $('bgMediaOverlay');
+            const activeVid = sessionVideoBlobUrl || st.bgVidUrl;
+            if (activeVid && videoEnabledLocal) {
+                layer.classList.remove('hidden'); ov.classList.remove('hidden');
+                layer.innerHTML = `<video src="${activeVid}" autoplay loop muted playsinline preload="metadata" class="w-full h-full object-cover"></video>`;
+            } else if (st.bgImgUrl) {
+                layer.classList.remove('hidden'); ov.classList.remove('hidden');
+                layer.innerHTML = `<img src="${st.bgImgUrl}" alt="" class="w-full h-full object-cover">`;
+            } else {
+                layer.classList.add('hidden'); ov.classList.add('hidden');
+                layer.innerHTML = '';
+            }
+
+            // Floating grocery items
+            const fl = $('groceryFloatBg');
+            const items = Array.isArray(st.floatItems) && st.floatItems.length ? st.floatItems : DEFAULT_FLOAT_ITEMS;
+            if (st.floatEnabled) {
+                fl.classList.remove('hidden');
+                const cnt = Math.min(50, Math.max(4, Number(st.floatCount) || 34));
+                let html = '';
+                for (let i = 0; i < cnt; i++) {
+                    const it = items[i % items.length];
+                    const left = (i * 19.3 + 4) % 94;
+                    const dur = 13 + (i % 6) * 2.8;
+                    const delay = -(i * 1.15);
+                    const iconHtml = it.img ? `<img src="${it.img}" alt="">` : `<span>${it.emoji || '🛒'}</span>`;
+                    html += `<div class="float-item" style="left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s;">${iconHtml}<span>${it.name}</span></div>`;
+                }
+                fl.innerHTML = html;
+            } else {
+                fl.classList.add('hidden');
+                fl.innerHTML = '';
+            }
+        }
+
+        function renderOfferAndDeals() {
+            const sec = $('offerSection');
+            if (!state.offer.enabled) sec.classList.add('hidden');
+            else {
+                sec.classList.remove('hidden');
+                const b = $('offerBanner');
+                b.style.setProperty('--offer-width', state.offer.width || '100%');
+                b.style.setProperty('--offer-height', state.offer.height ? `${state.offer.height}px` : 'auto');
+                b.style.setProperty('--offer-text', state.offer.text || '#FFFFFF');
+                if (state.offer.bannerUrl) {
+                    b.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.45),rgba(0,0,0,0.45)),url('${state.offer.bannerUrl}')`;
+                } else {
+                    b.style.backgroundImage = 'none';
+                    b.style.setProperty('--offer-bg', state.offer.bg || '#E31837');
+                }
+                $('offerBadgeText').textContent = state.offer.badge || '';
+                $('offerTitle').textContent = state.offer.title || '';
+                $('offerDesc').textContent = state.offer.desc || '';
+                $('offerExtraTags').innerHTML = (state.offer.tags || []).map(t => `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-black/25">${t}</span>`).join('');
+            }
+            const ds = $('dealsSection');
+            ds.style.setProperty('--deals-bg', state.dealsBoard.bg || '#FFF5F5');
+            ds.style.setProperty('--deals-text', state.dealsBoard.text || '#1F2937');
+            ds.style.setProperty('--deals-height', state.dealsBoard.height ? `${state.dealsBoard.height}px` : 'auto');
+            $('dealsTitleText').textContent = state.dealsBoard.title || 'সাপ্তাহিক ডিল';
+        }
+
+        function formatTitle(p) {
+            if (langMode === 'en') return p.nameEn || p.nameBn;
+            if (langMode === 'bn') return p.nameBn || p.nameEn;
+            return p.nameEn && p.nameEn !== p.nameBn ? `${p.nameBn} (${p.nameEn})` : p.nameBn;
+        }
+        function cycleLangMode() {
+            const order = ['both', 'bn', 'en'];
+            langMode = order[(order.indexOf(langMode) + 1) % order.length];
+            $('langModeLabel').textContent = langMode === 'both' ? 'বাং+EN' : (langMode === 'bn' ? 'বাংলা' : 'EN');
+            renderAll();
+        }
+        function toggle3DView() {
+            state.cfg.view3D = !state.cfg.view3D;
+            $('viewToggleBtn').textContent = state.cfg.view3D ? '3D' : '2D';
+            saveState(false); applyStudioStyles();
+        }
+        function cyclePreviewMode() {
+            state.cfg.previewMode = state.cfg.previewMode === 'pc' ? 'mobile' : 'pc';
+            $('previewModeBtn').textContent = state.cfg.previewMode === 'pc' ? 'PC' : 'Mobile';
+            saveState(false); applyStudioStyles();
+        }
+        function toggleVideoMuteMode() {
+            videoEnabledLocal = !videoEnabledLocal;
+            $('videoLiteText').textContent = videoEnabledLocal ? 'ভিডিও চালু' : 'ভিডিও বন্ধ';
+            applyStudioStyles();
+        }
+
+        function renderCategories() {
+            $('desktopCategoryList').innerHTML = state.categories.map(c => {
+                const active = currentCat === c.id;
+                const count = c.id === 'all' ? state.products.length : state.products.filter(p => p.category === c.id).length;
+                const drop = c.id !== 'all' ? `ondragover="event.preventDefault();this.classList.add('drag-over-cat')" ondragleave="this.classList.remove('drag-over-cat')" ondrop="dropOnCategory(event,'${c.id}')"` : '';
+                return `<button onclick="filterByCategory('${c.id}')" ${drop} class="w-full px-3.5 py-2 flex items-center justify-between text-left text-xs font-semibold ${active ? 'accent-soft-bg accent-text font-bold' : 'hover:bg-red-50/70'}">
+                    <span class="truncate pr-2">${langMode === 'en' ? c.en : c.bn}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 text-[10px]">${fmtNum(count)}</span>
+                </button>`;
+            }).join('');
+
+            $('mobileCatPills').innerHTML = state.categories.map(c => {
+                const active = currentCat === c.id;
+                return `<button onclick="filterByCategory('${c.id}')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold ${active ? 'bg-brand-yellow text-gray-900 font-bold' : 'bg-white/15 text-white'}">${c.bn}</button>`;
+            }).join('');
+
+            $('mobileCategoryList').innerHTML = state.categories.map(c => `<button onclick="filterByCategory('${c.id}');toggleMobileCategoryMenu();" class="w-full px-4 py-3 text-left text-sm font-semibold hover:bg-red-50">${c.bn}</button>`).join('');
+        }
+
+        function stockBadgeHtml(st) {
+            if (st === 'in') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">স্টকে আছে</span>`;
+            if (st === 'low') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">অল্প আছে</span>`;
+            return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">স্টক শেষ</span>`;
+        }
+
+        function buildProductCard(p) {
+            const st = getStockStatus(p);
+            const rem = getRemaining(p);
+            const imgs = (p.images || []).filter(Boolean);
+            const dnd = isEditMode ? `draggable="true" ondragstart="onCardDragStart(event,${p.id})" ondragover="event.preventDefault();this.classList.add('drag-over-card')" ondragleave="this.classList.remove('drag-over-card')" ondrop="dropOnCard(event,${p.id})"` : '';
+            return `
+                <article onclick="openDetail(${p.id})" ${dnd} class="product-card surface-card ${p.hidden ? 'is-hidden-product' : ''} cursor-pointer bg-white border p-2.5 sm:p-3 flex flex-col justify-between gap-2 relative overflow-hidden">
+                    <div class="edit-only absolute top-2 right-2 z-20 gap-1" onclick="event.stopPropagation()">
+                        <button onclick="toggleProductHidden(${p.id})" class="w-7 h-7 rounded-full bg-gray-900 text-white flex items-center justify-center" title="লুকান / দেখান"><i data-lucide="${p.hidden ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i></button>
+                        <button onclick="openProductEditor(${p.id})" class="w-7 h-7 rounded-full bg-brand-red text-white flex items-center justify-center" title="এডিট"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                    <div class="flex items-center justify-between gap-1">
+                        ${stockBadgeHtml(st)}
+                        <span class="edit-only text-[10px] font-bold opacity-75">বাকি: ${bnNum(rem)}</span>
+                    </div>
+                    <div class="h-24 sm:h-28 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-1.5">
+                        ${imgs.length ? `<img src="${imgs[0]}" class="w-full h-full object-contain" loading="lazy">` : `<i data-lucide="package" class="w-9 h-9 text-slate-300"></i>`}
+                    </div>
+                    <div>
+                        <h3 class="card-title font-bold text-xs sm:text-sm leading-snug line-clamp-2">${formatTitle(p)}</h3>
+                        <p class="text-[11px] opacity-65 truncate">${p.unit}</p>
+                    </div>
+                    <div class="pt-1 flex items-center justify-between gap-1">
+                        <span class="text-sm sm:text-base font-extrabold accent-text">৳${fmtNum(p.sellPrice)}</span>
+                        ${st === 'out' ? `<button onclick="event.stopPropagation();requestRestock(${p.id})" class="px-2 py-1 rounded-lg bg-orange-100 text-orange-800 text-[10px] font-bold">জানান</button>` : `<span class="text-[10px] opacity-60 font-bold">বিস্তারিত →</span>`}
+                    </div>
+                </article>`;
+        }
+
+        function renderProducts() {
+            const visible = isEditMode ? state.products : state.products.filter(p => !p.hidden);
+            $('gridDeals').innerHTML = visible.filter(p => p.section === 'deals').map(buildProductCard).join('');
+
+            let list = visible.slice();
+            if (currentSectionFilter) list = list.filter(p => p.section === currentSectionFilter);
+            if (currentCat !== 'all') list = list.filter(p => p.category === currentCat);
+            if (currentStockFilter !== 'all') list = list.filter(p => getStockStatus(p) === currentStockFilter);
+            if (searchQuery) list = list.filter(p => (p.nameBn || '').toLowerCase().includes(searchQuery) || (p.nameEn || '').toLowerCase().includes(searchQuery));
+
+            const catObj = state.categories.find(c => c.id === currentCat);
+            $('activeCatHeading').textContent = currentSectionFilter === 'deals' ? 'সাপ্তাহিক ডিল' : (catObj ? catObj.bn : 'সব পণ্য');
+            $('activeCatCount').textContent = `মোট ${fmtNum(list.length)} টি পণ্য`;
+            $('emptyBox').classList.toggle('hidden', list.length > 0);
+            $('productGrid').innerHTML = list.map(buildProductCard).join('');
+
+            const reqCount = state.products.reduce((s, p) => s + (Number(p.restockRequests) || 0), 0);
+            $('restockTotalCount').textContent = bnNum(reqCount);
+            lucide.createIcons();
+        }
+
+        function renderAll() {
+            $('headerBrandName').textContent = langMode === 'en' ? state.cfg.nameEn : state.cfg.nameBn;
+            $('footerBrand').textContent = langMode === 'en' ? state.cfg.nameEn : state.cfg.nameBn;
+            $('headerBrandTag').textContent = langMode === 'en' ? state.cfg.taglineEn : state.cfg.taglineBn;
+            $('footerPhoneLink').textContent = `কল: ${state.cfg.phone}`;
+            $('navHelpLine').href = `tel:${state.cfg.phone}`;
+            $('headerLogoBox').innerHTML = state.cfg.logoUrl ? `<img src="${state.cfg.logoUrl}" class="w-full h-full object-cover">` : `<i data-lucide="shopping-cart" class="w-5 h-5"></i>`;
+            $('lblAdminBtn').textContent = isEditMode ? 'এডিট চালু' : 'মালিক';
+            $('autoSaveText').textContent = state.cfg.autoSaveGitHub ? 'অটো-সেভ: চালু' : 'অটো-সেভ: বন্ধ';
+            $('adminShopToggleBtn').textContent = state.cfg.shopOpen ? 'দোকান খোলা' : 'দোকান বন্ধ';
+            $('viewToggleBtn').textContent = state.cfg.view3D ? '3D' : '2D';
+            $('previewModeBtn').textContent = state.cfg.previewMode === 'pc' ? 'PC' : 'Mobile';
+            const badge = $('shopStatusBadge');
+            badge.className = `inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${state.cfg.shopOpen ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`;
+            $('shopStatusText').textContent = state.cfg.shopOpen ? 'দোকান খোলা' : 'দোকান বন্ধ';
+
+            applyStudioStyles();
+            renderOfferAndDeals();
+            renderCategories();
+            renderProducts();
+        }
+
+        function resetToHome() { currentCat = 'all'; currentSectionFilter = null; $('activeFilterBar').classList.add('hidden'); renderAll(); }
+        function filterByCategory(id) { currentCat = id; currentSectionFilter = null; $('activeFilterBar').classList.remove('hidden'); $('activeFilterText').textContent = state.categories.find(c => c.id === id)?.bn || id; renderProducts(); }
+        function filterBySection(sec) { currentSectionFilter = sec; $('activeFilterBar').classList.remove('hidden'); $('activeFilterText').textContent = 'সাপ্তাহিক ডিল'; renderProducts(); }
+        function setStockFilter(sf) {
+            currentStockFilter = sf;
+            document.querySelectorAll('.sf-btn').forEach(b => b.className = `sf-btn px-2.5 py-1.5 rounded-lg text-xs font-bold ${b.dataset.sf === sf ? 'accent-bg text-white' : 'bg-gray-100 text-gray-700'}`);
+            renderProducts();
+        }
+        function handleSearchInput(v) { searchQuery = v.trim().toLowerCase(); $('desktopSearchInput').value = v; $('mobileSearchInput').value = v; renderProducts(); }
+        function handleSearchSubmit(e) { e.preventDefault(); handleSearchInput($('desktopSearchInput').value || $('mobileSearchInput').value); }
+        function toggleMobileCategoryMenu() { $('mobileCategoryDrawer').classList.toggle('hidden'); }
+
+        // Drag & drop
+        function onCardDragStart(e, id) { draggedProductId = id; }
+        function dropOnCard(e, targetId) {
+            e.preventDefault(); e.currentTarget.classList.remove('drag-over-card');
+            if (!draggedProductId || draggedProductId === targetId) return;
+            const f = state.products.findIndex(p => p.id === draggedProductId), t = state.products.findIndex(p => p.id === targetId);
+            if (f < 0 || t < 0) return;
+            const [m] = state.products.splice(f, 1); state.products.splice(t, 0, m);
+            draggedProductId = null; saveState(true); renderProducts(); showToast('অবস্থান পরিবর্তন হয়েছে');
+        }
+        function dropOnCategory(e, catId) {
+            e.preventDefault(); e.currentTarget.classList.remove('drag-over-cat');
+            const p = state.products.find(x => x.id === draggedProductId); if (!p) return;
+            p.category = catId; draggedProductId = null; saveState(true); renderAll(); showToast('ক্যাটাগরি পরিবর্তন হয়েছে');
+        }
+
+        // Restock request
+        function requestRestock(id) {
+            const p = state.products.find(x => x.id === id); if (!p) return;
+            p.restockRequests = (Number(p.restockRequests) || 0) + 1;
+            saveState(true); renderProducts(); showToast('ধন্যবাদ! আপনার অনুরোধ নোট করা হয়েছে।');
+        }
+        function openRestockModal() {
+            const list = state.products.filter(p => (Number(p.restockRequests) || 0) > 0).sort((a, b) => b.restockRequests - a.restockRequests);
+            $('restockList').innerHTML = list.length ? list.map(p => `<div class="flex items-center justify-between p-2.5 rounded-xl bg-orange-50 border border-orange-200"><span class="font-bold">${p.nameBn}</span><div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded bg-orange-600 text-white font-bold">${bnNum(p.restockRequests)} জন</span><button onclick="clearRestock(${p.id})" class="text-xs underline text-gray-600">রিসেট</button></div></div>`).join('') : '<p class="text-center text-gray-500 py-4">কোনো রিস্টক দাবি নেই।</p>';
+            $('restockModal').classList.remove('hidden');
+        }
+        function clearRestock(id) { const p = state.products.find(x => x.id === id); if (!p) return; p.restockRequests = 0; saveState(true); openRestockModal(); renderProducts(); }
+
+        // Detail Modal (5-image gallery + Variants)
+        function openDetail(id) {
+            const p = state.products.find(x => x.id === id); if (!p) return;
+            const st = getStockStatus(p);
+            const imgs = (p.images || []).filter(Boolean);
+            $('dmTitle').textContent = formatTitle(p);
+            $('dmUnit').textContent = `পরিমাণ: ${p.unit}`;
+            $('dmPrice').textContent = `৳${fmtNum(p.sellPrice)}`;
+            $('dmStockBadge').innerHTML = stockBadgeHtml(st);
+            const rBtn = $('dmRestockBtn');
+            rBtn.classList.toggle('hidden', st !== 'out');
+            rBtn.onclick = () => { requestRestock(p.id); closeModal('detailModal'); };
+            $('dmMainImg').innerHTML = imgs.length ? `<img src="${imgs[0]}" class="max-h-full max-w-full object-contain">` : `<i data-lucide="package" class="w-14 h-14 text-gray-300"></i>`;
+            $('dmThumbs').innerHTML = imgs.map(u => `<button onclick="$('dmMainImg').innerHTML='<img src=\\'${u}\\' class=\\'max-h-full max-w-full object-contain\\'>'" class="w-14 h-14 rounded-lg border p-1 shrink-0"><img src="${u}" class="w-full h-full object-contain"></button>`).join('');
+            $('dmVariants').innerHTML = (p.variants || []).length
+                ? p.variants.map(v => `<button onclick="$('dmPrice').textContent='৳${fmtNum(v.price)}';$('dmUnit').textContent='পরিমাণ: ${v.label}'" class="px-2.5 py-1 rounded-lg border text-xs font-bold hover:border-brand-red">${v.label} — ৳${fmtNum(v.price)}</button>`).join('')
+                : `<span class="text-xs text-gray-500">ডিফল্ট প্যাক: ${p.unit}</span>`;
+            $('dmAdminInfo').textContent = `ক্রয়মূল্য: ৳${bnNum(p.buyPrice)} | এনেছি: ${bnNum(p.stockIn)} | বিক্রি: ${bnNum(p.sold)} | বাকি: ${bnNum(getRemaining(p))} | স্ট্যাটাস মোড: ${p.manualStatus}`;
+            $('detailModal').classList.remove('hidden'); lucide.createIcons();
+        }
+
+        // FAMILY SHOPPING LIST CHECKER (TEXT + PHOTO OCR)
+        function openListCheckerModal() { $('listCheckerModal').classList.remove('hidden'); lucide.createIcons(); }
+        function fillSampleList() { $('listInputText').value = 'কোলগেট\nডিপ্লোমা দুধ\nম্যাগি\nরাঁধুনী মসলা\nস্যাভলন\nরকেট চাল'; }
+        async function handleListPhotoOCR(e) {
+            const file = e.target.files[0]; if (!file) return;
+            const status = $('ocrStatus');
+            status.classList.remove('hidden');
+            status.textContent = 'ছবি পড়া হচ্ছে, অনুগ্রহ করে একটু অপেক্ষা করুন...';
+            try {
+                if (typeof Tesseract === 'undefined') throw new Error('OCR লোড হয়নি');
+                const res = await Tesseract.recognize(file, 'eng+ben');
+                const text = (res.data.text || '').split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 1).join('\n');
+                $('listInputText').value = text;
+                status.textContent = 'ছবি থেকে লেখা পাওয়া গেছে! এখন স্টক মিলিয়ে দেখানো হচ্ছে।';
+                runListMatchCheck();
+            } catch {
+                status.textContent = 'ছবি পড়া যায়নি — পরিষ্কার ছবি দিন অথবা নিচে লিখে চেক করুন।';
+            }
+        }
+        function runListMatchCheck() {
+            const lines = $('listInputText').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (!lines.length) { showToast('কমপক্ষে একটি পণ্যের নাম লিখুন'); return; }
+            const visible = state.products.filter(p => !p.hidden);
+            $('listCheckResults').innerHTML = lines.map(line => {
+                const q = line.toLowerCase();
+                const match = visible.find(p => (p.nameBn || '').toLowerCase().includes(q) || (p.nameEn || '').toLowerCase().includes(q) || q.includes((p.nameBn || '').split(' ')[0].toLowerCase()) && (p.nameBn || '').split(' ')[0].length > 2 || q.includes((p.nameEn || '').split(' ')[0].toLowerCase()) && (p.nameEn || '').split(' ')[0].length > 2);
+                if (!match) return `<div class="flex items-center justify-between p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs"><span class="font-bold">${line}</span><span class="px-2 py-0.5 rounded-full bg-rose-200 text-rose-900 font-bold">পাওয়া যায়নি</span></div>`;
+                const st = getStockStatus(match);
+                return `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-gray-50 border text-xs">
+                    <div><div class="font-bold">${line} → <span class="accent-text">${match.nameBn}</span></div><div class="text-[11px] text-gray-500">দাম: ৳${fmtNum(match.sellPrice)} · ${match.unit}</div></div>
+                    ${stockBadgeHtml(st)}
+                </div>`;
+            }).join('');
+        }
+
+        // Admin & Accounting
+        function handleAdminButtonClick() { if (isEditMode) openAccountingModal(); else { $('pinError').classList.add('hidden'); $('pinInput').value = ''; $('pinModal').classList.remove('hidden'); } }
+        function verifyAdminPin(e) { e.preventDefault(); if ($('pinInput').value.trim() === ADMIN_PIN) { isEditMode = true; document.body.classList.add('edit-mode-active'); closeModal('pinModal'); renderAll(); showToast('অ্যাডমিন ও হিসাব মোড চালু'); } else $('pinError').classList.remove('hidden'); }
+        function exitEditMode() { isEditMode = false; document.body.classList.remove('edit-mode-active'); renderAll(); showToast('এডিট মোড বন্ধ'); }
+        function toggleShopOpen() { state.cfg.shopOpen = !state.cfg.shopOpen; saveState(true); renderAll(); }
+        function toggleAutoSaveGitHub() { state.cfg.autoSaveGitHub = !state.cfg.autoSaveGitHub; saveState(false); renderAll(); }
+        function toggleProductHidden(id) { const p = state.products.find(x => x.id === id); if (!p) return; p.hidden = !p.hidden; saveState(true); renderProducts(); }
+
+        function openAccountingModal() { renderAccountingTable(); $('accountingModal').classList.remove('hidden'); }
+        function renderAccountingTable() {
+            const q = ($('accSearch')?.value || '').trim().toLowerCase();
+            let sIn = 0, sOut = 0, sales = 0, profit = 0;
+            state.products.forEach(p => { sIn += +p.stockIn || 0; sOut += +p.sold || 0; sales += (+p.sold || 0) * (+p.sellPrice || 0); profit += (+p.sold || 0) * ((+p.sellPrice || 0) - (+p.buyPrice || 0)); });
+            $('accSummaryCards').innerHTML = `
+                <div class="bg-gray-50 border rounded-xl p-2.5"><div class="text-[11px] text-gray-500">মোট বিক্রি</div><div class="text-lg font-bold">৳${bnNum(sales)}</div></div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5"><div class="text-[11px] text-emerald-700">মোট লাভ</div><div class="text-lg font-bold text-emerald-700">৳${bnNum(profit)}</div></div>
+                <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5"><div class="text-[11px] text-sky-700">বিক্রি হয়েছে</div><div class="text-lg font-bold text-sky-700">${bnNum(sOut)}</div></div>
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5"><div class="text-[11px] text-amber-800">বাকি আছে</div><div class="text-lg font-bold text-amber-800">${bnNum(Math.max(0, sIn - sOut))}</div></div>`;
+            $('accTableBody').innerHTML = state.products.filter(p => !q || (p.nameBn || '').toLowerCase().includes(q) || (p.nameEn || '').toLowerCase().includes(q)).map(p => {
+                const rem = getRemaining(p), pf = (+p.sold || 0) * ((+p.sellPrice || 0) - (+p.buyPrice || 0));
+                return `<tr>
+                    <td class="p-2 font-semibold">${p.nameBn}</td>
+                    <td class="p-2 text-center">৳${bnNum(p.buyPrice)}</td>
+                    <td class="p-2 text-center">৳${bnNum(p.sellPrice)}</td>
+                    <td class="p-2 text-center"><input type="number" min="0" value="${p.stockIn}" onchange="updateStockNum(${p.id},'stockIn',this.value)" class="w-14 text-center border rounded px-1"></td>
+                    <td class="p-2 text-center font-bold text-sky-700">${bnNum(p.sold)}</td>
+                    <td class="p-2 text-center font-bold ${rem <= 0 ? 'text-rose-600' : 'text-emerald-700'}">${bnNum(rem)}</td>
+                    <td class="p-2 text-center"><select onchange="updateManualStatus(${p.id},this.value)" class="text-[11px] border rounded px-1 py-0.5"><option value="auto" ${p.manualStatus==='auto'?'selected':''}>অটো</option><option value="in" ${p.manualStatus==='in'?'selected':''}>আছে</option><option value="low" ${p.manualStatus==='low'?'selected':''}>অল্প</option><option value="out" ${p.manualStatus==='out'?'selected':''}>শেষ</option></select></td>
+                    <td class="p-2 text-center"><button onclick="quickSell(${p.id},-1)" class="w-6 h-6 rounded bg-gray-200 font-bold">-</button> <button onclick="quickSell(${p.id},1)" class="w-6 h-6 rounded accent-bg text-white font-bold">+</button></td>
+                    <td class="p-2 text-right font-bold text-emerald-700">৳${bnNum(pf)}</td>
+                </tr>`;
+            }).join('');
+        }
+        function updateStockNum(id, f, v) { const p = state.products.find(x => x.id === id); if (!p) return; p[f] = Math.max(0, +v || 0); saveState(true); renderAccountingTable(); renderProducts(); }
+        function updateManualStatus(id, val) { const p = state.products.find(x => x.id === id); if (!p) return; p.manualStatus = val; saveState(true); renderProducts(); }
+        function quickSell(id, d) { const p = state.products.find(x => x.id === id); if (!p) return; const n = (+p.sold || 0) + d; if (n < 0 || (d > 0 && n > (+p.stockIn || 0))) { showToast('স্টক সীমা অতিক্রম!'); return; } p.sold = n; saveState(true); renderAccountingTable(); renderProducts(); }
+        function resetAllSalesCounter() { state.products.forEach(p => p.sold = 0); saveState(true); renderAccountingTable(); renderProducts(); }
+
+        // Product Editor
+        function buildImgInputs(imgs = []) {
+            $('peImgInputs').innerHTML = [0,1,2,3,4].map(i => `<div class="bg-white border rounded-lg p-1.5 space-y-1"><div class="flex justify-between text-[11px] font-bold"><span>ছবি ${bnNum(i+1)}</span><label class="text-sky-700 cursor-pointer underline">আপলোড<input type="file" accept="image/*" onchange="uploadProdImg(event,${i})" class="hidden"></label></div><input id="peImg${i}" value="${imgs[i] || ''}" class="w-full px-2 py-1 rounded border text-xs"></div>`).join('');
+        }
+        function uploadProdImg(e, i) { const f = e.target.files[0]; if (!f) return; compressImageFile(f, url => { $(`peImg${i}`).value = url; showToast(`ছবি ${bnNum(i+1)} লোড হয়েছে`); }); }
+        function openProductEditor(id = null) {
+            const p = id ? state.products.find(x => x.id === id) : null;
+            $('peTitle').textContent = p ? 'পণ্য এডিট' : 'নতুন পণ্য';
+            $('peId').value = p ? p.id : '';
+            $('peDeleteBtn').classList.toggle('hidden', !p);
+            const sel = $('peCategory');
+            sel.innerHTML = state.categories.filter(c => c.id !== 'all').map(c => `<option value="${c.id}">${c.bn}</option>`).join('');
+            sel.value = p ? p.category : 'oral_care';
+            $('peSection').value = p ? (p.section || 'mixed') : 'mixed';
+            $('peNameBn').value = p ? p.nameBn : ''; $('peNameEn').value = p ? (p.nameEn || '') : '';
+            $('peUnit').value = p ? p.unit : '১ পিস'; $('peManualStatus').value = p ? (p.manualStatus || 'auto') : 'auto';
+            $('peBuyPrice').value = p ? p.buyPrice : 0; $('peSellPrice').value = p ? p.sellPrice : 0;
+            $('peStockIn').value = p ? p.stockIn : 10; $('peSold').value = p ? p.sold : 0;
+            $('peLowThreshold').value = p ? (p.lowThreshold ?? 3) : 3;
+            $('peVariants').value = p && (p.variants || []).length ? p.variants.map(v => `${v.label}=${v.price}`).join(', ') : '';
+            $('peHidden').checked = p ? !!p.hidden : false;
+            buildImgInputs(p ? p.images : []);
+            $('productEditorModal').classList.remove('hidden');
+        }
+        function saveProduct(e) {
+            e.preventDefault();
+            const imgs = [0,1,2,3,4].map(i => $(`peImg${i}`).value.trim()).filter(Boolean);
+            const vars = $('peVariants').value.split(',').map(s => s.trim()).filter(Boolean).map(pair => { const [l, pr] = pair.split('='); return { label: (l || '').trim(), price: Number(pr) || 0 }; }).filter(v => v.label && v.price > 0);
+            const idVal = $('peId').value;
+            const prev = idVal ? state.products.find(x => x.id === +idVal) : null;
+            const obj = { id: idVal ? +idVal : Date.now(), category: $('peCategory').value, section: $('peSection').value, nameBn: $('peNameBn').value.trim(), nameEn: $('peNameEn').value.trim(), unit: $('peUnit').value.trim(), manualStatus: $('peManualStatus').value, lowThreshold: +$('peLowThreshold').value || 0, buyPrice: +$('peBuyPrice').value || 0, sellPrice: +$('peSellPrice').value || 0, stockIn: +$('peStockIn').value || 0, sold: +$('peSold').value || 0, hidden: $('peHidden').checked, variants: vars, images: imgs, restockRequests: prev ? (prev.restockRequests || 0) : 0 };
+            if (idVal) state.products = state.products.map(x => x.id === obj.id ? obj : x); else state.products.unshift(obj);
+            saveState(true); closeModal('productEditorModal'); renderAll(); showToast('পণ্য সেভ হয়েছে');
+        }
+        function deleteProduct() { const id = +$('peId').value; state.products = state.products.filter(x => x.id !== id); saveState(true); closeModal('productEditorModal'); renderAll(); }
+
+        // Offer & Deals Control
+        function openOfferModal() {
+            $('ofEnabled').checked = !!state.offer.enabled; $('ofBadge').value = state.offer.badge || ''; $('ofTitle').value = state.offer.title || ''; $('ofDesc').value = state.offer.desc || '';
+            $('ofWidth').value = state.offer.width || '100%'; $('ofHeight').value = state.offer.height || ''; $('ofBg').value = state.offer.bg || '#E31837'; $('ofText').value = state.offer.text || '#FFFFFF';
+            $('ofBannerUrl').value = state.offer.bannerUrl || ''; $('ofTags').value = (state.offer.tags || []).join(', ');
+            $('dlTitle').value = state.dealsBoard.title || 'সাপ্তাহিক ডিল'; $('dlHeight').value = state.dealsBoard.height || ''; $('dlBg').value = state.dealsBoard.bg || '#FFF5F5'; $('dlText').value = state.dealsBoard.text || '#1F2937';
+            $('offerModal').classList.remove('hidden');
+        }
+        function uploadOfferBanner(e) { const f = e.target.files[0]; if (!f) return; compressImageFile(f, url => { $('ofBannerUrl').value = url; showToast('অফার ব্যানার লোড হয়েছে'); }); }
+        function saveOfferSettings() {
+            state.offer = { enabled: $('ofEnabled').checked, badge: $('ofBadge').value.trim(), title: $('ofTitle').value.trim(), desc: $('ofDesc').value.trim(), width: $('ofWidth').value.trim() || '100%', height: Number($('ofHeight').value) || 0, bg: $('ofBg').value, text: $('ofText').value, bannerUrl: $('ofBannerUrl').value.trim(), tags: $('ofTags').value.split(',').map(s => s.trim()).filter(Boolean) };
+            state.dealsBoard = { title: $('dlTitle').value.trim() || 'সাপ্তাহিক ডিল', height: Number($('dlHeight').value) || 0, bg: $('dlBg').value, text: $('dlText').value };
+            saveState(true); renderOfferAndDeals(); closeModal('offerModal'); showToast('অফার ও ডিল বোর্ড সেভ হয়েছে');
+        }
+
+        // Design Studio (A-Z)
+        function applyThemePreset(name) {
+            const presets = {
+                classic: { accentColor: '#E31837', pageBg: '#F4F5F7', surfaceBg: '#FFFFFF', textColor: '#1F2937', borderColor: '#E5E7EB', glassEnabled: false, darkMode: false },
+                glass: { accentColor: '#0284C7', pageBg: '#E0F2FE', surfaceBg: '#FFFFFF', textColor: '#0F172A', borderColor: '#BAE6FD', glassEnabled: true, blur: 18, alpha: 0.36, darkMode: false },
+                neon: { accentColor: '#06B6D4', pageBg: '#090D16', surfaceBg: '#111827', textColor: '#F3F4F6', borderColor: '#1E293B', glassEnabled: true, blur: 14, alpha: 0.55, darkMode: true },
+                emerald: { accentColor: '#059669', pageBg: '#ECFDF5', surfaceBg: '#FFFFFF', textColor: '#064E3B', borderColor: '#A7F3D0', glassEnabled: false, darkMode: false },
+                purple: { accentColor: '#7C3AED', pageBg: '#F5F3FF', surfaceBg: '#FFFFFF', textColor: '#2E1065', borderColor: '#DDD6FE', glassEnabled: false, darkMode: false }
+            };
+            const p = presets[name]; if (!p) return;
+            state.cfg.studio = { ...state.cfg.studio, ...p };
+            openDesignStudioModal(); applyStudioStyles(); showToast('থিম প্রয়োগ হয়েছে');
+        }
+        function renderFloatChips() {
+            const items = state.cfg.studio.floatItems || DEFAULT_FLOAT_ITEMS;
+            $('floatChipList').innerHTML = items.map((it, i) => `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white border text-[11px] font-bold">${it.img ? `<img src="${it.img}" class="w-4 h-4 rounded-full object-cover">` : (it.emoji || '🛒')}<span>${it.name}</span><button onclick="removeFloatItem(${i})" class="text-rose-600 font-extrabold">×</button></span>`).join('');
+        }
+        function uploadFloatIcon(e) { const f = e.target.files[0]; if (!f) return; compressImageFile(f, url => { pendingFloatIconUrl = url; showToast('আইকন লোড হয়েছে'); }); }
+        function addFloatItem() {
+            const name = $('newFloatName').value.trim(); if (!name) return;
+            state.cfg.studio.floatItems.push({ name, emoji: $('newFloatEmoji').value.trim() || '🛒', img: pendingFloatIconUrl || '' });
+            $('newFloatName').value = ''; $('newFloatEmoji').value = ''; pendingFloatIconUrl = '';
+            renderFloatChips(); livePreviewStudio();
+        }
+        function removeFloatItem(i) { state.cfg.studio.floatItems.splice(i, 1); renderFloatChips(); livePreviewStudio(); }
+
+        function openDesignStudioModal() {
+            const st = state.cfg.studio;
+            $('stAccent').value = st.accentColor; $('stPageBg').value = st.pageBg; $('stSurfaceBg').value = st.surfaceBg; $('stTextColor').value = st.textColor; $('stBorderColor').value = st.borderColor;
+            $('stGlassEnabled').checked = !!st.glassEnabled; $('stBlur').value = st.blur; $('lblBlur').textContent = st.blur; $('stAlpha').value = st.alpha; $('lblAlpha').textContent = st.alpha;
+            $('stBoldText').checked = !!st.boldText; $('stWeight').value = st.fontWeight; $('lblWeight').textContent = st.fontWeight; $('stScale').value = st.fontScale; $('lblScale').textContent = Number(st.fontScale).toFixed(2);
+            $('stDarkTheme').checked = !!st.darkMode; $('stOpacity').value = st.uiOpacity; $('lblOpacity').textContent = Number(st.uiOpacity).toFixed(2); $('stRadius').value = st.cardRadius; $('lblRadius').textContent = st.cardRadius;
+            $('stFloatEnabled').checked = !!st.floatEnabled; $('stFloatCount').value = st.floatCount; $('lblFloatCount').textContent = st.floatCount;
+            $('stBgImgUrl').value = st.bgImgUrl || ''; $('stBgVidUrl').value = st.bgVidUrl || ''; $('stOverlayColor').value = st.overlayColor || '#000000'; $('stOverlayOpacity').value = st.overlayOpacity ?? 0.45; $('lblOverlay').textContent = Number(st.overlayOpacity ?? 0.45).toFixed(2);
+            renderFloatChips();
+            $('designStudioModal').classList.remove('hidden'); lucide.createIcons();
+        }
+        function readStudioForm() {
+            return { ...state.cfg.studio, accentColor: $('stAccent').value, pageBg: $('stPageBg').value, surfaceBg: $('stSurfaceBg').value, textColor: $('stTextColor').value, borderColor: $('stBorderColor').value, glassEnabled: $('stGlassEnabled').checked, blur: +$('stBlur').value, alpha: +$('stAlpha').value, boldText: $('stBoldText').checked, fontWeight: +$('stWeight').value, fontScale: +$('stScale').value, darkMode: $('stDarkTheme').checked, uiOpacity: +$('stOpacity').value, cardRadius: +$('stRadius').value, floatEnabled: $('stFloatEnabled').checked, floatCount: +$('stFloatCount').value, bgImgUrl: $('stBgImgUrl').value.trim(), bgVidUrl: $('stBgVidUrl').value.trim(), overlayColor: $('stOverlayColor').value, overlayOpacity: +$('stOverlayOpacity').value };
+        }
+        function livePreviewStudio() { applyStudioStyles(readStudioForm()); }
+        function applyStudioFromForm(close = false) { state.cfg.studio = readStudioForm(); saveState(true); applyStudioStyles(); if (close) closeModal('designStudioModal'); showToast('ডিজাইন সেভ হয়েছে'); }
+        function handleBgImageFile(e) { const f = e.target.files[0]; if (!f) return; compressImageFile(f, url => { $('stBgImgUrl').value = url; livePreviewStudio(); }); }
+        function handleBgVideoFile(e) { const f = e.target.files[0]; if (!f) return; sessionVideoBlobUrl = URL.createObjectURL(f); videoEnabledLocal = true; livePreviewStudio(); showToast('ভিডিও সেশনে চালু হয়েছে'); }
+        function clearBgMedia() { sessionVideoBlobUrl = ''; $('stBgImgUrl').value = ''; $('stBgVidUrl').value = ''; livePreviewStudio(); }
+
+        // Store settings, Categories, Backup
+        function openStoreSettingsModal() { $('cfgLogoUrl').value = state.cfg.logoUrl || ''; $('cfgNameBn').value = state.cfg.nameBn; $('cfgNameEn').value = state.cfg.nameEn; $('cfgLocationBn').value = state.cfg.locationBn; $('cfgPhone').value = state.cfg.phone; $('storeSettingsModal').classList.remove('hidden'); }
+        function uploadLogoFile(e) { const f = e.target.files[0]; if (!f) return; compressImageFile(f, url => { $('cfgLogoUrl').value = url; showToast('লোগো লোড হয়েছে'); }); }
+        function saveStoreSettings(e) { e.preventDefault(); state.cfg.logoUrl = $('cfgLogoUrl').value.trim(); state.cfg.nameBn = $('cfgNameBn').value.trim() || state.cfg.nameBn; state.cfg.nameEn = $('cfgNameEn').value.trim() || state.cfg.nameEn; state.cfg.locationBn = $('cfgLocationBn').value.trim() || state.cfg.locationBn; state.cfg.phone = $('cfgPhone').value.trim() || state.cfg.phone; saveState(true); closeModal('storeSettingsModal'); renderAll(); showToast('সংরক্ষিত'); }
+
+        function openCategoryManagerModal() {
+            $('adminCategoryList').innerHTML = state.categories.filter(c => c.id !== 'all').map((c, i) => `<div class="flex gap-2"><input value="${c.bn}" onchange="state.categories[${i+1}].bn=this.value;saveState(true);renderCategories();" class="flex-1 px-2.5 py-1.5 rounded border text-xs"><input value="${c.en}" onchange="state.categories[${i+1}].en=this.value;saveState(true);renderCategories();" class="flex-1 px-2.5 py-1.5 rounded border text-xs"></div>`).join('');
+            $('categoryManagerModal').classList.remove('hidden');
+        }
+        function addNewCategory() { state.categories.push({ id: `cat_${Date.now()}`, bn: 'নতুন ক্যাটাগরি', en: 'New Category' }); saveState(true); renderCategories(); openCategoryManagerModal(); }
+
+        function openBackupModal() { $('backupModal').classList.remove('hidden'); }
+        function exportBackupJson() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'anam-enterprise-pro-backup.json'; a.click(); }
+        function importBackupJson(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { try { const d = JSON.parse(ev.target.result); if (d.products) { state = { ...state, ...d }; saveState(false); renderAll(); closeModal('backupModal'); showToast('ইমপোর্ট সফল'); } } catch { showToast('ভুল ফাইল'); } }; r.readAsText(f); }
+        function resetAllDefaults() { localStorage.removeItem(STORAGE_KEY); state.products = JSON.parse(JSON.stringify(INITIAL_PRODUCTS)); state.categories = JSON.parse(JSON.stringify(INITIAL_CATEGORIES)); saveState(false); renderAll(); closeModal('backupModal'); showToast('রিসেট সম্পন্ন'); }
+
+        function compressImageFile(file, cb) { const r = new FileReader(); r.onload = ev => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'), s = Math.min(1, 640 / img.width); c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); cb(c.toDataURL('image/jpeg', 0.75)); }; img.src = ev.target.result; }; r.readAsDataURL(file); }
+
+        function startCountdown() {
+            const tick = () => {
+                const diff = Math.max(0, Math.floor(((state.cfg.dealsEndMs || Date.now() + 86400000) - Date.now()) / 1000));
+                $('cdDays').textContent = String(Math.floor(diff / 86400)).padStart(2, '0');
+                $('cdHours').textContent = String(Math.floor((diff % 86400) / 3600)).padStart(2, '0');
+                $('cdMins').textContent = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+                $('cdSecs').textContent = String(diff % 60).padStart(2, '0');
+            };
+            tick(); setInterval(tick, 1000);
+        }
+
+        let ghTimer = null;
+        async function pushToGitHub(manual = true) {
+            let token = localStorage.getItem(STORAGE_GH_TOKEN);
+            if (!token) { if (!manual) return; token = prompt('GitHub Token দিন:'); if (!token) return; localStorage.setItem(STORAGE_GH_TOKEN, token.trim()); }
+            clearTimeout(ghTimer);
+            ghTimer = setTimeout(async () => {
+                const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_PATH}`;
+                const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' };
+                try {
+                    const g = await fetch(url, { headers });
+                    const sha = g.ok ? (await g.json()).sha || null : null;
+                    const bytes = new TextEncoder().encode(JSON.stringify(state, null, 2));
+                    let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b));
+                    const p = await fetch(url, { method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Update data.json', content: btoa(bin), sha }) });
+                    showToast(p.ok ? 'GitHub-এ সেভ হয়েছে!' : 'GitHub-এ সেভ হয়নি');
+                } catch { showToast('নেটওয়ার্ক সমস্যা'); }
+            }, manual ? 0 : 700);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderAll();
+            startCountdown();
         });
-      }
-    }
-
-    function loop() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (let i = hearts.length - 1; i >= 0; i--) {
-        const h = hearts[i];
-        h.y -= h.vy;
-        h.x += h.vx;
-        h.alpha -= 0.005;
-        ctx.globalAlpha = Math.max(0, h.alpha);
-        ctx.fillStyle = state.textColor;
-        ctx.font = "600 15px system-ui, sans-serif";
-        ctx.fillText(h.text, h.x, h.y);
-        if (h.alpha <= 0 || h.y < -30) hearts.splice(i, 1);
-      }
-      ctx.globalAlpha = 1;
-      if (Math.random() < 0.04) spawnBurst(1, Math.random() * canvas.width, canvas.height + 10);
-      requestAnimationFrame(loop);
-    }
-    loop();
-
-    const quizBox = document.getElementById("loveQuizBox");
-    const quizSub = document.getElementById("loveQuizSub");
-    const btnYes = document.getElementById("btnYesLove");
-    const btnNo = document.getElementById("btnNoLove");
-    const openGiftBtn = document.getElementById("openGiftBtn");
-
-    const funnyLines = [
-      "ইশ! এতো সহজে 'না' বলা যাবে না 😜",
-      "ভালো করে ভাবো, আমি কিন্তু রাগ করবো! 🥺",
-      "হাত ফসকে যাচ্ছে নাকি? 'হ্যাঁ' তে চাপো! 😂",
-      "না বাটনে ক্লিক করা নিষেধ! ❤️"
-    ];
-    let noCount = 0;
-
-    function moveNo() {
-      noCount++;
-      quizSub.textContent = funnyLines[noCount % funnyLines.length];
-      btnYes.style.transform = `scale(${Math.min(1 + noCount * 0.08, 1.45)})`;
-      btnNo.style.position = "fixed";
-      const maxX = Math.max(16, window.innerWidth - btnNo.offsetWidth - 16);
-      const maxY = Math.max(16, window.innerHeight - btnNo.offsetHeight - 16);
-      btnNo.style.left = Math.floor(Math.random() * maxX) + "px";
-      btnNo.style.top = Math.floor(Math.random() * maxY) + "px";
-    }
-
-    btnNo.addEventListener("mouseenter", moveNo);
-    btnNo.addEventListener("touchstart", (e) => { e.preventDefault(); moveNo(); }, { passive: false });
-    btnNo.addEventListener("click", (e) => { e.preventDefault(); moveNo(); });
-
-    btnYes.addEventListener("click", () => {
-      btnNo.style.display = "none";
-      quizBox.innerHTML = `<div class="love-quiz-title" style="color:${state.accent2};">জানতাম তো! আমিও তোমাকে অনেক ভালোবাসি ❤️🥰</div><div class="love-quiz-sub">নিচের গিফট বাটনে চাপো! 👇🎁</div>`;
-      openGiftBtn.style.display = "block";
-      spawnBurst(36);
-    });
-
-    document.getElementById("resetQuizBtn").addEventListener("click", () => location.reload());
-    document.getElementById("burstBtn").addEventListener("click", () => spawnBurst(28));
-    openGiftBtn.addEventListener("click", () => giftModal.classList.add("open"));
-    document.getElementById("closeGiftBtn").addEventListener("click", () => giftModal.classList.remove("open"));
-
-    adminLockBtn.addEventListener("click", () => {
-      if (!unlocked) {
-        const entered = prompt("Admin PIN দাও:");
-        if (entered !== PIN) return alert("ভুল PIN!");
-        unlocked = true;
-      }
-      adminPanel.classList.toggle("open");
-    });
-
-    document.getElementById("closeAdminBtn").addEventListener("click", () => {
-      adminPanel.classList.remove("open");
-    });
-
-    document.getElementById("lockAdminBtn").addEventListener("click", () => {
-      adminPanel.classList.remove("open");
-      unlocked = false;
-    });
-
-    document.getElementById("toggleQuizVisBtn").addEventListener("click", () => {
-      quizBox.style.display = quizBox.style.display === "none" ? "block" : "none";
-    });
-    document.getElementById("toggleGiftVisBtn").addEventListener("click", () => {
-      openGiftBtn.style.display = openGiftBtn.style.display === "none" ? "block" : "none";
-    });
-    document.getElementById("resetAllBtn").addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY);
-      state = { ...defaults };
-      syncUI();
-    });
-
-    adminPanel.classList.remove("open");
-    giftModal.classList.remove("open");
-    unlocked = false;
-    syncUI();
-  </script>
+    </script>
 </body>
 </html>
+'''
+
+with open('anam-enterprise-pro.html', 'w', encoding='utf-8') as f:
+    f.write(html_code.strip())
+
+print('Saved anam-enterprise-pro.html, length:', len(html_code))
